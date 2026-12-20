@@ -22,8 +22,8 @@
 			>.
 		</p>
 
-		<p><a href="/dashboard">Back to dashboard.</a></p>
-		<p><a href="/logout">Log Out</a></p>
+		<p><a class="underline" href="/dashboard">Back to dashboard.</a></p>
+		<p><a class="underline" href="/logout">Log Out</a></p>
 	</main>
 </div>
 <footer>Duosmium Scoring System</footer>
