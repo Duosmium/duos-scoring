@@ -67,8 +67,9 @@
 						password
 					});
 					if (error) throw error;
-					invalidateAll();
-					goto(invite ? `/invite/${invite}` : '/dashboard');
+					await goto(invite ? `/invite/${invite}` : '/dashboard', {
+						invalidateAll: true
+					});
 					break;
 				}
 				case 'sign_up': {
@@ -99,8 +100,9 @@
 				case 'pass_reset': {
 					const { error } = await supabase.auth.updateUser({ password });
 					if (error) throw error;
-					goto(invite ? `/invite/${invite}` : '/dashboard');
-					invalidateAll();
+					await goto(invite ? `/invite/${invite}` : '/dashboard', {
+						invalidateAll: true
+					});
 					break;
 				}
 			}
