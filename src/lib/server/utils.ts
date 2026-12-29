@@ -111,8 +111,7 @@ export async function checkTournamentAccess(
 	if (await isAdmin(user.id)) return true;
 
 	const userRole = user.roles.find(
-		(role) => role.tournamentId,
-		toString() === tournamentId
+		(role) => role.tournamentId.toString() === tournamentId
 	);
 	if (userRole == undefined) {
 		if (throwError) {
