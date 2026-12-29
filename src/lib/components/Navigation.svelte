@@ -4,7 +4,7 @@
 	import { onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Avatar from './Avatar.svelte';
-	import { positionPopoverFallback } from './popoverFallback';
+	import { popoverFallback } from './popoverFallback';
 
 	let {
 		user,
@@ -105,7 +105,7 @@
 				style="position-anchor:--mobile-nav-button"
 				bind:this={navMenu}
 				{@attach closeOnLinkClick}
-				ontoggle={positionPopoverFallback}
+				{@attach popoverFallback}
 			>
 				{@render links?.()}
 				{#if user && session}
@@ -149,7 +149,7 @@
 					style="position-anchor:--avatar-button"
 					bind:this={userMenu}
 					{@attach closeOnLinkClick}
-					ontoggle={positionPopoverFallback}
+					{@attach popoverFallback}
 				>
 					<li class="menu-title px-3 py-2">
 						<span class="text-base-content block text-sm font-semibold">

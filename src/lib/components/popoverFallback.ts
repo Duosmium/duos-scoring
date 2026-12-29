@@ -1,7 +1,5 @@
-const cleanupListeners = new WeakMap<HTMLElement, () => void>();
-
 function applyPosition(el: HTMLElement) {
-	if (!el.matches(':popover-open') || !el.id) return;
+	if (!el.isConnected || !el.matches(':popover-open') || !el.id) return;
 	const trigger = document.querySelector<HTMLElement>(
 		`[popovertarget="${el.id}"]`
 	);
@@ -15,20 +13,36 @@ function applyPosition(el: HTMLElement) {
 	el.style.marginTop = '0.5rem';
 }
 
-export function positionPopoverFallback(e: Event) {
+export function popoverFallback(el: HTMLElement) {
 	if (typeof CSS !== 'undefined' && CSS.supports('position-anchor', '--a')) {
 		return;
 	}
-	const el = e.currentTarget as HTMLElement;
-	cleanupListeners.get(el)?.();
-	cleanupListeners.delete(el);
-	if (!el.matches(':popover-open')) return;
-	applyPosition(el);
-	const reposition = () => applyPosition(el);
-	window.addEventListener('scroll', reposition, true);
-	window.addEventListener('resize', reposition);
-	cleanupListeners.set(el, () => {
-		window.removeEventListener('scroll', reposition, true);
-		window.removeEventListener('resize', reposition);
-	});
+	let removeListeners: (() => void) | undefined;
+	const cleanup = () => {
+		removeListeners?.();
+		removeListeners = undefined;
+	};
+	const reposition = () => {
+		if (!el.isConnected || !el.matches(':popover-open')) {
+			cleanup();
+			return;
+		}
+		applyPosition(el);
+	};
+	const onToggle = () => {
+		cleanup();
+		if (!el.matches(':popover-open')) return;
+		applyPosition(el);
+		window.addEventListener('scroll', reposition, true);
+		window.addEventListener('resize', reposition);
+		removeListeners = () => {
+			window.removeEventListener('scroll', reposition, true);
+			window.removeEventListener('resize', reposition);
+		};
+	};
+	el.addEventListener('toggle', onToggle);
+	return () => {
+		el.removeEventListener('toggle', onToggle);
+		cleanup();
+	};
 }

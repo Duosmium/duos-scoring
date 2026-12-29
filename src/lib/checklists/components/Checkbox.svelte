@@ -10,7 +10,7 @@
 		subscribe: (subscription: (value: Status) => void) => () => void;
 		set: (value: Status) => void;
 		update: (fn: (value: Status) => Status) => void;
-		addChild: (childStatus: Writable<Status>) => void;
+		addChild: (childStatus: Writable<Status>) => () => void;
 		getFixed: () => boolean;
 	}
 </script>
@@ -53,7 +53,7 @@
 		addChild: (childStatus: Writable<Status>) => {
 			children.push(childStatus);
 			let initial = true;
-			childStatus.subscribe(() => {
+			const unsub = childStatus.subscribe(() => {
 				if (initial && get(childStatus) === Status.Blank) {
 					initial = false;
 					childVersion += 1;
@@ -62,6 +62,14 @@
 				initial = false;
 				onChildUpdate();
 			});
+			return () => {
+				unsub();
+				const idx = children.indexOf(childStatus);
+				if (idx !== -1) {
+					children.splice(idx, 1);
+					childVersion += 1;
+				}
+			};
 		},
 		getFixed: () => effectiveFixed
 	};
@@ -78,13 +86,11 @@
 
 	const effectiveFixed = $derived(enableFixed || showFixed);
 
-	let registeredParent: CheckboxValue | undefined;
 	$effect(() => {
-		if (parent && parent !== registeredParent) {
-			registeredParent = parent;
-			parent.addChild(status);
-			showFixed = parent.getFixed();
-		}
+		if (!parent) return;
+		const cleanup = parent.addChild(status);
+		showFixed = parent.getFixed();
+		return cleanup;
 	});
 
 	$effect(() => {

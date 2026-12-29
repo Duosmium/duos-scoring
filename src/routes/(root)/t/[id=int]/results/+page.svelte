@@ -6,7 +6,7 @@
 	import Modal from '$lib/components/Modal.svelte';
 	import SelectableTable from '$lib/components/SelectableTable.svelte';
 	import { addToastMessage } from '$lib/components/Toasts.svelte';
-	import { positionPopoverFallback } from '$lib/components/popoverFallback';
+	import { popoverFallback } from '$lib/components/popoverFallback';
 	import { page } from '$app/state';
 	import * as zip from '@zip.js/zip.js';
 	import { invalidateAll } from '$app/navigation';
@@ -68,6 +68,7 @@
 
 	let showPreview = $state(false);
 	let previewPromise = $state<Promise<string> | null>(null);
+	let presentationActionId = 0;
 	let presentationOverride = $state<boolean | null>(null);
 	let presentationActive = $derived(
 		presentationOverride ?? data.slides.channelId != null
@@ -539,12 +540,15 @@
 					class="btn btn-warning join-item"
 					disabled={selected.length === 0}
 					onclick={async () => {
+						const actionId = ++presentationActionId;
 						touchEventsExportedAt();
 						presentationOverride = true;
 						try {
 							await slides?.startPresentation(selected.map((e) => e.id));
 						} finally {
-							presentationOverride = null;
+							if (actionId === presentationActionId) {
+								presentationOverride = null;
+							}
 						}
 					}}
 				>
@@ -585,11 +589,14 @@
 					type="button"
 					class="btn btn-warning join-item"
 					onclick={async () => {
+						const actionId = ++presentationActionId;
 						presentationOverride = false;
 						try {
 							await slides?.stopPresentation();
 						} finally {
-							presentationOverride = null;
+							if (actionId === presentationActionId) {
+								presentationOverride = null;
+							}
 						}
 					}}
 				>
@@ -638,7 +645,7 @@
 				id="results-other-menu"
 				style="position-anchor:--results-other-btn"
 				bind:this={otherMenu}
-				ontoggle={positionPopoverFallback}
+				{@attach popoverFallback}
 			>
 				<li>
 					<button type="button" onclick={downloadRaws}>

@@ -12,6 +12,7 @@
 	import type { Slides, Tournament } from '$drizzle/types';
 	import FullscreenPdf from '$lib/components/FullscreenPdf.svelte';
 	import type { RealtimeChannel } from '@supabase/supabase-js';
+	import { addToastMessage } from '$lib/components/Toasts.svelte';
 	import { sendData } from '../helpers';
 
 	let {
@@ -93,6 +94,7 @@
 	let previewInitId = 0;
 	let previewInitialized = $state(false);
 	let skipNextPreviewEffect = false;
+	let previewPromise = $state<Promise<void> | null>(null);
 	async function initializeSlidesPreview() {
 		const initId = ++previewInitId;
 		previewInitialized = false;
@@ -108,6 +110,13 @@
 		slidesURL = url;
 		skipNextPreviewEffect = true;
 		previewInitialized = true;
+	}
+
+	function resetPreviewState() {
+		previewInitId++;
+		previewInitialized = false;
+		skipNextPreviewEffect = false;
+		previewPromise = null;
 	}
 
 	$effect(() => {
@@ -145,6 +154,11 @@
 	}
 	export function setPreview(value: boolean) {
 		showSlidesPreview = value;
+		if (value) {
+			previewPromise = initializeSlidesPreview();
+		} else {
+			resetPreviewState();
+		}
 	}
 
 	let broadcastChannel: RealtimeChannel | undefined;
@@ -208,19 +222,26 @@
 			['intro', 'events']
 		);
 		if (seq !== presentationSeq) return;
-		await viewer.appendPdf(slides);
-		if (seq !== presentationSeq) return;
-		viewer.enterFullScreen();
 
 		const resp = await fetch(`/t/${page.params.id}/results/slides`, {
 			method: 'PUT',
 			body: JSON.stringify({ events: events.map((e) => e.toString()) })
 		});
+		if (seq !== presentationSeq) {
+			if (resp.ok) {
+				await fetch(`/t/${page.params.id}/results/slides`, {
+					method: 'DELETE',
+					body: '{}'
+				});
+				await invalidateAll();
+			}
+			return;
+		}
 		if (!resp.ok) {
+			addToastMessage('Failed to start presentation!', 'error');
 			await invalidateAll();
 			return;
 		}
-		if (seq !== presentationSeq) return;
 		const channelId = await resp.text();
 		batchIndex = 1;
 
@@ -230,6 +251,10 @@
 				fetchLatestBatches();
 			})
 			.subscribe();
+
+		await viewer.appendPdf(slides);
+		if (seq !== presentationSeq) return;
+		viewer.enterFullScreen();
 
 		await invalidateAll();
 	}
@@ -285,15 +310,21 @@
 	}
 </script>
 
-<Modal title="Slides Preview" bind:open={showSlidesPreview} size="xl">
-	{#await initializeSlidesPreview()}
-		<div class="grid h-60 place-items-center">
-			<span class="flex items-center gap-2">
-				<span class="loading loading-spinner loading-md"></span>
-				<span>Loading...</span>
-			</span>
-		</div>
-	{:then}
+<Modal
+	title="Slides Preview"
+	bind:open={showSlidesPreview}
+	size="xl"
+	onclose={resetPreviewState}
+>
+	{#if previewPromise}
+		{#await previewPromise}
+			<div class="grid h-60 place-items-center">
+				<span class="flex items-center gap-2">
+					<span class="loading loading-spinner loading-md"></span>
+					<span>Loading...</span>
+				</span>
+			</div>
+		{:then}
 		<details class="mb-4">
 			<summary class="cursor-pointer font-medium">Settings</summary>
 			<div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -490,7 +521,8 @@
 			class="h-[calc(100vh-200px)] w-full"
 			src={slidesURL}
 		></iframe>
-	{/await}
+		{/await}
+	{/if}
 </Modal>
 
 <Modal title="Printable Medals List" bind:open={showPrintable} size="2xl">
