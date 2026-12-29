@@ -829,7 +829,7 @@
 	</div>
 </div>
 
-<SelectableTable items={modifiedTeams} bind:selected>
+<SelectableTable items={modifiedTeams} bind:selected headerClass="text-sm">
 	{#snippet buttons()}
 		<button
 			type="button"
@@ -969,7 +969,7 @@
 			<td class="pr-4 pl-0">
 				<button
 					type="button"
-					class="btn btn-link btn-sm text-primary px-1"
+					class="btn btn-link text-primary h-auto min-h-0 px-2 py-1 text-sm"
 					disabled={locked}
 					onclick={() => {
 						openChecklist(team);
@@ -984,7 +984,7 @@
 			<input
 				disabled={locked || disableScores || checklistsEnabled}
 				class={[
-					'input input-sm w-24 rounded-none bg-transparent! p-2 disabled:opacity-100',
+					'input h-9 w-24 rounded-none bg-transparent! px-2.5 py-1.5 text-sm disabled:opacity-100',
 					team.score.rawScore.dirty
 						? 'border-2 border-orange-500!'
 						: locked || disableScores || checklistsEnabled
@@ -1003,7 +1003,7 @@
 			<input
 				disabled={locked || disableScores || checklistsEnabled}
 				class={[
-					'input input-sm w-12 rounded-none bg-transparent! p-2 disabled:opacity-100',
+					'input h-9 w-14 rounded-none bg-transparent! px-2.5 py-1.5 text-sm disabled:opacity-100',
 					team.score.tier.dirty
 						? 'border-2 border-orange-500!'
 						: locked || disableScores || checklistsEnabled
@@ -1022,7 +1022,7 @@
 			<input
 				disabled={locked || disableScores}
 				class={[
-					'input input-sm w-16 rounded-none bg-transparent! p-2 disabled:opacity-100',
+					'input h-9 w-20 rounded-none bg-transparent! px-2.5 py-1.5 text-sm disabled:opacity-100',
 					team.score.tiebreak.dirty
 						? 'border-2 border-orange-500!'
 						: locked || disableScores
@@ -1041,7 +1041,7 @@
 			<select
 				disabled={locked}
 				class={[
-					'select select-sm w-20 rounded-none bg-transparent! p-2',
+					'select h-9 w-24 rounded-none bg-transparent! py-1.5 pr-7 pl-2.5 text-sm',
 					team.score.status.dirty ? 'border-2! border-orange-500!' : 'border-0!'
 				]}
 				value={team.score.status.new ?? 'NA'}
@@ -1052,12 +1052,12 @@
 				{/each}
 			</select>
 		</td>
-		<td class="px-4">{team.ranking}</td>
+		<td class="px-4 text-sm">{team.ranking}</td>
 		<td class="p-0">
 			<textarea
 				disabled={locked}
 				class={[
-					'textarea textarea-sm min-h-8 w-36 rounded-none bg-transparent! p-2 disabled:opacity-100',
+					'textarea min-h-9 w-40 rounded-none bg-transparent! px-2.5 py-1.5 text-sm leading-snug disabled:opacity-100',
 					team.score.notes.dirty
 						? 'border-2 border-orange-500!'
 						: locked

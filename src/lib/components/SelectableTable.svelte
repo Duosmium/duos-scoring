@@ -12,7 +12,8 @@
 		headers,
 		row,
 		onselect,
-		fixed = false
+		fixed = false,
+		headerClass = 'text-xs'
 	}: {
 		items: T[];
 		selected: T[];
@@ -21,6 +22,7 @@
 		row?: Snippet<[{ item: T }]>;
 		onselect?: (selected: T[]) => void;
 		fixed?: boolean;
+		headerClass?: string;
 	} = $props();
 
 	let checked = new SvelteMap<K, boolean>();
@@ -126,7 +128,7 @@
 
 <div class="relative overflow-x-auto rounded-lg">
 	<table class={['table w-full', fixed && items.length > 0 && 'table-fixed']}>
-		<thead class="bg-base-200 text-base-content/80 text-xs uppercase">
+		<thead class={['bg-base-200 text-base-content/80 uppercase', headerClass]}>
 			<tr>
 				<th class="w-12 py-4 pr-2 pl-4">
 					<input
