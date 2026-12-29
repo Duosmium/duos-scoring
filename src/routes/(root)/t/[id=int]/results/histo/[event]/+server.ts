@@ -19,7 +19,7 @@ export const GET: RequestHandler = async ({ params, locals, request }) => {
 				height: 720,
 				deviceScaleFactor: 1
 			},
-			headless: chromium.headless
+			headless: 'shell'
 		});
 
 		const page = await browser.newPage();
@@ -77,7 +77,7 @@ export const GET: RequestHandler = async ({ params, locals, request }) => {
 
 		// await browser.close(); // for some reason this doesn't finish
 
-		return new Response(screenshot as Buffer, {
+		return new Response(new Uint8Array(screenshot), {
 			headers: {
 				'Content-Type': 'image/png'
 			}

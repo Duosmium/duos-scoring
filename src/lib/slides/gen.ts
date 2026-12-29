@@ -1,7 +1,10 @@
 import { jsPDF, type OutlineItem } from 'jspdf';
 import QRCode from 'qrcode';
 import Interpreter from 'sciolyff/interpreter';
-import type { SciOlyFF, Team, Event, Track } from 'sciolyff/interpreter/types';
+type SciOlyFF = Interpreter['rep'];
+type Team = Interpreter['teams'][number];
+type Event = Interpreter['events'][number];
+type Track = Interpreter['tracks'][number];
 
 import './fonts/Roboto-Bold-normal';
 import './fonts/Roboto-Regular-normal';
@@ -388,7 +391,7 @@ export async function generatePdf(
 			doc.setFont('Roboto-Light');
 			doc.text(
 				`${
-					team.tournament.hasTracks && !combineTracks
+					team.tournament!.hasTracks && !combineTracks
 						? team.trackPoints
 						: team.points
 				} points`,
@@ -424,7 +427,7 @@ export async function generatePdf(
 							? ''
 							: overall
 								? ' (' +
-									(team.tournament.hasTracks && !combineTracks
+									(team.tournament!.hasTracks && !combineTracks
 										? team.trackPoints
 										: team.points) +
 									')'
@@ -442,40 +445,40 @@ export async function generatePdf(
 		outline: OutlineItem
 	) {
 		events.forEach(([event, track]) => {
-			const maxMedals =
-				event.medals ?? (track ? track.medals : event.tournament.medals);
+			const maxMedals = (event.medals ??
+				(track ? track.medals : event.tournament!.medals))!;
 			const eventName =
 				event.name +
 				' ' +
-				event.tournament.division +
+				event.tournament!.division +
 				(event.trial ? ' (Trial)' : event.trialed ? ' (Trialed)' : '') +
 				(track ? ' - ' + track.name : '');
 
 			// i apologize for all these ternary operators
-			const rankedTeams = event.placings
-				.filter(
+			const rankedTeams = event
+				.placings!.filter(
 					(p) =>
-						(track ? p.team.track === track : true) && // filter by track if applicable
+						(track ? p.team!.track === track : true) && // filter by track if applicable
 						p.participated &&
 						(event.trial ||
-							!((p.team.exhibition && !exhibitionMedals) || p.exempt))
+							!((p.team!.exhibition && !exhibitionMedals) || p.exempt))
 				) // use non-exhibition teams from the correct track
 				.sort(
 					(a, b) =>
 						(track
-							? a.isolatedTrackPoints - b.isolatedTrackPoints
-							: a.isolatedPoints - b.isolatedPoints) *
-							(event.tournament.reverseScoring ? -1 : 1) ||
-						(a.team.exhibition ? 1 : 0) - (b.team.exhibition ? 1 : 0)
+							? a.isolatedTrackPoints! - b.isolatedTrackPoints!
+							: a.isolatedPoints! - b.isolatedPoints!) *
+							(event.tournament!.reverseScoring ? -1 : 1) ||
+						(a.team!.exhibition ? 1 : 0) - (b.team!.exhibition ? 1 : 0)
 				) // sort by points
 				.filter((p, i) =>
-					event.tournament.reverseScoring
+					event.tournament!.reverseScoring
 						? i < maxMedals
-						: (track ? p.isolatedTrackPoints : p.isolatedPoints) <= maxMedals
+						: (track ? p.isolatedTrackPoints! : p.isolatedPoints!) <= maxMedals
 				) // only select top placings
 				.map(
 					(p) =>
-						[p.team, track ? p.isolatedTrackPoints : p.isolatedPoints] as [
+						[p.team!, track ? p.isolatedTrackPoints! : p.isolatedPoints!] as [
 							Team,
 							number
 						]
@@ -598,8 +601,8 @@ export async function generatePdf(
 		// this nonsense sorts the events by name, grouping non-trials (including trialed events) and trials separately
 		return eventsList.sort((a, b) =>
 			a[0].trial === b[0].trial
-				? (a[0].name + ' ' + a[0].tournament.division).localeCompare(
-						b[0].name + ' ' + b[0].tournament.division
+				? (a[0].name + ' ' + a[0].tournament!.division).localeCompare(
+						b[0].name + ' ' + b[0].tournament!.division
 					)
 				: a[0].trial
 					? 1

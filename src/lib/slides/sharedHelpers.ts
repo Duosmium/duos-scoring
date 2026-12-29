@@ -1,5 +1,6 @@
-import type { Interpreter } from 'sciolyff';
-import type { Tournament, Team } from 'sciolyff/interpreter/types';
+import type Interpreter from 'sciolyff/interpreter';
+type Tournament = Interpreter['tournament'];
+type Team = Interpreter['teams'][number];
 
 const STATES_BY_POSTAL_CODE = {
 	AL: 'Alabama',
@@ -66,15 +67,10 @@ export function expandStateName(
 export function generateFilename(interpreter: Interpreter) {
 	// ^(19|20)\d{2}-[01]\d-[0-3]\d_([\w]+_invitational|([ns]?[A-Z]{2})_[\w]+_regional|([ns]?[A-Z]{2})_states|nationals)_(no_builds_)?[abc]$
 	let output = '';
-	output += interpreter.tournament.startDate.getUTCFullYear();
-	output +=
-		'-' +
-		(interpreter.tournament.startDate.getUTCMonth() + 1)
-			.toString()
-			.padStart(2, '0');
-	output +=
-		'-' +
-		interpreter.tournament.startDate.getUTCDate().toString().padStart(2, '0');
+	const startDate = interpreter.tournament.startDate!;
+	output += startDate.getUTCFullYear();
+	output += '-' + (startDate.getUTCMonth() + 1).toString().padStart(2, '0');
+	output += '-' + startDate.getUTCDate().toString().padStart(2, '0');
 	switch (interpreter.tournament.level) {
 		case 'Nationals':
 			output += '_nationals';
@@ -84,7 +80,7 @@ export function generateFilename(interpreter: Interpreter) {
 			break;
 		case 'Regionals':
 			output += `_${interpreter.tournament.state}_${(
-				interpreter.tournament.shortName ?? interpreter.tournament.name
+				interpreter.tournament.shortName ?? interpreter.tournament.name!
 			)
 				.toLowerCase()
 				.split('regional')[0]
@@ -93,7 +89,7 @@ export function generateFilename(interpreter: Interpreter) {
 			break;
 		default:
 			output += `_${(
-				interpreter.tournament.shortName ?? interpreter.tournament.name
+				interpreter.tournament.shortName ?? interpreter.tournament.name!
 			)
 				.toLowerCase()
 				.split('invitational')[0]
@@ -181,7 +177,7 @@ export function tournamentTitle(tInfo: Tournament) {
 		case 'Nationals':
 			return 'Science Olympiad National Tournament';
 		case 'States':
-			return `${expandStateName(tInfo.state)} Science Olympiad State Tournament`;
+			return `${expandStateName(tInfo.state as keyof typeof STATES_BY_POSTAL_CODE)} Science Olympiad State Tournament`;
 		case 'Regionals':
 			return `${tInfo.location} Regional Tournament`;
 		case 'Invitational':
@@ -194,12 +190,12 @@ export function tournamentTitleShort(tInfo: Tournament) {
 		case 'Nationals':
 			return 'National Tournament';
 		case 'States':
-			return `${tInfo.state.replace('sCA', 'SoCal').replace('nCA', 'NorCal')} State Tournament`;
+			return `${tInfo.state!.replace('sCA', 'SoCal').replace('nCA', 'NorCal')} State Tournament`;
 		case 'Regionals':
 		case 'Invitational':
 			if (!tInfo.shortName) {
 				const cut = tInfo.level === 'Regionals' ? 'Regional' : 'Invitational';
-				const splits = tInfo.name.split(cut, 2)[0];
+				const splits = tInfo.name!.split(cut, 2)[0];
 				return `${splits} ${cut}${cut === 'Regional' ? ' Tournament' : ''}`;
 			}
 			return tInfo.shortName;
