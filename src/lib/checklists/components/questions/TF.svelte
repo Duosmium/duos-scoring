@@ -86,8 +86,9 @@
 	});
 
 	$effect(() => {
-		if (checkbox && value !== undefined && untrack(() => get(checkbox)) !== value) {
-			checkbox.set(value);
+		const cb = checkbox;
+		if (cb && value !== undefined && untrack(() => get(cb)) !== value) {
+			cb.set(value);
 		}
 	});
 </script>

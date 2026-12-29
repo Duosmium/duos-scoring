@@ -21,11 +21,14 @@
 	let navMenu: HTMLUListElement | undefined = $state();
 	let userMenu: HTMLUListElement | undefined = $state();
 
-	function handleMenuClick(e: MouseEvent) {
-		if ((e.target as HTMLElement | null)?.closest('a')) {
-			navMenu?.hidePopover?.();
-			userMenu?.hidePopover?.();
-		}
+	function closeOnLinkClick(el: HTMLUListElement) {
+		const handler = (e: MouseEvent) => {
+			if ((e.target as HTMLElement | null)?.closest('a')) {
+				el.hidePopover?.();
+			}
+		};
+		el.addEventListener('click', handler);
+		return () => el.removeEventListener('click', handler);
 	}
 
 	onNavigate(() => {
@@ -101,7 +104,7 @@
 				id="mobile-nav-menu"
 				style="position-anchor:--mobile-nav-button"
 				bind:this={navMenu}
-				onclick={handleMenuClick}
+				{@attach closeOnLinkClick}
 				ontoggle={positionPopoverFallback}
 			>
 				{@render links?.()}
@@ -145,7 +148,7 @@
 					id="user-menu"
 					style="position-anchor:--avatar-button"
 					bind:this={userMenu}
-					onclick={handleMenuClick}
+					{@attach closeOnLinkClick}
 					ontoggle={positionPopoverFallback}
 				>
 					<li class="menu-title px-3 py-2">
