@@ -233,13 +233,15 @@
 		<th><span class="sr-only">View</span></th>
 	{/snippet}
 	{#snippet row({ item: event })}
-		{@const scoreColor = event.audited
-			? 'text-green-700 dark:text-green-400'
-			: event.scores.length === data.teams?.length
-				? 'text-blue-700 dark:text-blue-400'
-				: event.scores.length > 0
-					? 'text-amber-600 dark:text-amber-400'
-					: 'text-red-700 dark:text-red-400'}
+		{const scoreColor = $derived(
+			event.audited
+				? 'text-green-700 dark:text-green-400'
+				: event.scores.length === data.teams?.length
+					? 'text-blue-700 dark:text-blue-400'
+					: event.scores.length > 0
+						? 'text-amber-600 dark:text-amber-400'
+						: 'text-red-700 dark:text-red-400'
+		)}
 		<td>
 			<a
 				class="hover:underline"

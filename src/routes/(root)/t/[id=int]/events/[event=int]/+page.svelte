@@ -953,11 +953,13 @@
 		<th class="px-0">Notes</th>
 	{/snippet}
 	{#snippet row({ item: team })}
-		{@const disableScores =
+		{const disableScores = $derived(
 			team.score.status.new === 'NOSHOW' ||
-			team.score.status.new === 'PARTICIPATION'}
-		{@const checklistsEnabled =
-			ChecklistComponent != undefined && data.event.enableChecklist}
+				team.score.status.new === 'PARTICIPATION'
+		)}
+		{const checklistsEnabled = $derived(
+			ChecklistComponent != undefined && data.event.enableChecklist
+		)}
 		<td>{team.number}</td>
 		<td>{formatSchool(team, 30)}</td>
 		<td class="pr-4 pl-2">
@@ -1218,7 +1220,7 @@
 		{#if importResult.parsedImportScores.length > 0}
 			<ol class="list-inside list-decimal space-y-1">
 				{#each importResult.parsedImportScores as score (score.number)}
-					{@const t = teamLookup.get(score.number)}
+					{const t = $derived(teamLookup.get(score.number))}
 					<li>
 						<span class="tabular-nums">#{score.number}:</span>
 						<span>

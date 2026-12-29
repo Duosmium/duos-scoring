@@ -325,202 +325,204 @@
 				</span>
 			</div>
 		{:then}
-		<details class="mb-4">
-			<summary class="cursor-pointer font-medium">Settings</summary>
-			<div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-				<label class="flex items-center gap-2">
-					Theme Background Color:
-					<input type="color" bind:value={themeBgColor} />
-				</label>
-				<label class="flex items-center gap-2">
-					Theme Text Color:
-					<input type="color" bind:value={themeTextColor} />
-				</label>
-				<label class="flex flex-col gap-1">
-					Tournament Logo:
-					<input
-						type="file"
-						class="file-input file-input-sm"
-						id="tournamentLogo"
-						accept="image/png,image/jpeg"
-					/>
-				</label>
-				<label class="flex items-center gap-2">
-					Clear Logo:
-					<button
-						type="button"
-						class="btn btn-sm btn-outline"
-						id="clearLogo"
-						onclick={() => {
-							tournamentLogo = '';
-						}}
-					>
-						Clear
-					</button>
-				</label>
-				<label class="flex cursor-pointer items-center gap-2">
-					<input
-						type="checkbox"
-						class="checkbox checkbox-primary checkbox-sm"
-						id="qrCode"
-						bind:checked={qrCode}
-					/>
-					Enable QR code for full results
-				</label>
-			</div>
-
-			<details class="mt-3">
-				<summary class="cursor-pointer font-medium">Advanced</summary>
+			<details class="mb-4">
+				<summary class="cursor-pointer font-medium">Settings</summary>
 				<div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-					<label class="flex cursor-pointer items-center gap-2">
-						<input
-							type="checkbox"
-							class="checkbox checkbox-primary checkbox-sm"
-							bind:checked={eventsOnly}
-						/>
-						Include Event Slides Only
-					</label>
-					<label class="flex cursor-pointer items-center gap-2">
-						<input
-							type="checkbox"
-							class="checkbox checkbox-primary checkbox-sm"
-							bind:checked={randomOrder}
-						/>
-						Shuffle Event Order
-					</label>
-					<label class="flex cursor-pointer items-center gap-2">
-						<input
-							type="checkbox"
-							class="checkbox checkbox-primary checkbox-sm"
-							bind:checked={combineTracks}
-						/>
-						Score Tracks Together
-					</label>
-					<label class="flex cursor-pointer items-center gap-2">
-						<input
-							type="checkbox"
-							class="checkbox checkbox-primary checkbox-sm"
-							bind:checked={separateTracks}
-						/>
-						Group Events By Track
-					</label>
-					<label class="flex cursor-pointer items-center gap-2">
-						<input
-							type="checkbox"
-							class="checkbox checkbox-primary checkbox-sm"
-							bind:checked={overallSchools}
-						/>
-						Rank Overall by Schools
-					</label>
-					<label class="flex cursor-pointer items-center gap-2">
-						<input
-							type="checkbox"
-							class="checkbox checkbox-primary checkbox-sm"
-							bind:checked={overallPoints}
-						/>
-						Display Overall Point Totals
-					</label>
-					<label class="flex cursor-pointer items-center gap-2">
-						<input
-							type="checkbox"
-							class="checkbox checkbox-primary checkbox-sm"
-							bind:checked={exhibitionMedals}
-						/>
-						Award medals to exhibition teams
-					</label>
-
 					<label class="flex items-center gap-2">
-						Header Text Color:
-						<input type="color" bind:value={headerTextColor} />
+						Theme Background Color:
+						<input type="color" bind:value={themeBgColor} />
 					</label>
 					<label class="flex items-center gap-2">
-						Text Color:
-						<input type="color" bind:value={textColor} />
+						Theme Text Color:
+						<input type="color" bind:value={themeTextColor} />
+					</label>
+					<label class="flex flex-col gap-1">
+						Tournament Logo:
+						<input
+							type="file"
+							class="file-input file-input-sm"
+							id="tournamentLogo"
+							accept="image/png,image/jpeg"
+						/>
 					</label>
 					<label class="flex items-center gap-2">
-						Background Color:
-						<input type="color" bind:value={bgColor} />
+						Clear Logo:
+						<button
+							type="button"
+							class="btn btn-sm btn-outline"
+							id="clearLogo"
+							onclick={() => {
+								tournamentLogo = '';
+							}}
+						>
+							Clear
+						</button>
 					</label>
-					<label class="flex items-center justify-between gap-2">
-						Logo Height (Text Slides):
+					<label class="flex cursor-pointer items-center gap-2">
 						<input
-							class="input input-sm w-24"
-							type="number"
-							bind:value={logoTextHeight}
+							type="checkbox"
+							class="checkbox checkbox-primary checkbox-sm"
+							id="qrCode"
+							bind:checked={qrCode}
 						/>
-					</label>
-					<label class="flex items-center justify-between gap-2">
-						Logo Height (Placement Slides):
-						<input
-							class="input input-sm w-24"
-							type="number"
-							bind:value={logoAwardsHeight}
-						/>
-					</label>
-					<label class="flex items-center justify-between gap-2">
-						Title Font Size:
-						<input
-							class="input input-sm w-24"
-							type="number"
-							bind:value={titleFontSize}
-						/>
-					</label>
-					<label class="flex items-center justify-between gap-2">
-						Header Font Size:
-						<input
-							class="input input-sm w-24"
-							type="number"
-							bind:value={headerFontSize}
-						/>
-					</label>
-					<label class="flex items-center justify-between gap-2">
-						Sidebar Font Size:
-						<input
-							class="input input-sm w-24"
-							type="number"
-							bind:value={sidebarFontSize}
-						/>
-					</label>
-					<label class="flex items-center justify-between gap-2">
-						Sidebar Line Height:
-						<input
-							class="input input-sm w-24"
-							type="number"
-							bind:value={sidebarLineHeight}
-						/>
-					</label>
-					<label class="flex items-center justify-between gap-2">
-						Team Font Size:
-						<input
-							class="input input-sm w-24"
-							type="number"
-							bind:value={teamFontSize}
-						/>
-					</label>
-					<label class="flex items-center justify-between gap-2">
-						Team Line Height:
-						<input
-							class="input input-sm w-24"
-							type="number"
-							bind:value={teamLineHeight}
-						/>
-					</label>
-					<label class="flex items-center justify-between gap-2">
-						Divider Offset:
-						<input
-							class="input input-sm w-24"
-							type="number"
-							bind:value={dividerOffset}
-						/>
+						Enable QR code for full results
 					</label>
 				</div>
+
+				<details class="mt-3">
+					<summary class="cursor-pointer font-medium">Advanced</summary>
+					<div
+						class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
+					>
+						<label class="flex cursor-pointer items-center gap-2">
+							<input
+								type="checkbox"
+								class="checkbox checkbox-primary checkbox-sm"
+								bind:checked={eventsOnly}
+							/>
+							Include Event Slides Only
+						</label>
+						<label class="flex cursor-pointer items-center gap-2">
+							<input
+								type="checkbox"
+								class="checkbox checkbox-primary checkbox-sm"
+								bind:checked={randomOrder}
+							/>
+							Shuffle Event Order
+						</label>
+						<label class="flex cursor-pointer items-center gap-2">
+							<input
+								type="checkbox"
+								class="checkbox checkbox-primary checkbox-sm"
+								bind:checked={combineTracks}
+							/>
+							Score Tracks Together
+						</label>
+						<label class="flex cursor-pointer items-center gap-2">
+							<input
+								type="checkbox"
+								class="checkbox checkbox-primary checkbox-sm"
+								bind:checked={separateTracks}
+							/>
+							Group Events By Track
+						</label>
+						<label class="flex cursor-pointer items-center gap-2">
+							<input
+								type="checkbox"
+								class="checkbox checkbox-primary checkbox-sm"
+								bind:checked={overallSchools}
+							/>
+							Rank Overall by Schools
+						</label>
+						<label class="flex cursor-pointer items-center gap-2">
+							<input
+								type="checkbox"
+								class="checkbox checkbox-primary checkbox-sm"
+								bind:checked={overallPoints}
+							/>
+							Display Overall Point Totals
+						</label>
+						<label class="flex cursor-pointer items-center gap-2">
+							<input
+								type="checkbox"
+								class="checkbox checkbox-primary checkbox-sm"
+								bind:checked={exhibitionMedals}
+							/>
+							Award medals to exhibition teams
+						</label>
+
+						<label class="flex items-center gap-2">
+							Header Text Color:
+							<input type="color" bind:value={headerTextColor} />
+						</label>
+						<label class="flex items-center gap-2">
+							Text Color:
+							<input type="color" bind:value={textColor} />
+						</label>
+						<label class="flex items-center gap-2">
+							Background Color:
+							<input type="color" bind:value={bgColor} />
+						</label>
+						<label class="flex items-center justify-between gap-2">
+							Logo Height (Text Slides):
+							<input
+								class="input input-sm w-24"
+								type="number"
+								bind:value={logoTextHeight}
+							/>
+						</label>
+						<label class="flex items-center justify-between gap-2">
+							Logo Height (Placement Slides):
+							<input
+								class="input input-sm w-24"
+								type="number"
+								bind:value={logoAwardsHeight}
+							/>
+						</label>
+						<label class="flex items-center justify-between gap-2">
+							Title Font Size:
+							<input
+								class="input input-sm w-24"
+								type="number"
+								bind:value={titleFontSize}
+							/>
+						</label>
+						<label class="flex items-center justify-between gap-2">
+							Header Font Size:
+							<input
+								class="input input-sm w-24"
+								type="number"
+								bind:value={headerFontSize}
+							/>
+						</label>
+						<label class="flex items-center justify-between gap-2">
+							Sidebar Font Size:
+							<input
+								class="input input-sm w-24"
+								type="number"
+								bind:value={sidebarFontSize}
+							/>
+						</label>
+						<label class="flex items-center justify-between gap-2">
+							Sidebar Line Height:
+							<input
+								class="input input-sm w-24"
+								type="number"
+								bind:value={sidebarLineHeight}
+							/>
+						</label>
+						<label class="flex items-center justify-between gap-2">
+							Team Font Size:
+							<input
+								class="input input-sm w-24"
+								type="number"
+								bind:value={teamFontSize}
+							/>
+						</label>
+						<label class="flex items-center justify-between gap-2">
+							Team Line Height:
+							<input
+								class="input input-sm w-24"
+								type="number"
+								bind:value={teamLineHeight}
+							/>
+						</label>
+						<label class="flex items-center justify-between gap-2">
+							Divider Offset:
+							<input
+								class="input input-sm w-24"
+								type="number"
+								bind:value={dividerOffset}
+							/>
+						</label>
+					</div>
+				</details>
 			</details>
-		</details>
-		<iframe
-			title="Slides Preview"
-			class="h-[calc(100vh-200px)] w-full"
-			src={slidesURL}
-		></iframe>
+			<iframe
+				title="Slides Preview"
+				class="h-[calc(100vh-200px)] w-full"
+				src={slidesURL}
+			></iframe>
 		{/await}
 	{/if}
 </Modal>

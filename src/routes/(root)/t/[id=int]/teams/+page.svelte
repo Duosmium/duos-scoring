@@ -869,7 +869,7 @@
 		{/each}
 	</ul>
 	{#snippet footer()}
-		{@const numSelected = Object.entries(canonicalSelection).length}
+		{const numSelected = $derived(Object.entries(canonicalSelection).length)}
 		{#if numSelected > 0}
 			<button
 				type="button"

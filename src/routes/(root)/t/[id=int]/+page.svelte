@@ -128,13 +128,15 @@
 				<h2 class="mb-2 text-2xl font-semibold">Scores In</h2>
 				<ul class="list-inside list-disc space-y-1">
 					{#each data.events ?? [] as event (event.id)}
-						{@const color = event.audited
-							? 'text-green-700 dark:text-green-400'
-							: event.scores.length === data.teams?.length
-								? 'text-blue-700 dark:text-blue-400'
-								: event.scores.length > 0
-									? 'text-amber-600 dark:text-amber-400'
-									: 'text-red-700 dark:text-red-400'}
+						{const color = $derived(
+							event.audited
+								? 'text-green-700 dark:text-green-400'
+								: event.scores.length === data.teams?.length
+									? 'text-blue-700 dark:text-blue-400'
+									: event.scores.length > 0
+										? 'text-amber-600 dark:text-amber-400'
+										: 'text-red-700 dark:text-red-400'
+						)}
 						<li class={color}>
 							{event.name}: {event.scores.length} / {data.teams?.length}
 						</li>
