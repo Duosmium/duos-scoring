@@ -3,13 +3,13 @@
 		name,
 		tooltip = false,
 		size = 'md',
-		color = 'neutral',
+		color = 'base',
 		class: className = ''
 	}: {
 		name: string;
 		tooltip?: boolean;
 		size?: 'sm' | 'md' | 'lg';
-		color?: 'neutral' | 'primary' | 'secondary' | 'accent';
+		color?: 'base' | 'neutral' | 'primary' | 'secondary' | 'accent';
 		class?: string;
 	} = $props();
 
@@ -30,6 +30,7 @@
 	} as const;
 
 	const colorMap = {
+		base: 'bg-base-300 text-base-content/80',
 		neutral: 'bg-neutral text-neutral-content',
 		primary: 'bg-primary text-primary-content',
 		secondary: 'bg-secondary text-secondary-content',

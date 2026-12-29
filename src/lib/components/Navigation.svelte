@@ -130,7 +130,7 @@
 					style="anchor-name:--avatar-button"
 					aria-label="Open user menu"
 				>
-					<Avatar name={user.name} size="md" color="neutral" />
+					<Avatar name={user.name} size="md" />
 				</button>
 				<ul
 					class="menu dropdown dropdown-end rounded-box bg-base-200 border-base-300 z-40 mt-2 w-56 border p-2 shadow-lg"
