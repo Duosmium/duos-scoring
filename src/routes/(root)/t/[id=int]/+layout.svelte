@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { PageData } from './$types';
+	import type { LayoutData } from './$types';
 	import { NavLi } from 'flowbite-svelte';
 	import Toasts from '$lib/components/Toasts.svelte';
 	import Navigation from '$lib/components/Navigation.svelte';
 
-	export let data: PageData;
+	export let data: LayoutData;
 </script>
 
 <Navigation user={data.user} session={data.session}>

@@ -763,7 +763,7 @@
 			title="Results Preview"
 			class="w-full h-[calc(100vh-200px)]"
 			srcdoc={previewContent}
-		/>
+		></iframe>
 	{/await}
 </Modal>
 
@@ -804,7 +804,7 @@
 			title="Results Preview"
 			class="w-full h-[calc(100vh-320px)]"
 			srcdoc={previewContent}
-		/>
+		></iframe>
 	{/await}
 	<svelte:fragment slot="footer">
 		<div>
@@ -903,7 +903,7 @@
 			hidden={true}
 			bind:this={printPreview}
 			srcdoc={previewContent}
-		/>
+		></iframe>
 	</div>
 {/await}
 

@@ -73,7 +73,7 @@
 
 {#if data.histograms}
 	<h1>{data.name}</h1>
-	<div bind:this={chart} class="ct-chart ct-octave" />
+	<div bind:this={chart} class="ct-chart ct-octave"></div>
 	{#if data.histograms.info}
 		<dl>
 			{#each Object.entries(data.histograms.info) as [key, value]}

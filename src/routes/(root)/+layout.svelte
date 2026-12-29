@@ -53,9 +53,9 @@
 				opacity: 1
 			}}
 			class="bar animate-pulse bg-none bg-indigo-500 dark:bg-indigo-700 z-40 -translate-x-1/3"
-		/>
+		></div>
 	{:else}
-		<div class="bar" />
+		<div class="bar"></div>
 	{/if}
 	<slot />
 </div>

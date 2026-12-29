@@ -17,12 +17,14 @@ export default defineConfig({
 	build: {
 		target: 'es2022'
 	},
-	esbuild: {
+	oxc: {
 		target: 'es2022'
 	},
-	optimizeDeps: {
-		esbuildOptions: {
-			target: 'es2022'
+	css: {
+		preprocessorOptions: {
+			scss: {
+				loadPaths: ['node_modules']
+			}
 		}
 	}
 });

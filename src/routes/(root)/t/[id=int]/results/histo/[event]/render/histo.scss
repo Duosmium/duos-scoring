@@ -15,7 +15,7 @@ $ct-series-colors: (
 	#f4c63d,
 	#d17905
 );
-@import 'node_modules/chartist/dist/index.scss';
+@import 'chartist/dist/index.scss';
 .ct-axis-title {
 	font-size: 1rem;
 	fill: #000a;

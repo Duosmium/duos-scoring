@@ -420,7 +420,7 @@
 			title="Slides Preview"
 			class="w-full h-[calc(100vh-200px)]"
 			src={slidesURL}
-		/>
+		></iframe>
 	{/await}
 </Modal>
 
@@ -454,7 +454,7 @@
 		title="Printable Medals List"
 		class="w-full h-[calc(100vh-200px)]"
 		srcdoc={printableHtml}
-	/>
+	></iframe>
 </Modal>
 
 <FullscreenPdf bind:this={viewer}></FullscreenPdf>

@@ -51,7 +51,6 @@
 			{max}
 			bind:value
 			disabled={readonly}
-			slot="input"
 		/>
 	</svelte:fragment>
 	<svelte:fragment slot="text">

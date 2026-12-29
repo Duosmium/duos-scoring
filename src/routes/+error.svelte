@@ -10,7 +10,7 @@
 <div
 	class="min-h-screen pb-2 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-200"
 >
-	<div class="bar" />
+	<div class="bar"></div>
 
 	<main class="main">
 		<h1>An error occurred.</h1>

@@ -98,7 +98,7 @@
 				>
 				<div
 					class="w-full my-2 lg:hidden border border-gray-600 dark:border-gray-400"
-				/>
+				></div>
 				<div class="lg:hidden">
 					<NavLi href="/dashboard">Dashboard</NavLi>
 				</div>
@@ -107,14 +107,14 @@
 				</div>
 				<div
 					class="w-full my-2 lg:hidden border border-gray-600 dark:border-gray-400"
-				/>
+				></div>
 				<div class="lg:hidden">
 					<NavLi href="/logout">Sign Out</NavLi>
 				</div>
 			{:else}
 				<div
 					class="w-full my-2 lg:hidden border border-gray-600 dark:border-gray-400"
-				/>
+				></div>
 				<NavLi
 					href="/login"
 					nonActiveClass="bg-indigo-700 text-slate-100 md:py-2 md:px-3 block"
