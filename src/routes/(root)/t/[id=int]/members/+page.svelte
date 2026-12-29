@@ -304,19 +304,19 @@
 		<th class="px-2"><span class="sr-only">Edit</span></th>
 	{/snippet}
 	{#snippet row({ item: member })}
-		<td class="px-2 py-2">{member.user.name}</td>
-		<td class="px-2 py-2">{data.emails.get(member.user.id)}</td>
-		<td class="px-2 py-2">{roleNames.get(member.role)}</td>
-		<td class="px-2 py-2">
+		<td class="px-2 py-4">{member.user.name}</td>
+		<td class="px-2 py-4">{data.emails.get(member.user.id)}</td>
+		<td class="px-2 py-4">{roleNames.get(member.role)}</td>
+		<td class="px-2 py-4">
 			{member.supEvents
 				.map((event) => event.name)
 				.sort((a, b) => a.localeCompare(b))
 				.join(', ')}
 		</td>
-		<td class="px-2 py-2">
+		<td class="px-2 py-4">
 			<button
 				type="button"
-				class="btn btn-link btn-sm text-primary px-1"
+				class="link link-primary link-hover cursor-pointer px-1 text-sm font-medium"
 				onclick={() => {
 					openEditMember(member.id);
 				}}
@@ -348,7 +348,7 @@
 		<th class="px-2"><span class="sr-only">Options</span></th>
 	{/snippet}
 	{#snippet row({ item: invite })}
-		<td class="px-2 py-2">
+		<td class="px-2 py-4">
 			<button
 				type="button"
 				class="cursor-pointer font-mono hover:underline"
@@ -357,18 +357,18 @@
 				{invite.id}
 			</button>
 		</td>
-		<td class="px-2 py-2">{invite.email}</td>
-		<td class="px-2 py-2">{roleNames.get(invite.role)}</td>
-		<td class="px-2 py-2">
+		<td class="px-2 py-4">{invite.email}</td>
+		<td class="px-2 py-4">{roleNames.get(invite.role)}</td>
+		<td class="px-2 py-4">
 			{invite.events
 				.map((e) => e.name)
 				.sort((a, b) => a.localeCompare(b))
 				.join(', ')}
 		</td>
-		<td class="px-2 py-2 text-right whitespace-nowrap">
+		<td class="px-2 py-4 text-right whitespace-nowrap">
 			<button
 				type="button"
-				class="btn btn-link btn-sm text-base-content/70 px-1"
+				class="link link-hover text-base-content/70 cursor-pointer px-1 text-sm font-medium"
 				onclick={() => {
 					resendEmail(invite.id);
 				}}
@@ -377,7 +377,7 @@
 			</button>
 			<button
 				type="button"
-				class="btn btn-link btn-sm text-primary mx-2 px-1"
+				class="link link-primary link-hover mx-2 cursor-pointer px-1 text-sm font-medium"
 				onclick={() => {
 					openEditInvite(invite.id);
 				}}

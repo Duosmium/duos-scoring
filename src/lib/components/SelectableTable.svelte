@@ -12,8 +12,7 @@
 		headers,
 		row,
 		onselect,
-		fixed = false,
-		headerClass = 'text-xs'
+		fixed = false
 	}: {
 		items: T[];
 		selected: T[];
@@ -22,7 +21,6 @@
 		row?: Snippet<[{ item: T }]>;
 		onselect?: (selected: T[]) => void;
 		fixed?: boolean;
-		headerClass?: string;
 	} = $props();
 
 	let checked = new SvelteMap<K, boolean>();
@@ -117,7 +115,7 @@
 		<span class="font-medium tabular-nums">{selected.length} selected</span>
 		<button
 			type="button"
-			class="btn btn-link btn-sm px-2"
+			class="link link-primary link-hover cursor-pointer px-2 text-sm font-medium"
 			onclick={clearSelection}
 		>
 			Clear
@@ -128,9 +126,7 @@
 
 <div class="relative overflow-x-auto rounded-lg">
 	<table class={['table w-full', fixed && items.length > 0 && 'table-fixed']}>
-		<thead
-			class={['bg-base-300/60 text-base-content/80 uppercase', headerClass]}
-		>
+		<thead class="bg-base-300/60 text-base-content/80 text-xs uppercase">
 			<tr>
 				<th class="w-12 py-4 pr-2 pl-4">
 					<input
@@ -154,7 +150,7 @@
 			{:else}
 				{#each items as item (item.id)}
 					<tr class="hover:bg-base-300/45">
-						<td class="py-3 pr-2 pl-4">
+						<td class="py-4 pr-2 pl-4">
 							<input
 								type="checkbox"
 								class="checkbox checkbox-primary checkbox-sm"

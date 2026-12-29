@@ -29,59 +29,8 @@
 <div
 	class="bg-base-100/95 border-base-300/60 fixed top-3 right-0 left-0 z-30 border-b backdrop-blur"
 >
-	<div class="navbar mx-auto w-full px-6 py-4 xl:max-w-7xl">
+	<div class="navbar mx-auto w-full px-6 py-4 lg:py-7 xl:max-w-7xl">
 		<div class="navbar-start w-auto flex-1 gap-2">
-			<div class="lg:hidden">
-				<button
-					type="button"
-					class="btn btn-ghost btn-square"
-					popovertarget="mobile-nav-menu"
-					style="anchor-name:--mobile-nav-button"
-					aria-label="Open navigation menu"
-				>
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						class="h-6 w-6"
-						fill="none"
-						viewBox="0 0 24 24"
-						stroke="currentColor"
-						stroke-width="2"
-					>
-						<path
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
-						/>
-					</svg>
-				</button>
-				<ul
-					class="menu dropdown rounded-box bg-base-200 border-base-300 z-40 mt-2 w-56 border p-2 shadow-lg"
-					popover
-					id="mobile-nav-menu"
-					style="position-anchor:--mobile-nav-button"
-					bind:this={navMenu}
-				>
-					{@render links?.()}
-					{#if user && session}
-						<li class="border-base-300 my-1 border-t"></li>
-						<li><a href={resolve('/dashboard')}>Dashboard</a></li>
-						<li><a href={resolve('/settings')}>Settings</a></li>
-						<li class="border-base-300 my-1 border-t"></li>
-						<li><a href={resolve('/logout')}>Sign Out</a></li>
-					{:else}
-						<li class="border-base-300 my-1 border-t"></li>
-						<li>
-							<a
-								class="bg-primary text-primary-content"
-								href={resolve('/login')}
-							>
-								Sign In
-							</a>
-						</li>
-					{/if}
-				</ul>
-			</div>
-
 			<div class="brand flex items-center gap-2 overflow-hidden">
 				<a
 					class="logo shrink-0"
@@ -113,6 +62,54 @@
 					</a>
 				{/if}
 			</div>
+		</div>
+
+		<div class="navbar-end w-auto lg:hidden">
+			<button
+				type="button"
+				class="btn btn-ghost btn-square"
+				popovertarget="mobile-nav-menu"
+				style="anchor-name:--mobile-nav-button"
+				aria-label="Open navigation menu"
+			>
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					class="h-6 w-6"
+					fill="none"
+					viewBox="0 0 24 24"
+					stroke="currentColor"
+					stroke-width="2"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+					/>
+				</svg>
+			</button>
+			<ul
+				class="menu dropdown dropdown-end rounded-box bg-base-200 border-base-300 z-40 mt-2 w-56 border p-2 shadow-lg"
+				popover
+				id="mobile-nav-menu"
+				style="position-anchor:--mobile-nav-button"
+				bind:this={navMenu}
+			>
+				{@render links?.()}
+				{#if user && session}
+					<li class="border-base-300 my-1 border-t"></li>
+					<li><a href={resolve('/dashboard')}>Dashboard</a></li>
+					<li><a href={resolve('/settings')}>Settings</a></li>
+					<li class="border-base-300 my-1 border-t"></li>
+					<li><a href={resolve('/logout')}>Sign Out</a></li>
+				{:else}
+					<li class="border-base-300 my-1 border-t"></li>
+					<li>
+						<a class="bg-primary text-primary-content" href={resolve('/login')}>
+							Sign In
+						</a>
+					</li>
+				{/if}
+			</ul>
 		</div>
 
 		<div class="navbar-end hidden w-auto items-center gap-5 lg:flex xl:gap-8">
@@ -167,4 +164,4 @@
 	</div>
 </div>
 
-<div class="h-24 lg:h-[116px]"></div>
+<div class="h-24 lg:h-[118px]"></div>

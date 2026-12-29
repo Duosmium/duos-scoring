@@ -67,7 +67,7 @@
 					href={resolve('/(root)/t/[id=int]', {
 						id: role.tournament.id.toString()
 					})}
-					class="btn btn-primary"
+					class="btn btn-primary w-full justify-center"
 				>
 					Tournament Director Dashboard
 				</a>
@@ -78,7 +78,7 @@
 					href={resolve('/(root)/t/[id=int]', {
 						id: role.tournament.id.toString()
 					})}
-					class="btn btn-primary"
+					class="btn btn-primary w-full justify-center"
 				>
 					Scoremaster Dashboard
 				</a>

@@ -139,14 +139,14 @@
 		</th>
 	{/snippet}
 	{#snippet row({ item: track })}
-		<td class="px-2 py-2">{track.name}</td>
-		<td class="px-2 py-2">{track.medals ?? 'Default'}</td>
-		<td class="px-2 py-2">{track.trophies ?? 'Default'}</td>
-		<td class="px-2 py-2">{track.teams.length}</td>
-		<td class="px-2 py-2">
+		<td class="px-2 py-4">{track.name}</td>
+		<td class="px-2 py-4">{track.medals ?? 'Default'}</td>
+		<td class="px-2 py-4">{track.trophies ?? 'Default'}</td>
+		<td class="px-2 py-4">{track.teams.length}</td>
+		<td class="px-2 py-4">
 			<button
 				type="button"
-				class="btn btn-link btn-sm text-primary px-1"
+				class="link link-primary link-hover cursor-pointer px-1 text-sm font-medium"
 				onclick={() => {
 					openEditTrack(track.id);
 				}}

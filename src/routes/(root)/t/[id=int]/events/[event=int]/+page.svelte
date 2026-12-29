@@ -829,7 +829,7 @@
 	</div>
 </div>
 
-<SelectableTable items={modifiedTeams} bind:selected headerClass="text-sm">
+<SelectableTable items={modifiedTeams} bind:selected>
 	{#snippet buttons()}
 		<button
 			type="button"
@@ -969,7 +969,7 @@
 			<td class="pr-4 pl-0">
 				<button
 					type="button"
-					class="btn btn-link text-primary h-auto min-h-0 px-2 py-1 text-sm"
+					class="link link-primary link-hover cursor-pointer px-2 py-1 text-sm font-medium disabled:cursor-not-allowed disabled:no-underline disabled:opacity-50"
 					disabled={locked}
 					onclick={() => {
 						openChecklist(team);

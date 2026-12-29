@@ -718,7 +718,7 @@
 		<th class="px-2"><span class="sr-only">Histogram</span></th>
 	{/snippet}
 	{#snippet row({ item: event })}
-		<td class="px-2 py-2">
+		<td class="px-2 py-4">
 			<a
 				class="hover:underline"
 				href={resolve('/(root)/t/[id=int]/events/[event=int]', {
@@ -729,17 +729,17 @@
 				{event.name}
 			</a>
 		</td>
-		<td class="px-2 py-2">{event.medals ?? data.tournament.medals}</td>
-		<td class="px-2 py-2">{trialStatusDisplay[event.trialStatus]}</td>
-		<td class="px-2 py-2">{event.scores.length} / {data.teams.length}</td>
-		<td class="px-2 py-2">
+		<td class="px-2 py-4">{event.medals ?? data.tournament.medals}</td>
+		<td class="px-2 py-4">{trialStatusDisplay[event.trialStatus]}</td>
+		<td class="px-2 py-4">{event.scores.length} / {data.teams.length}</td>
+		<td class="px-2 py-4">
 			{#if event.audited}
 				<Avatar name={event.audited.name} size="sm" tooltip />
 			{:else}
 				No
 			{/if}
 		</td>
-		<td class="px-2 py-2">
+		<td class="px-2 py-4">
 			{event.lastExportedAt?.toLocaleString('en-US', {
 				month: 'numeric',
 				day: 'numeric',
@@ -748,10 +748,10 @@
 				minute: '2-digit'
 			}) ?? 'None'}
 		</td>
-		<td class="px-2 py-2">
+		<td class="px-2 py-4">
 			<button
 				type="button"
-				class="btn btn-link btn-sm text-primary px-1"
+				class="link link-primary link-hover cursor-pointer px-1 text-sm font-medium disabled:cursor-not-allowed disabled:no-underline disabled:opacity-50"
 				disabled={event.scores.filter((s) => s.rawScore !== null).length === 0}
 				onclick={() => {
 					openHistogram(event.id);

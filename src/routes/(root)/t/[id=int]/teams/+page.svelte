@@ -414,8 +414,8 @@
 		<th class="px-2"><span class="sr-only">Edit</span></th>
 	{/snippet}
 	{#snippet row({ item: team })}
-		<td class="px-2 py-2">{team.number}</td>
-		<td class="px-2 py-2">
+		<td class="px-2 py-4">{team.number}</td>
+		<td class="px-2 py-4">
 			{formatSchool(team, 45)}
 			{team.suffix
 				? team.suffix.slice(0, 38) + (team.suffix.length > 38 ? '…' : '')
@@ -441,19 +441,19 @@
 				</button>
 			{/if}
 		</td>
-		<td class="px-2 py-2">{team.city ? team.city + ', ' : ''}{team.state}</td>
+		<td class="px-2 py-4">{team.city ? team.city + ', ' : ''}{team.state}</td>
 		{#if data.tournament.enableTracks}
-			<td class="px-2 py-2">
+			<td class="px-2 py-4">
 				{tracks.find((t) => t.value === team.trackId?.toString())?.name ??
 					'None'}
 			</td>
 		{/if}
-		<td class="px-2 py-2">{team.exhibition ? 'Exhib. Team' : 'No'}</td>
-		<td class="px-2 py-2">{team.penalties ?? 'None'}</td>
-		<td class="px-2 py-2">
+		<td class="px-2 py-4">{team.exhibition ? 'Exhib. Team' : 'No'}</td>
+		<td class="px-2 py-4">{team.penalties ?? 'None'}</td>
+		<td class="px-2 py-4">
 			<button
 				type="button"
-				class="btn btn-link btn-sm text-primary px-1"
+				class="link link-primary link-hover cursor-pointer px-1 text-sm font-medium"
 				onclick={() => {
 					openEditTeam(team.id);
 				}}

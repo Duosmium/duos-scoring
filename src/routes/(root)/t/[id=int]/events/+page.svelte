@@ -240,7 +240,7 @@
 				: event.scores.length > 0
 					? 'text-amber-600 dark:text-amber-400'
 					: 'text-red-700 dark:text-red-400'}
-		<td class="px-2 py-2">
+		<td class="px-2 py-4">
 			<a
 				class="hover:underline"
 				href={resolve('/(root)/t/[id=int]/events/[event=int]', {
@@ -251,13 +251,13 @@
 				{event.name}
 			</a>
 		</td>
-		<td class="px-2 py-2">{event.medals ?? data.tournament.medals}</td>
-		<td class="px-2 py-2">
+		<td class="px-2 py-4">{event.medals ?? data.tournament.medals}</td>
+		<td class="px-2 py-4">
 			<label>
 				<span class="sr-only">Trial Status</span>
 				<select
 					class={[
-						'select select-ghost select-sm min-w-[6.5rem] border-0',
+						'select select-ghost h-9 min-h-9 min-w-[6.5rem] border-0 text-sm',
 						event.trialStatus === 'TRIALED' &&
 							'text-orange-600 dark:text-orange-400',
 						event.trialStatus === 'TRIAL' && 'text-blue-700 dark:text-blue-400'
@@ -272,23 +272,25 @@
 			</label>
 		</td>
 		<td
-			class={['px-2 py-2', !event.locked && 'text-red-700 dark:text-red-400']}
+			class={['px-2 py-4', !event.locked && 'text-red-700 dark:text-red-400']}
 		>
 			{event.locked ? 'Yes' : 'No'}
 		</td>
-		<td class="px-2 py-2">
+		<td class="px-2 py-4">
 			{#if event.audited}
 				<Avatar name={event.audited.name} size="sm" tooltip />
 			{:else}
 				<span class="text-red-700 dark:text-red-400">No</span>
 			{/if}
 		</td>
-		<td class={['px-2 py-2', scoreColor]}>
+		<td class={['px-2 py-4', scoreColor]}>
 			{event.scores.length} / {data.teams.length}
 		</td>
-		<td class="px-2 py-2">
+		<td class="px-2 py-4">
 			{#if event.supervisors.length > 0}
-				<div class="avatar-group -space-x-3 overflow-visible">
+				<div
+					class="avatar-group -space-x-3 overflow-visible [&_.avatar]:border-0"
+				>
 					{#each event.supervisors as { user } (user.id)}
 						<Avatar name={user.name} size="sm" tooltip />
 					{/each}
@@ -297,10 +299,10 @@
 				<span>Not Assigned</span>
 			{/if}
 		</td>
-		<td class="px-2 py-2">
+		<td class="px-2 py-4">
 			<button
 				type="button"
-				class="btn btn-link btn-sm text-primary px-1"
+				class="link link-primary link-hover cursor-pointer px-1 text-sm font-medium"
 				onclick={() => {
 					openEditEvent(event.id);
 				}}
@@ -308,7 +310,7 @@
 				Edit
 			</button>
 		</td>
-		<td class="px-2 py-2">
+		<td class="px-2 py-4">
 			<a
 				href={resolve('/(root)/t/[id=int]/events/[event=int]', {
 					id: data.tournament.id.toString(),
