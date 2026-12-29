@@ -805,7 +805,7 @@
 	{/snippet}
 </Modal>
 
-<Modal title="Results Preview" bind:open={showPreview} size="xl">
+<Modal title="Results Preview" bind:open={showPreview} size="2xl">
 	{#if previewPromise}
 		{#await previewPromise}
 			<div class="grid h-60 place-items-center">

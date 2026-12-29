@@ -463,7 +463,7 @@
 	{/await}
 </Modal>
 
-<Modal title="Printable Medals List" bind:open={showPrintable} size="xl">
+<Modal title="Printable Medals List" bind:open={showPrintable} size="2xl">
 	<details class="mb-4">
 		<summary class="cursor-pointer font-medium">Settings</summary>
 		<div class="mt-2 flex flex-wrap gap-4">

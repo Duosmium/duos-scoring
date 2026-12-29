@@ -6,6 +6,7 @@
 		md: 'max-w-2xl',
 		lg: 'max-w-4xl',
 		xl: 'max-w-6xl',
+		'2xl': 'max-w-7xl',
 		full: 'max-w-screen'
 	} as const;
 
