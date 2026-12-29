@@ -855,7 +855,7 @@
 		</button>
 	{/snippet}
 	{#snippet headers()}
-		<th class="px-2">
+		<th>
 			<button
 				type="button"
 				class="cursor-pointer uppercase"
@@ -866,7 +866,7 @@
 				#
 			</button>
 		</th>
-		<th class="px-2">
+		<th>
 			<button
 				type="button"
 				class="cursor-pointer uppercase"
@@ -958,8 +958,8 @@
 			team.score.status.new === 'PARTICIPATION'}
 		{@const checklistsEnabled =
 			ChecklistComponent != undefined && data.event.enableChecklist}
-		<td class="px-2">{team.number}</td>
-		<td class="px-2">{formatSchool(team, 30)}</td>
+		<td>{team.number}</td>
+		<td>{formatSchool(team, 30)}</td>
 		<td class="pr-4 pl-2">
 			{team.suffix
 				? team.suffix.slice(0, 20) + (team.suffix.length > 20 ? '…' : '')

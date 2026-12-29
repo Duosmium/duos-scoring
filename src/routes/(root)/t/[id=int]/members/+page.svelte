@@ -297,23 +297,23 @@
 		</button>
 	{/snippet}
 	{#snippet headers()}
-		<th class="px-2">Name</th>
-		<th class="px-2">Email</th>
-		<th class="px-2">Role</th>
-		<th class="px-2">Events</th>
-		<th class="px-2"><span class="sr-only">Edit</span></th>
+		<th>Name</th>
+		<th>Email</th>
+		<th>Role</th>
+		<th>Events</th>
+		<th><span class="sr-only">Edit</span></th>
 	{/snippet}
 	{#snippet row({ item: member })}
-		<td class="px-2 py-4">{member.user.name}</td>
-		<td class="px-2 py-4">{data.emails.get(member.user.id)}</td>
-		<td class="px-2 py-4">{roleNames.get(member.role)}</td>
-		<td class="px-2 py-4">
+		<td>{member.user.name}</td>
+		<td>{data.emails.get(member.user.id)}</td>
+		<td>{roleNames.get(member.role)}</td>
+		<td>
 			{member.supEvents
 				.map((event) => event.name)
 				.sort((a, b) => a.localeCompare(b))
 				.join(', ')}
 		</td>
-		<td class="px-2 py-4">
+		<td>
 			<button
 				type="button"
 				class="link link-primary link-hover cursor-pointer px-1 text-sm font-medium"
@@ -341,14 +341,14 @@
 		</button>
 	{/snippet}
 	{#snippet headers()}
-		<th class="px-2">Invite Link</th>
-		<th class="px-2">Sent To Email</th>
-		<th class="px-2">Invited As</th>
-		<th class="px-2">Events</th>
-		<th class="px-2"><span class="sr-only">Options</span></th>
+		<th>Invite Link</th>
+		<th>Sent To Email</th>
+		<th>Invited As</th>
+		<th>Events</th>
+		<th><span class="sr-only">Options</span></th>
 	{/snippet}
 	{#snippet row({ item: invite })}
-		<td class="px-2 py-4">
+		<td>
 			<button
 				type="button"
 				class="cursor-pointer font-mono hover:underline"
@@ -357,15 +357,15 @@
 				{invite.id}
 			</button>
 		</td>
-		<td class="px-2 py-4">{invite.email}</td>
-		<td class="px-2 py-4">{roleNames.get(invite.role)}</td>
-		<td class="px-2 py-4">
+		<td>{invite.email}</td>
+		<td>{roleNames.get(invite.role)}</td>
+		<td>
 			{invite.events
 				.map((e) => e.name)
 				.sort((a, b) => a.localeCompare(b))
 				.join(', ')}
 		</td>
-		<td class="px-2 py-4 text-right whitespace-nowrap">
+		<td class="text-right whitespace-nowrap">
 			<button
 				type="button"
 				class="link link-hover text-base-content/70 cursor-pointer px-1 text-sm font-medium"

@@ -403,19 +403,19 @@
 		</button>
 	{/snippet}
 	{#snippet headers()}
-		<th class="px-2">Team #</th>
-		<th class="px-2">Team Name</th>
-		<th class="px-2">Location</th>
+		<th>Team #</th>
+		<th>Team Name</th>
+		<th>Location</th>
 		{#if data.tournament.enableTracks}
-			<th class="px-2">Track</th>
+			<th>Track</th>
 		{/if}
-		<th class="px-2">Exhibition</th>
-		<th class="px-2">Penalties</th>
-		<th class="px-2"><span class="sr-only">Edit</span></th>
+		<th>Exhibition</th>
+		<th>Penalties</th>
+		<th><span class="sr-only">Edit</span></th>
 	{/snippet}
 	{#snippet row({ item: team })}
-		<td class="px-2 py-4">{team.number}</td>
-		<td class="px-2 py-4">
+		<td>{team.number}</td>
+		<td>
 			{formatSchool(team, 45)}
 			{team.suffix
 				? team.suffix.slice(0, 38) + (team.suffix.length > 38 ? '…' : '')
@@ -441,16 +441,16 @@
 				</button>
 			{/if}
 		</td>
-		<td class="px-2 py-4">{team.city ? team.city + ', ' : ''}{team.state}</td>
+		<td>{team.city ? team.city + ', ' : ''}{team.state}</td>
 		{#if data.tournament.enableTracks}
-			<td class="px-2 py-4">
+			<td>
 				{tracks.find((t) => t.value === team.trackId?.toString())?.name ??
 					'None'}
 			</td>
 		{/if}
-		<td class="px-2 py-4">{team.exhibition ? 'Exhib. Team' : 'No'}</td>
-		<td class="px-2 py-4">{team.penalties ?? 'None'}</td>
-		<td class="px-2 py-4">
+		<td>{team.exhibition ? 'Exhib. Team' : 'No'}</td>
+		<td>{team.penalties ?? 'None'}</td>
+		<td>
 			<button
 				type="button"
 				class="link link-primary link-hover cursor-pointer px-1 text-sm font-medium"

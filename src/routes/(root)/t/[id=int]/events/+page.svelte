@@ -222,15 +222,15 @@
 		</button>
 	{/snippet}
 	{#snippet headers()}
-		<th class="px-2">Event Name</th>
-		<th class="px-2">Medals</th>
-		<th class="px-2">Trial Status</th>
-		<th class="px-2">Locked</th>
-		<th class="px-2">Audited</th>
-		<th class="px-2">Scores In</th>
-		<th class="px-2">ES &amp; Volunteers</th>
-		<th class="px-2"><span class="sr-only">Edit</span></th>
-		<th class="px-2"><span class="sr-only">View</span></th>
+		<th>Event Name</th>
+		<th>Medals</th>
+		<th>Trial Status</th>
+		<th>Locked</th>
+		<th>Audited</th>
+		<th>Scores In</th>
+		<th>ES &amp; Volunteers</th>
+		<th><span class="sr-only">Edit</span></th>
+		<th><span class="sr-only">View</span></th>
 	{/snippet}
 	{#snippet row({ item: event })}
 		{@const scoreColor = event.audited
@@ -240,7 +240,7 @@
 				: event.scores.length > 0
 					? 'text-amber-600 dark:text-amber-400'
 					: 'text-red-700 dark:text-red-400'}
-		<td class="px-2 py-4">
+		<td>
 			<a
 				class="hover:underline"
 				href={resolve('/(root)/t/[id=int]/events/[event=int]', {
@@ -251,13 +251,13 @@
 				{event.name}
 			</a>
 		</td>
-		<td class="px-2 py-4">{event.medals ?? data.tournament.medals}</td>
-		<td class="px-2 py-4">
+		<td>{event.medals ?? data.tournament.medals}</td>
+		<td class="p-0">
 			<label>
 				<span class="sr-only">Trial Status</span>
 				<select
 					class={[
-						'select select-ghost h-9 min-h-9 min-w-[6.5rem] border-0 text-sm',
+						'select h-9 w-26 border-0! bg-transparent! py-1.5 pr-7 pl-2 text-sm',
 						event.trialStatus === 'TRIALED' &&
 							'text-orange-600 dark:text-orange-400',
 						event.trialStatus === 'TRIAL' && 'text-blue-700 dark:text-blue-400'
@@ -271,22 +271,20 @@
 				</select>
 			</label>
 		</td>
-		<td
-			class={['px-2 py-4', !event.locked && 'text-red-700 dark:text-red-400']}
-		>
+		<td class={[!event.locked && 'text-red-700 dark:text-red-400']}>
 			{event.locked ? 'Yes' : 'No'}
 		</td>
-		<td class="px-2 py-4">
+		<td class="py-2">
 			{#if event.audited}
 				<Avatar name={event.audited.name} size="sm" tooltip />
 			{:else}
 				<span class="text-red-700 dark:text-red-400">No</span>
 			{/if}
 		</td>
-		<td class={['px-2 py-4', scoreColor]}>
+		<td class={[scoreColor]}>
 			{event.scores.length} / {data.teams.length}
 		</td>
-		<td class="px-2 py-4">
+		<td class="py-2">
 			{#if event.supervisors.length > 0}
 				<div
 					class="avatar-group -space-x-3 overflow-visible [&_.avatar]:border-0"
@@ -299,7 +297,7 @@
 				<span>Not Assigned</span>
 			{/if}
 		</td>
-		<td class="px-2 py-4">
+		<td>
 			<button
 				type="button"
 				class="link link-primary link-hover cursor-pointer px-1 text-sm font-medium"
@@ -310,7 +308,7 @@
 				Edit
 			</button>
 		</td>
-		<td class="px-2 py-4">
+		<td>
 			<a
 				href={resolve('/(root)/t/[id=int]/events/[event=int]', {
 					id: data.tournament.id.toString(),

@@ -84,19 +84,19 @@
 		</button>
 	{/snippet}
 	{#snippet headers()}
-		<th class="px-2">Tournament Directors</th>
-		<th class="px-2">Name</th>
-		<th class="px-2">Attributes</th>
+		<th>Tournament Directors</th>
+		<th>Name</th>
+		<th>Attributes</th>
 	{/snippet}
 	{#snippet row({ item: t })}
-		<td class="px-2 py-4">
+		<td>
 			<ul class="list-inside list-disc space-y-1">
 				{#each t.roles.filter((r) => r.role === 'TD') as r (r.id)}
 					<li>{r.user.name} ({data.emails.get(r.userId)})</li>
 				{/each}
 			</ul>
 		</td>
-		<td class="px-2 py-4">
+		<td>
 			<a
 				class="link link-primary"
 				href={resolve('/(root)/t/[id=int]', { id: t.id.toString() })}
@@ -106,7 +106,7 @@
 				{t.division}
 			</a>
 		</td>
-		<td class="px-2 py-4">
+		<td>
 			<ul class="attr-list list-inside list-disc space-y-0.5 text-sm">
 				<li><span>Short Name:</span> {t.shortName}</li>
 				<li><span>Level:</span> {t.level}</li>
@@ -136,19 +136,19 @@
 <h2 class="mt-12 mb-4 w-fit">Upcoming Tournaments</h2>
 <SelectableTable items={upcoming} bind:selected={selectedUpcoming}>
 	{#snippet headers()}
-		<th class="px-2">Tournament Directors</th>
-		<th class="px-2">Name</th>
-		<th class="px-2">Dates</th>
+		<th>Tournament Directors</th>
+		<th>Name</th>
+		<th>Dates</th>
 	{/snippet}
 	{#snippet row({ item: t })}
-		<td class="px-2 py-4">
+		<td>
 			<ul class="list-inside list-disc space-y-1">
 				{#each t.roles.filter((r) => r.role === 'TD') as r (r.id)}
 					<li>{r.user.name} ({data.emails.get(r.userId)})</li>
 				{/each}
 			</ul>
 		</td>
-		<td class="px-2 py-4">
+		<td>
 			<a
 				class="link link-primary"
 				href={resolve('/(root)/t/[id=int]', { id: t.id.toString() })}
@@ -158,7 +158,7 @@
 				{t.division}
 			</a>
 		</td>
-		<td class="px-2 py-4">{fmtDate(t.startDate)} to {fmtDate(t.endDate)}</td>
+		<td>{fmtDate(t.startDate)} to {fmtDate(t.endDate)}</td>
 	{/snippet}
 </SelectableTable>
 
@@ -189,19 +189,19 @@
 		</button>
 	{/snippet}
 	{#snippet headers()}
-		<th class="px-2">Tournament Directors</th>
-		<th class="px-2">Name</th>
-		<th class="px-2">Dates</th>
+		<th>Tournament Directors</th>
+		<th>Name</th>
+		<th>Dates</th>
 	{/snippet}
 	{#snippet row({ item: t })}
-		<td class="px-2 py-4">
+		<td>
 			<ul class="list-inside list-disc space-y-1">
 				{#each t.roles.filter((r) => r.role === 'TD') as r (r.id)}
 					<li>{r.user.name} ({data.emails.get(r.userId)})</li>
 				{/each}
 			</ul>
 		</td>
-		<td class="px-2 py-4">
+		<td>
 			<a
 				class="link link-primary"
 				href={resolve('/(root)/t/[id=int]', { id: t.id.toString() })}
@@ -211,7 +211,7 @@
 				{t.division}
 			</a>
 		</td>
-		<td class="px-2 py-4">{fmtDate(t.startDate)} to {fmtDate(t.endDate)}</td>
+		<td>{fmtDate(t.startDate)} to {fmtDate(t.endDate)}</td>
 	{/snippet}
 </SelectableTable>
 

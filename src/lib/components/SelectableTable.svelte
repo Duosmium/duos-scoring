@@ -125,10 +125,15 @@
 {/if}
 
 <div class="relative overflow-x-auto rounded-lg">
-	<table class={['table w-full', fixed && items.length > 0 && 'table-fixed']}>
+	<table
+		class={[
+			'selectable-table table w-full',
+			fixed && items.length > 0 && 'table-fixed'
+		]}
+	>
 		<thead class="bg-base-300/60 text-base-content/80 text-xs uppercase">
 			<tr>
-				<th class="w-12 py-4 pr-2 pl-4">
+				<th class="w-12 pr-2 pl-4">
 					<input
 						type="checkbox"
 						class="checkbox checkbox-primary checkbox-sm"
@@ -150,7 +155,7 @@
 			{:else}
 				{#each items as item (item.id)}
 					<tr class="hover:bg-base-300/45">
-						<td class="py-4 pr-2 pl-4">
+						<td class="pr-2 pl-4">
 							<input
 								type="checkbox"
 								class="checkbox checkbox-primary checkbox-sm"
@@ -170,3 +175,16 @@
 		</tbody>
 	</table>
 </div>
+
+<style lang="postcss">
+	@reference '#app.css';
+
+	@layer utilities {
+		:where(table.selectable-table :global(th)) {
+			@apply px-2 py-4;
+		}
+		:where(table.selectable-table :global(td)) {
+			@apply px-2 py-4;
+		}
+	}
+</style>

@@ -669,7 +669,7 @@
 		{/if}
 	{/snippet}
 	{#snippet headers()}
-		<th class="px-2">
+		<th>
 			<button
 				type="button"
 				class="cursor-pointer uppercase"
@@ -680,9 +680,9 @@
 				Event
 			</button>
 		</th>
-		<th class="px-2">Medals</th>
-		<th class="px-2">Trial Status</th>
-		<th class="px-2">
+		<th>Medals</th>
+		<th>Trial Status</th>
+		<th>
 			<button
 				type="button"
 				class="cursor-pointer uppercase"
@@ -693,7 +693,7 @@
 				Scores In
 			</button>
 		</th>
-		<th class="px-2">
+		<th>
 			<button
 				type="button"
 				class="cursor-pointer uppercase"
@@ -704,7 +704,7 @@
 				Audited
 			</button>
 		</th>
-		<th class="px-2">
+		<th>
 			<button
 				type="button"
 				class="cursor-pointer uppercase"
@@ -715,10 +715,10 @@
 				Last Export
 			</button>
 		</th>
-		<th class="px-2"><span class="sr-only">Histogram</span></th>
+		<th><span class="sr-only">Histogram</span></th>
 	{/snippet}
 	{#snippet row({ item: event })}
-		<td class="px-2 py-4">
+		<td>
 			<a
 				class="hover:underline"
 				href={resolve('/(root)/t/[id=int]/events/[event=int]', {
@@ -729,17 +729,17 @@
 				{event.name}
 			</a>
 		</td>
-		<td class="px-2 py-4">{event.medals ?? data.tournament.medals}</td>
-		<td class="px-2 py-4">{trialStatusDisplay[event.trialStatus]}</td>
-		<td class="px-2 py-4">{event.scores.length} / {data.teams.length}</td>
-		<td class="px-2 py-4">
+		<td>{event.medals ?? data.tournament.medals}</td>
+		<td>{trialStatusDisplay[event.trialStatus]}</td>
+		<td>{event.scores.length} / {data.teams.length}</td>
+		<td class="py-2">
 			{#if event.audited}
 				<Avatar name={event.audited.name} size="sm" tooltip />
 			{:else}
 				No
 			{/if}
 		</td>
-		<td class="px-2 py-4">
+		<td>
 			{event.lastExportedAt?.toLocaleString('en-US', {
 				month: 'numeric',
 				day: 'numeric',
@@ -748,7 +748,7 @@
 				minute: '2-digit'
 			}) ?? 'None'}
 		</td>
-		<td class="px-2 py-4">
+		<td>
 			<button
 				type="button"
 				class="link link-primary link-hover cursor-pointer px-1 text-sm font-medium disabled:cursor-not-allowed disabled:no-underline disabled:opacity-50"

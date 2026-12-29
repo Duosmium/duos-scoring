@@ -130,20 +130,20 @@
 		</button>
 	{/snippet}
 	{#snippet headers()}
-		<th class="px-2">Track Name</th>
-		<th class="px-2">Medals</th>
-		<th class="px-2">Trophies</th>
-		<th class="px-2"># Teams</th>
-		<th class="px-2">
+		<th>Track Name</th>
+		<th>Medals</th>
+		<th>Trophies</th>
+		<th># Teams</th>
+		<th>
 			<span class="sr-only">Edit</span>
 		</th>
 	{/snippet}
 	{#snippet row({ item: track })}
-		<td class="px-2 py-4">{track.name}</td>
-		<td class="px-2 py-4">{track.medals ?? 'Default'}</td>
-		<td class="px-2 py-4">{track.trophies ?? 'Default'}</td>
-		<td class="px-2 py-4">{track.teams.length}</td>
-		<td class="px-2 py-4">
+		<td>{track.name}</td>
+		<td>{track.medals ?? 'Default'}</td>
+		<td>{track.trophies ?? 'Default'}</td>
+		<td>{track.teams.length}</td>
+		<td>
 			<button
 				type="button"
 				class="link link-primary link-hover cursor-pointer px-1 text-sm font-medium"
