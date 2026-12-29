@@ -186,13 +186,15 @@
 		if (!printPreview) return;
 		const content = await generatePreview();
 		touchEventsExportedAt();
-		printPreview.contentDocument?.write(content);
-		printPreview.contentDocument?.close();
+		printPreview.srcdoc = content;
 		printPreview.hidden = false;
+	}
+	function activatePrint() {
+		if (!printPreview || printPreview.hidden) return;
+		printPreview.contentWindow?.focus();
 		printPreview.contentWindow?.print();
 		printPreview.hidden = true;
-		printPreview.contentDocument?.write('');
-		printPreview.contentDocument?.close();
+		printPreview.srcdoc = '';
 	}
 
 	function downloadRaws() {
@@ -979,5 +981,6 @@
 		class="invisible h-[calc(100vh-200px)] w-full"
 		hidden={true}
 		bind:this={printPreview}
+		onload={activatePrint}
 	></iframe>
 </div>
