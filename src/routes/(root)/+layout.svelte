@@ -36,7 +36,7 @@
 
 <svelte:window bind:outerWidth={pageWidth} />
 
-<div class="bg-base-100 text-base-content min-h-screen pb-2">
+<div class="bg-canvas text-base-content min-h-screen pb-2">
 	{#if navigating.to && navigating.from?.url.pathname !== navigating.to?.url.pathname}
 		<div
 			in:fly={{

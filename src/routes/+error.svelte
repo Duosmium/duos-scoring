@@ -8,7 +8,7 @@
 
 <Head title="An error occurred | Duosmium Scoring System" />
 
-<div class="bg-base-100 text-base-content min-h-screen pb-2">
+<div class="bg-canvas text-base-content min-h-screen pb-2">
 	<div class="bar"></div>
 
 	<main class="main">

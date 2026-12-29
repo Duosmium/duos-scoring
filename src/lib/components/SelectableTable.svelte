@@ -128,7 +128,9 @@
 
 <div class="relative overflow-x-auto rounded-lg">
 	<table class={['table w-full', fixed && items.length > 0 && 'table-fixed']}>
-		<thead class={['bg-base-200 text-base-content/80 uppercase', headerClass]}>
+		<thead
+			class={['bg-base-300/60 text-base-content/80 uppercase', headerClass]}
+		>
 			<tr>
 				<th class="w-12 py-4 pr-2 pl-4">
 					<input
@@ -151,7 +153,7 @@
 				</tr>
 			{:else}
 				{#each items as item (item.id)}
-					<tr class="hover:bg-base-200/70">
+					<tr class="hover:bg-base-300/45">
 						<td class="py-3 pr-2 pl-4">
 							<input
 								type="checkbox"
