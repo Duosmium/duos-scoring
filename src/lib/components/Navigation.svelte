@@ -29,7 +29,7 @@
 <div
 	class="bg-base-100/95 border-base-300/60 fixed top-3 right-0 left-0 z-30 border-b backdrop-blur"
 >
-	<div class="navbar mx-auto w-full px-6 py-3 xl:max-w-7xl">
+	<div class="navbar mx-auto w-full px-6 py-4 xl:max-w-7xl">
 		<div class="navbar-start w-auto flex-1 gap-2">
 			<div class="lg:hidden">
 				<button
@@ -115,9 +115,9 @@
 			</div>
 		</div>
 
-		<div class="navbar-end hidden w-auto items-center gap-4 lg:flex">
+		<div class="navbar-end hidden w-auto items-center gap-5 lg:flex xl:gap-8">
 			<ul
-				class="menu menu-horizontal items-center gap-1 p-0 text-base font-medium"
+				class="menu menu-horizontal items-center gap-3 p-0 text-base font-medium xl:gap-6 [&_a]:px-2 [&_a]:py-1"
 			>
 				{@render links?.()}
 			</ul>
@@ -167,4 +167,4 @@
 	</div>
 </div>
 
-<div class="h-24 lg:h-[96px]"></div>
+<div class="h-24 lg:h-[116px]"></div>
