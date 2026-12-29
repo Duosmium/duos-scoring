@@ -76,7 +76,9 @@
 
 	let metParamsA = $state<CheckboxValue>();
 	let metParamsB = $state<CheckboxValue>();
-	let designLog = $state<(typeof designLogOptions)[number] | null | undefined>();
+	let designLog = $state<
+		(typeof designLogOptions)[number] | null | undefined
+	>();
 	let plane1 = $state<(typeof heliOptions)[number] | null | undefined>();
 	let plane2 = $state<(typeof heliOptions)[number] | null | undefined>();
 	let time11 = $state<number | null | undefined>();

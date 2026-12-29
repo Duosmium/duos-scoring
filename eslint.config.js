@@ -28,7 +28,13 @@ export default tseslint.config(
 		}
 	},
 	{
-		ignores: ['build/', '.svelte-kit/', 'dist/', '.netlify/', 'supabase/functions/']
+		ignores: [
+			'build/',
+			'.svelte-kit/',
+			'dist/',
+			'.netlify/',
+			'supabase/functions/'
+		]
 	},
 	{
 		rules: {
