@@ -1,89 +1,99 @@
-<script lang="ts" context="module">
-	let messages = writable<
-		{ text: string; type: 'success' | 'error' | 'info' }[]
-	>([]);
+<script lang="ts" module>
+	import { nanoid } from 'nanoid';
+
+	export type ToastType = 'success' | 'error' | 'warning' | 'info';
+
+	let messages = $state<{ id: string; text: string; type: ToastType }[]>([]);
+
 	export function addToastMessage(
 		message: string,
-		type: 'success' | 'error' | 'info' = 'success'
+		type: ToastType = 'success'
 	) {
-		messages.update((m) => [...m, { text: message, type }]);
+		const id = nanoid(6);
+		messages.push({ id, text: message, type });
 		setTimeout(() => {
-			messages.update((m) => m.slice(1));
+			messages = messages.filter((m) => m.id !== id);
 		}, 5000);
 	}
+
 	export function clearToasts() {
-		messages.set([]);
+		messages = [];
 	}
 </script>
 
 <script lang="ts">
-	import { Toast } from 'flowbite-svelte';
-	import { writable } from 'svelte/store';
 	import { slide } from 'svelte/transition';
 </script>
 
-<div class="fixed bottom-8 right-8 flex flex-col space-y-4">
-	{#each $messages as message}
-		<Toast
-			class="rounded-md"
-			color={message.type === 'success'
-				? 'green'
-				: message.type === 'info'
-					? 'blue'
-					: 'red'}
-			transition={slide}
+<div class="toast toast-end toast-bottom z-50">
+	{#each messages as message (message.id)}
+		<div
+			role="alert"
+			class={[
+				'alert max-w-md shadow-md',
+				message.type === 'info' && 'alert-info',
+				message.type === 'success' && 'alert-success',
+				message.type === 'warning' && 'alert-warning',
+				message.type === 'error' && 'alert-error'
+			]}
+			transition:slide
 		>
-			<svelte:fragment slot="icon">
-				{#if message.type === 'success'}
-					<svg
-						aria-hidden="true"
-						class="w-5 h-5"
-						fill="currentColor"
-						viewBox="0 0 20 20"
-						xmlns="http://www.w3.org/2000/svg"
-						><path
-							fill-rule="evenodd"
-							d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-							clip-rule="evenodd"
-						/></svg
-					>
-					<span class="sr-only">Check icon</span>
-				{:else if message.type === 'error'}
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						viewBox="0 0 20 20"
-						fill="currentColor"
-						class="w-5 h-5"
-					>
-						<path
-							d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"
-						/>
-					</svg>
-					<span class="sr-only">X icon</span>
-				{:else}
-					<svg
-						class="animate-spin h-5 w-5"
-						xmlns="http://www.w3.org/2000/svg"
-						fill="none"
-						viewBox="0 0 24 24"
-					>
-						<circle
-							class="opacity-25"
-							cx="12"
-							cy="12"
-							r="10"
-							stroke="currentColor"
-							stroke-width="4"
-						></circle>
-						<path
-							class="opacity-75"
-							fill="currentColor"
-							d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-						></path>
-					</svg>
-				{/if}
-			</svelte:fragment>
-			{message.text}
-		</Toast>
+			{#if message.type === 'success'}
+				<svg
+					aria-hidden="true"
+					class="h-5 w-5 shrink-0"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					viewBox="0 0 24 24"
+					xmlns="http://www.w3.org/2000/svg"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						d="m4.5 12.75 6 6 9-13.5"
+					/>
+				</svg>
+				<span class="sr-only">Success</span>
+			{:else if message.type === 'error'}
+				<svg
+					aria-hidden="true"
+					class="h-5 w-5 shrink-0"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					viewBox="0 0 24 24"
+					xmlns="http://www.w3.org/2000/svg"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						d="M6 18 18 6M6 6l12 12"
+					/>
+				</svg>
+				<span class="sr-only">Error</span>
+			{:else if message.type === 'warning'}
+				<svg
+					aria-hidden="true"
+					class="h-5 w-5 shrink-0"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					viewBox="0 0 24 24"
+					xmlns="http://www.w3.org/2000/svg"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"
+					/>
+				</svg>
+				<span class="sr-only">Warning</span>
+			{:else}
+				<span class="loading loading-spinner loading-sm shrink-0"></span>
+				<span class="sr-only">Loading</span>
+			{/if}
+			<span>{message.text}</span>
+		</div>
 	{/each}
 </div>

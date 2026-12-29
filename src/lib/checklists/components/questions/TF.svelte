@@ -1,79 +1,120 @@
 <script lang="ts">
 	import Checkbox, { Status, type CheckboxValue } from '../Checkbox.svelte';
-	import { getContext, onMount, setContext } from 'svelte';
-	import { writable, type Writable } from 'svelte/store';
+	import { getContext, setContext, untrack, type Snippet } from 'svelte';
+	import { get, writable, type Writable } from 'svelte/store';
 	import Base, { COLORS } from './Base.svelte';
 
-	export let rule: string | undefined = undefined;
-	export let numberItem: true | undefined = undefined;
+	interface Props {
+		rule?: string;
+		numberItem?: true;
+		checkbox?: CheckboxValue;
+		enableFixed?: boolean;
+		linkChildren?: boolean;
+		childValues?: Status[];
+		noInput?: boolean;
+		blankOk?: boolean;
+		highlightFunction?: (value: Status | undefined) => keyof typeof COLORS;
+		summary?: Snippet;
+		items?: Snippet;
+		children?: Snippet;
+	}
 
-	export let checkbox: CheckboxValue | undefined = undefined;
-	export let enableFixed = false;
-	export let linkChildren = false;
-	export let childValues: Status[] = [];
-	export let noInput = false;
+	let {
+		rule = undefined,
+		numberItem = undefined,
+		checkbox = $bindable(undefined),
+		enableFixed = false,
+		linkChildren = false,
+		childValues = $bindable([]),
+		noInput = false,
+		blankOk = false,
+		highlightFunction = (val: Status | undefined): keyof typeof COLORS => {
+			if (val === 'False') {
+				return 'red';
+			}
+			if (val === 'Fixed') {
+				return 'yellow';
+			}
+			if (val === 'True') {
+				return 'green';
+			}
+			return 'gray';
+		},
+		summary,
+		items,
+		children
+	}: Props = $props();
 
-	export let blankOk = false;
-	$: blank = !noInput && ($checkbox == null || $checkbox === Status.Blank);
-
-	$: value = $checkbox;
+	let value = $state<Status | undefined>(undefined);
+	const blank = $derived(!noInput && (value == null || value === Status.Blank));
 
 	const readonly: boolean = getContext('readonly');
 
-	let parent: Writable<CheckboxValue> | undefined;
-	parent = getContext('checkboxParent');
-	let self: Writable<CheckboxValue | undefined> = writable(checkbox);
-	$: $self = checkbox;
-	if (linkChildren) {
+	const parent = getContext<Writable<CheckboxValue | undefined> | undefined>(
+		'checkboxParent'
+	);
+	let parentValue = $state<CheckboxValue | undefined>(undefined);
+	$effect(() => {
+		if (!parent) return;
+		return parent.subscribe((val) => {
+			parentValue = val;
+		});
+	});
+
+	const self: Writable<CheckboxValue | undefined> = writable(undefined);
+	$effect(() => {
+		self.set(checkbox);
+	});
+	if (untrack(() => linkChildren)) {
 		setContext('checkboxParent', self);
 	}
 
-	export let highlightFunction = (
-		value: Status | undefined
-	): keyof typeof COLORS => {
-		if (value === 'False') {
-			return 'red';
-		}
-		if (value === 'Fixed') {
-			return 'yellow';
-		}
-		if (value === 'True') {
-			return 'green';
-		}
-		return 'gray';
-	};
+	$effect(() => {
+		if (!checkbox) return;
+		return checkbox.subscribe((val) => {
+			if (val !== value) {
+				value = val;
+			}
+		});
+	});
 
-	onMount(() => {
-		if (checkbox) $checkbox = value;
+	$effect(() => {
+		if (checkbox && value !== undefined && get(checkbox) !== value) {
+			checkbox.set(value);
+		}
 	});
 </script>
 
 <Base {rule} {numberItem} {blank} {blankOk} bind:value {highlightFunction}>
-	<svelte:fragment slot="input">
+	{#snippet input()}
 		{#if !noInput}
 			<Checkbox
 				bind:childValues
 				{enableFixed}
-				parent={$parent}
+				parent={parentValue}
 				bind:value={checkbox}
 				{readonly}
 			/>
 		{/if}
-	</svelte:fragment>
+	{/snippet}
 
-	<svelte:fragment slot="text">
-		<slot />
-	</svelte:fragment>
+	{#snippet text()}
+		{@render children?.()}
+	{/snippet}
 
-	<svelte:fragment slot="children">
-		{#if $$slots.children}
+	{#snippet subcontent()}
+		{#if items}
 			<details class="mt-2" open>
 				<summary class="mb-2 cursor-pointer">
-					<slot name="summary">Check individual parameters:</slot>
+					{#if summary}
+						{@render summary()}
+					{:else}
+						Check individual parameters:
+					{/if}
 				</summary>
 
-				<slot name="children" />
+				{@render items()}
 			</details>
 		{/if}
-	</svelte:fragment>
+	{/snippet}
 </Base>

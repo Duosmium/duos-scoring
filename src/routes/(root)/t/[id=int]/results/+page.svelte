@@ -1,38 +1,22 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import type { PageData } from './$types';
 	import Head from '$lib/components/Head.svelte';
+	import Avatar from '$lib/components/Avatar.svelte';
+	import Modal from '$lib/components/Modal.svelte';
 	import SelectableTable from '$lib/components/SelectableTable.svelte';
 	import { addToastMessage } from '$lib/components/Toasts.svelte';
-
-	import {
-		Avatar,
-		Button,
-		ButtonGroup,
-		Checkbox,
-		Dropdown,
-		DropdownItem,
-		Heading,
-		Modal,
-		P,
-		Select,
-		TableBodyCell,
-		TableHeadCell,
-		Timeline,
-		TimelineItem,
-		Tooltip
-	} from 'flowbite-svelte';
-	import ChevronDownOutline from 'flowbite-svelte-icons/ChevronDownOutline.svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import * as zip from '@zip.js/zip.js';
-
 	import { invalidateAll } from '$app/navigation';
 	import Slides from './Slides.svelte';
 	import { generateFilename, generateSciolyFF } from '$lib/sciolyffHelpers';
 	import { sendData } from '../helpers';
 
-	export let data: PageData;
+	let { data }: { data: PageData } = $props();
 
-	let slides: Slides;
+	let slides = $state<Slides | undefined>();
+	let otherMenu = $state<HTMLUListElement | undefined>();
 
 	const trialStatusDisplay = {
 		SCORING: 'Scoring',
@@ -40,17 +24,15 @@
 		TRIALED: 'Trialed'
 	} as const;
 
-	$: roles = data.roles;
-	$: events = data.events.map((e) => ({
-		...e,
-		initiallyChecked:
-			e.scores.length === data.teams.length && e.lastExportedAt == null
-	}));
-	let selected: typeof events = [];
+	let sortBy = $state('event');
 
-	let sortBy = 'event';
-	$: {
-		events = events.sort((a, b) => {
+	let events = $derived.by(() => {
+		const mapped = data.events.map((e) => ({
+			...e,
+			initiallyChecked:
+				e.scores.length === data.teams.length && e.lastExportedAt == null
+		}));
+		return mapped.sort((a, b) => {
 			switch (sortBy) {
 				case 'event':
 					return a.name.localeCompare(b.name);
@@ -69,24 +51,25 @@
 					return 0;
 			}
 		});
-	}
+	});
 
-	let exportHistos = false;
+	let selected = $state<typeof events>([]);
+	let exportHistos = $state(false);
+	let showHisto = $state(false);
+	let histoEvent = $state<bigint | null>(null);
+	let histoLoaded = $state(false);
 
-	let showHisto = false;
-	let histoEvent: bigint | null = null;
-	let histoLoaded = false;
 	function openHistogram(id: bigint) {
 		histoEvent = id;
 		histoLoaded = false;
 		showHisto = true;
 	}
 
-	let showPreview = false;
-	$: presentationActive = data.slides.channelId != null;
+	let showPreview = $state(false);
+	let presentationActive = $derived(data.slides.channelId != null);
 
 	function touchEventsExportedAt() {
-		fetch(`/t/${$page.params.id}/results/touch`, {
+		fetch(`/t/${page.params.id}/results/touch`, {
 			method: 'PATCH',
 			body: JSON.stringify(selected.flatMap((e) => e.id.toString()))
 		}).then((res) => {
@@ -95,13 +78,14 @@
 			}
 		});
 	}
-	function getSciolyFF(events?: bigint[]) {
-		if (!events && selected.length !== 0) touchEventsExportedAt();
+
+	function getSciolyFF(eventIds?: bigint[]) {
+		if (!eventIds && selected.length !== 0) touchEventsExportedAt();
 		const selectedEvents =
-			events == null
+			eventIds == null
 				? selected.flatMap((e) => e.id)
-				: events.length !== 0
-					? events
+				: eventIds.length !== 0
+					? eventIds
 					: data.events.map((e) => e.id);
 
 		const filteredEvents = selectedEvents
@@ -133,8 +117,8 @@
 			if (res.status !== 200) {
 				throw new Error(`${res.status} ${res.statusText}`);
 			}
-			const data = await res.text();
-			return data
+			const html = await res.text();
+			return html
 				.replace('/main.css', 'https://www.duosmium.org/main.css')
 				.replace('/main.js', 'https://www.duosmium.org/main.js');
 		} catch (e) {
@@ -153,6 +137,7 @@
 	}
 
 	function copySciolyFF() {
+		otherMenu?.hidePopover?.();
 		const content = getSciolyFF();
 		navigator.clipboard.writeText(content).then(
 			() => {
@@ -165,6 +150,7 @@
 	}
 
 	function downloadSciolyFF() {
+		otherMenu?.hidePopover?.();
 		const content = getSciolyFF();
 		const url = URL.createObjectURL(new Blob([content], { type: 'text/yaml' }));
 		const a = document.createElement('a');
@@ -177,8 +163,9 @@
 		URL.revokeObjectURL(url);
 	}
 
-	let printPreview: HTMLIFrameElement;
+	let printPreview = $state<HTMLIFrameElement | undefined>();
 	async function printPdf() {
+		if (!printPreview) return;
 		const content = await generatePreview();
 		printPreview.contentDocument?.write(content);
 		printPreview.contentDocument?.close();
@@ -190,6 +177,7 @@
 	}
 
 	function downloadRaws() {
+		otherMenu?.hidePopover?.();
 		const header = ['Team #', 'Team'].concat(...data.events.map((e) => e.name));
 		const body = data.teams.map((t) => [
 			t.number,
@@ -216,6 +204,7 @@
 	}
 
 	async function downloadEventZip() {
+		otherMenu?.hidePopover?.();
 		const blobWriter = new zip.BlobWriter('application/zip');
 		const writer = new zip.ZipWriter(blobWriter);
 
@@ -232,7 +221,7 @@
 					'Notes'
 				];
 				const body = data.teams.map((t) => {
-					const s = event.scores.find((s) => s.teamId === t.id);
+					const s = event.scores.find((sc) => sc.teamId === t.id);
 					return [
 						t.number,
 						t.school + (t.suffix ? ` ${t.suffix}` : ''),
@@ -267,10 +256,13 @@
 		URL.revokeObjectURL(url);
 	}
 
-	let markPrelim = true;
-	let showPublish = false;
-	let showStatus = false;
-	let publishStatus: [string, string, 'ok' | 'pending' | 'error'][] = [];
+	let markPrelim = $state(true);
+	let showPublish = $state(false);
+	let showStatus = $state(false);
+	let publishStatus = $state<[string, string, 'ok' | 'pending' | 'error'][]>(
+		[]
+	);
+
 	function publishResults() {
 		if (events.some((e) => !e.audited)) {
 			addToastMessage('All events must be audited before publishing.', 'error');
@@ -280,7 +272,7 @@
 		publishStatus = [['Uploading results...', '', 'pending']];
 		showStatus = true;
 		sendData({
-			path: `/t/${$page.params.id}/results/publish`,
+			path: `/t/${page.params.id}/results/publish`,
 			method: 'PUT',
 			body: { exportHistos, markPrelim },
 			msgs: {
@@ -352,7 +344,7 @@
 
 	function requestApproval() {
 		sendData({
-			path: `/t/${$page.params.id}`,
+			path: `/t/${page.params.id}`,
 			method: 'PATCH',
 			body: { requestingApproval: true },
 			msgs: {
@@ -369,22 +361,22 @@
 		.tournament.division} | Duosmium Scoring"
 />
 
-<Heading tag="h2" class="w-fit">Results</Heading>
+<h2 class="mb-4 w-fit">Results</h2>
 
-<P
-	>Preview and export results on this page. Select the events you want to export
+<p>
+	Preview and export results on this page. Select the events you want to export
 	with the checkboxes on the left, or check the top-most checkbox to check all
 	the events. You must select the events you want included for all export
-	methods.</P
->
+	methods.
+</p>
 
-<P
-	>To update/publish results to duosmium.org, ensure the tournament is approved
+<p>
+	To update/publish results to duosmium.org, ensure the tournament is approved
 	and all events are audited, then select all events. A publish button should
-	appear at the bottom of your screen.</P
->
+	appear at the bottom of your screen.
+</p>
 
-<ul class="flex gap-4 mb-6">
+<ul class="mb-6 flex flex-wrap gap-4">
 	<li class="font-bold">Publishing Status:</li>
 	<li class="flex items-center gap-1">
 		{#if data.tournament.approved}
@@ -428,9 +420,13 @@
 					clip-rule="evenodd"
 				/>
 			</svg>
-			<button class="hover:underline cursor-pointer" on:click={requestApproval}
-				>Not Approved (Request Approval?)</button
+			<button
+				type="button"
+				class="cursor-pointer hover:underline"
+				onclick={requestApproval}
 			>
+				Not Approved (Request Approval?)
+			</button>
 		{/if}
 	</li>
 	<li class="flex items-center gap-1">
@@ -466,228 +462,300 @@
 	</li>
 </ul>
 
-<div class="w-full flex justify-between items-center flex-wrap mb-2">
-	<Checkbox bind:checked={exportHistos}>Export Histograms</Checkbox>
-	<span class="space-x-4 flex items-center flex-wrap">
-		<Select
-			class="w-36"
-			items={[
-				{ value: 'event', name: 'By Event' },
-				{ value: 'scoresIn', name: 'By Scores In' },
-				{ value: 'auditor', name: 'By Auditor' },
-				{ value: 'auditTime', name: 'By Audit Time' },
-				{ value: 'exportTime', name: 'By Export Time' }
-			]}
-			bind:value={sortBy}
+<div class="mb-4 flex w-full flex-wrap items-center justify-between gap-3">
+	<label class="flex cursor-pointer items-center gap-2">
+		<input
+			type="checkbox"
+			class="checkbox checkbox-primary checkbox-sm"
+			bind:checked={exportHistos}
 		/>
-		<ButtonGroup class="space-x-px">
-			<Button
-				class="py-2 border border-green-700 hover:border-green-800 dark:border-green-600 dark:hover:border-green-700"
-				color="green"
+		<span class="text-sm font-medium">Export Histograms</span>
+	</label>
+
+	<div class="flex flex-wrap items-center gap-3">
+		<select class="select w-40" bind:value={sortBy}>
+			<option value="event">By Event</option>
+			<option value="scoresIn">By Scores In</option>
+			<option value="auditor">By Auditor</option>
+			<option value="auditTime">By Audit Time</option>
+			<option value="exportTime">By Export Time</option>
+		</select>
+
+		<div class="join">
+			<button
+				type="button"
+				class="btn btn-success join-item"
 				disabled={selected.length === 0}
-				on:click={() => {
+				onclick={() => {
 					showPreview = true;
-				}}>Scoresheet</Button
+				}}
 			>
-			<Button
-				class="py-2 border border-green-700 hover:border-green-800 dark:border-green-600 dark:hover:border-green-700"
-				color="green"
+				Scoresheet
+			</button>
+			<button
+				type="button"
+				class="btn btn-success join-item"
 				disabled={selected.length === 0}
-				on:click={() => {
+				onclick={() => {
 					addToastMessage('Generating PDF...', 'success');
 					printPdf();
-				}}>PDF</Button
+				}}
 			>
-		</ButtonGroup>
-		<ButtonGroup class="space-x-px">
-			<Button
-				class="py-2 border border-yellow-400 hover:border-yellow-500"
-				color="yellow"
-				disabled={selected.length === 0}
-				on:click={() => {
-					touchEventsExportedAt();
-					slides.setPreview(true);
-				}}>Generate Slides</Button
-			>
-			{#if !presentationActive}
-				<Button
-					class="py-2 border border-yellow-400 hover:border-yellow-500"
-					color="yellow"
-					disabled={selected.length === 0}
-					on:click={() => {
-						touchEventsExportedAt();
-						slides.startPresentation(selected.map((e) => e.id));
-						presentationActive = true;
-						invalidateAll();
-					}}>Present</Button
-				>
-			{:else}
-				<Button
-					class="py-2 border border-yellow-400 hover:border-yellow-500"
-					color="yellow"
-					disabled={selected.length === 0}
-					on:click={() => {
-						touchEventsExportedAt();
-						slides.addBatch(selected.map((e) => e.id));
-					}}>Append Events</Button
-				>
-				<Button
-					class="py-2 border border-yellow-400 hover:border-yellow-500"
-					color="yellow"
-					disabled={selected.length === 0}
-					on:click={() => {
-						slides.addBatch([], true);
-					}}>Append Overall</Button
-				>
-				<Button
-					class="py-2 border border-yellow-400 hover:border-yellow-500"
-					color="yellow"
-					on:click={() => {
-						slides.resumePresentation();
-					}}>Resume Presentation</Button
-				>
-				<Button
-					class="py-2 border border-yellow-400 hover:border-yellow-500"
-					color="yellow"
-					on:click={() => {
-						slides.stopPresentation();
-						invalidateAll();
-					}}>Stop Presenting</Button
-				>
-			{/if}
-		</ButtonGroup>
-		<Button
-			class="py-2 border border-purple-700 hover:border-purple-800 dark:border-purple-600 dark:hover:border-purple-700"
-			color="purple"
-			disabled={selected.length === 0}
-			on:click={() => {
-				slides.setPrintable(true);
-			}}>Printable Medals List</Button
-		>
+				PDF
+			</button>
+		</div>
 
-		<Button
-			color="blue"
-			class="py-1.5 border border-blue-700 hover:border-blue-800 dark:border-blue-600 dark:hover:border-blue-700"
-			>Other <ChevronDownOutline class="w-6 h-6 fill-transparent" /></Button
+		<div class="join">
+			<button
+				type="button"
+				class="btn btn-warning join-item"
+				disabled={selected.length === 0}
+				onclick={() => {
+					touchEventsExportedAt();
+					slides?.setPreview(true);
+				}}
+			>
+				Generate Slides
+			</button>
+			{#if !presentationActive}
+				<button
+					type="button"
+					class="btn btn-warning join-item"
+					disabled={selected.length === 0}
+					onclick={() => {
+						touchEventsExportedAt();
+						slides?.startPresentation(selected.map((e) => e.id));
+						invalidateAll();
+					}}
+				>
+					Present
+				</button>
+			{:else}
+				<button
+					type="button"
+					class="btn btn-warning join-item"
+					disabled={selected.length === 0}
+					onclick={() => {
+						touchEventsExportedAt();
+						slides?.addBatch(selected.map((e) => e.id));
+					}}
+				>
+					Append Events
+				</button>
+				<button
+					type="button"
+					class="btn btn-warning join-item"
+					disabled={selected.length === 0}
+					onclick={() => {
+						slides?.addBatch([], true);
+					}}
+				>
+					Append Overall
+				</button>
+				<button
+					type="button"
+					class="btn btn-warning join-item"
+					onclick={() => {
+						slides?.resumePresentation();
+					}}
+				>
+					Resume Presentation
+				</button>
+				<button
+					type="button"
+					class="btn btn-warning join-item"
+					onclick={() => {
+						slides?.stopPresentation();
+						invalidateAll();
+					}}
+				>
+					Stop Presenting
+				</button>
+			{/if}
+		</div>
+
+		<button
+			type="button"
+			class="btn border-purple-700 bg-purple-700 text-white hover:border-purple-800 hover:bg-purple-800"
+			disabled={selected.length === 0}
+			onclick={() => {
+				slides?.setPrintable(true);
+			}}
 		>
-		<Dropdown class="dark:bg-gray-800">
-			<DropdownItem on:click={downloadRaws}>Export Raw Scores Only</DropdownItem
+			Printable Medals List
+		</button>
+
+		<div>
+			<button
+				type="button"
+				class="btn btn-info gap-1"
+				popovertarget="results-other-menu"
+				style="anchor-name:--results-other-btn"
 			>
-			<DropdownItem on:click={downloadEventZip}
-				>Export All Event Data</DropdownItem
+				Other
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					fill="none"
+					viewBox="0 0 24 24"
+					stroke-width="2"
+					stroke="currentColor"
+					class="h-4 w-4"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						d="m19.5 8.25-7.5 7.5-7.5-7.5"
+					/>
+				</svg>
+			</button>
+			<ul
+				class="menu dropdown dropdown-end rounded-box bg-base-200 border-base-300 z-40 mt-2 w-56 border p-2 shadow-lg"
+				popover
+				id="results-other-menu"
+				style="position-anchor:--results-other-btn"
+				bind:this={otherMenu}
 			>
-			<DropdownItem disabled={selected.length === 0} on:click={copySciolyFF}
-				>Copy SciolyFF</DropdownItem
-			>
-			<DropdownItem disabled={selected.length === 0} on:click={downloadSciolyFF}
-				>Download SciolyFF</DropdownItem
-			>
-		</Dropdown>
-	</span>
+				<li>
+					<button type="button" onclick={downloadRaws}>
+						Export Raw Scores Only
+					</button>
+				</li>
+				<li>
+					<button type="button" onclick={downloadEventZip}>
+						Export All Event Data
+					</button>
+				</li>
+				<li>
+					<button
+						type="button"
+						disabled={selected.length === 0}
+						onclick={copySciolyFF}
+					>
+						Copy SciolyFF
+					</button>
+				</li>
+				<li>
+					<button
+						type="button"
+						disabled={selected.length === 0}
+						onclick={downloadSciolyFF}
+					>
+						Download SciolyFF
+					</button>
+				</li>
+			</ul>
+		</div>
+	</div>
 </div>
 
-<SelectableTable items={events} bind:selected cols={7}>
-	<svelte:fragment slot="buttons">
+<SelectableTable items={events} bind:selected>
+	{#snippet buttons()}
 		{#if selected.length === events.length && data.tournament.approved && events.every((e) => e.audited)}
-			<Button
-				color="blue"
-				on:click={() => {
+			<button
+				type="button"
+				class="btn btn-info btn-sm"
+				onclick={() => {
 					showPublish = true;
-				}}>Publish to duosmium.org</Button
+				}}
 			>
+				Publish to duosmium.org
+			</button>
 		{/if}
-	</svelte:fragment>
-	<svelte:fragment slot="headers">
-		<TableHeadCell class="px-2"
-			><button
-				on:click={() => {
+	{/snippet}
+	{#snippet headers()}
+		<th class="px-2">
+			<button
+				type="button"
+				class="cursor-pointer uppercase"
+				onclick={() => {
 					sortBy = 'event';
-				}}>Event</button
-			></TableHeadCell
-		>
-		<TableHeadCell class="px-2">Medals</TableHeadCell>
-		<TableHeadCell class="px-2">Trial Status</TableHeadCell>
-		<TableHeadCell class="px-2"
-			><button
-				on:click={() => {
+				}}
+			>
+				Event
+			</button>
+		</th>
+		<th class="px-2">Medals</th>
+		<th class="px-2">Trial Status</th>
+		<th class="px-2">
+			<button
+				type="button"
+				class="cursor-pointer uppercase"
+				onclick={() => {
 					sortBy = 'scoresIn';
-				}}>Scores In</button
-			></TableHeadCell
-		>
-		<TableHeadCell class="px-2"
-			><button
-				on:click={() => {
+				}}
+			>
+				Scores In
+			</button>
+		</th>
+		<th class="px-2">
+			<button
+				type="button"
+				class="cursor-pointer uppercase"
+				onclick={() => {
 					sortBy = 'auditTime';
-				}}>Audited</button
-			></TableHeadCell
-		>
-		<TableHeadCell class="px-2"
-			><button
-				on:click={() => {
+				}}
+			>
+				Audited
+			</button>
+		</th>
+		<th class="px-2">
+			<button
+				type="button"
+				class="cursor-pointer uppercase"
+				onclick={() => {
 					sortBy = 'exportTime';
-				}}>Last Export</button
-			></TableHeadCell
-		>
-		<TableHeadCell class="px-2">
-			<span class="sr-only"> Histogram </span>
-		</TableHeadCell>
-	</svelte:fragment>
-	<svelte:fragment slot="item" let:item={event}>
-		<TableBodyCell class="py-0 px-2"
-			><a href="/t/{$page.params.id}/events/{event.id}">{event.name}</a
-			></TableBodyCell
-		>
-		<TableBodyCell class="py-0 px-2"
-			>{event.medals ?? data.tournament.medals}</TableBodyCell
-		>
-		<TableBodyCell class="py-0 px-2"
-			>{trialStatusDisplay[event.trialStatus]}</TableBodyCell
-		>
-		<TableBodyCell class="py-0 px-2"
-			>{event.scores.length} / {data.teams.length}</TableBodyCell
-		>
-		<TableBodyCell class="py-0 px-2"
-			>{#if event.audited}
-				<Avatar class={`user_${event.audited.id} -ml-2`}
-					>{event.audited.name
-						.split(' ')
-						.map((w) => w[0])
-						.join('')
-						.toUpperCase()}</Avatar
-				>
+				}}
+			>
+				Last Export
+			</button>
+		</th>
+		<th class="px-2"><span class="sr-only">Histogram</span></th>
+	{/snippet}
+	{#snippet row({ item: event })}
+		<td class="px-2 py-2">
+			<a
+				class="hover:underline"
+				href={resolve('/(root)/t/[id=int]/events/[event=int]', {
+					id: page.params.id ?? '',
+					event: event.id.toString()
+				})}
+			>
+				{event.name}
+			</a>
+		</td>
+		<td class="px-2 py-2">{event.medals ?? data.tournament.medals}</td>
+		<td class="px-2 py-2">{trialStatusDisplay[event.trialStatus]}</td>
+		<td class="px-2 py-2">{event.scores.length} / {data.teams.length}</td>
+		<td class="px-2 py-2">
+			{#if event.audited}
+				<Avatar name={event.audited.name} size="sm" tooltip />
 			{:else}
 				No
-			{/if}</TableBodyCell
-		>
-		<TableBodyCell class="py-0 px-2"
-			>{event.lastExportedAt?.toLocaleString('en-US', {
+			{/if}
+		</td>
+		<td class="px-2 py-2">
+			{event.lastExportedAt?.toLocaleString('en-US', {
 				month: 'numeric',
 				day: 'numeric',
 				hour12: false,
 				hour: '2-digit',
 				minute: '2-digit'
-			}) ?? 'None'}</TableBodyCell
-		>
-		<TableBodyCell class="py-0 px-2">
-			<Button
+			}) ?? 'None'}
+		</td>
+		<td class="px-2 py-2">
+			<button
+				type="button"
+				class="btn btn-link btn-sm text-primary px-1"
 				disabled={event.scores.filter((s) => s.rawScore !== null).length === 0}
-				color="alternative"
-				class="border-none p-1 font-medium text-primary-600 hover:underline dark:text-primary-500"
-				on:click={() => {
+				onclick={() => {
 					openHistogram(event.id);
 				}}
 			>
 				Histogram
-			</Button>
-		</TableBodyCell>
-	</svelte:fragment>
+			</button>
+		</td>
+	{/snippet}
 </SelectableTable>
-
-{#key events}
-	{#each roles as { user }}
-		<Tooltip triggeredBy={`.user_${user.id}`}>{user.name}</Tooltip>
-	{/each}
-{/key}
 
 <Slides
 	{generateFilename}
@@ -699,69 +767,50 @@
 <Modal
 	title={events.find((e) => e.id === histoEvent)?.name}
 	bind:open={showHisto}
-	autoclose
-	outsideclose
+	size="md"
 >
-	<img
-		class:sr-only={!histoLoaded}
-		aria-hidden={!histoLoaded}
-		src={`/t/${$page.params.id}/results/histo/${histoEvent}`}
-		alt="Histogram"
-		on:load={() => {
-			histoLoaded = true;
-		}}
-	/>
-	<div class="grid place-items-center h-60" class:hidden={histoLoaded}>
-		<span class="flex items-center">
-			<svg
-				class="animate-spin mr-2 fill-black dark:fill-white"
-				width="24"
-				height="24"
-				viewBox="0 0 24 24"
-				xmlns="http://www.w3.org/2000/svg"
-				><path
-					d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,19a8,8,0,1,1,8-8A8,8,0,0,1,12,20Z"
-					opacity=".25"
-				/><path
-					d="M10.14,1.16a11,11,0,0,0-9,8.92A1.59,1.59,0,0,0,2.46,12,1.52,1.52,0,0,0,4.11,10.7a8,8,0,0,1,6.66-6.61A1.42,1.42,0,0,0,12,2.69h0A1.57,1.57,0,0,0,10.14,1.16Z"
-				/></svg
-			><span>Loading...</span>
+	{#if histoEvent !== null}
+		<img
+			class={!histoLoaded ? 'sr-only' : ''}
+			aria-hidden={!histoLoaded}
+			src={`/t/${page.params.id}/results/histo/${histoEvent}`}
+			alt="Histogram"
+			onload={() => {
+				histoLoaded = true;
+			}}
+		/>
+	{/if}
+	<div class={['grid h-60 place-items-center', histoLoaded && 'hidden']}>
+		<span class="flex items-center gap-2">
+			<span class="loading loading-spinner loading-md"></span>
+			<span>Loading...</span>
 		</span>
 	</div>
-	<svelte:fragment slot="footer">
-		<Button color="alternative">Done</Button>
-	</svelte:fragment>
+	{#snippet footer()}
+		<button
+			type="button"
+			class="btn btn-ghost"
+			onclick={() => {
+				showHisto = false;
+			}}
+		>
+			Done
+		</button>
+	{/snippet}
 </Modal>
 
-<Modal
-	title="Results Preview"
-	bind:open={showPreview}
-	autoclose
-	outsideclose
-	size="xl"
->
+<Modal title="Results Preview" bind:open={showPreview} size="xl">
 	{#await generatePreview()}
-		<div class="grid place-items-center h-60">
-			<span class="flex items-center">
-				<svg
-					class="animate-spin mr-2 fill-black dark:fill-white"
-					width="24"
-					height="24"
-					viewBox="0 0 24 24"
-					xmlns="http://www.w3.org/2000/svg"
-					><path
-						d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,19a8,8,0,1,1,8-8A8,8,0,0,1,12,20Z"
-						opacity=".25"
-					/><path
-						d="M10.14,1.16a11,11,0,0,0-9,8.92A1.59,1.59,0,0,0,2.46,12,1.52,1.52,0,0,0,4.11,10.7a8,8,0,0,1,6.66-6.61A1.42,1.42,0,0,0,12,2.69h0A1.57,1.57,0,0,0,10.14,1.16Z"
-					/></svg
-				><span>Loading...</span>
+		<div class="grid h-60 place-items-center">
+			<span class="flex items-center gap-2">
+				<span class="loading loading-spinner loading-md"></span>
+				<span>Loading...</span>
 			</span>
 		</div>
 	{:then previewContent}
 		<iframe
 			title="Results Preview"
-			class="w-full h-[calc(100vh-200px)]"
+			class="h-[calc(100vh-200px)] w-full"
 			srcdoc={previewContent}
 		></iframe>
 	{/await}
@@ -770,127 +819,125 @@
 <Modal
 	title="Publish to duosmium.org"
 	bind:open={showPublish}
-	autoclose
-	outsideclose
 	size="xl"
 	classFooter="justify-end"
 >
-	<p class="sticky top-0 success !mt-0">
-		Check the below preview, then hit "Publish" if everything looks correct.
-		Additional publishes overwrite previous publishes. <strong
-			>Once published, results can only be removed by a Duosmium admin.</strong
-		>
-	</p>
+	<div role="alert" class="alert alert-success alert-soft sticky top-0 mb-3">
+		<span>
+			Check the below preview, then hit "Publish" if everything looks correct.
+			Additional publishes overwrite previous publishes.
+			<strong>
+				Once published, results can only be removed by a Duosmium admin.
+			</strong>
+		</span>
+	</div>
 	{#await generatePreview()}
-		<div class="grid place-items-center h-60">
-			<span class="flex items-center">
-				<svg
-					class="animate-spin mr-2 fill-black dark:fill-white"
-					width="24"
-					height="24"
-					viewBox="0 0 24 24"
-					xmlns="http://www.w3.org/2000/svg"
-					><path
-						d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,19a8,8,0,1,1,8-8A8,8,0,0,1,12,20Z"
-						opacity=".25"
-					/><path
-						d="M10.14,1.16a11,11,0,0,0-9,8.92A1.59,1.59,0,0,0,2.46,12,1.52,1.52,0,0,0,4.11,10.7a8,8,0,0,1,6.66-6.61A1.42,1.42,0,0,0,12,2.69h0A1.57,1.57,0,0,0,10.14,1.16Z"
-					/></svg
-				><span>Loading...</span>
+		<div class="grid h-60 place-items-center">
+			<span class="flex items-center gap-2">
+				<span class="loading loading-spinner loading-md"></span>
+				<span>Loading...</span>
 			</span>
 		</div>
 	{:then previewContent}
 		<iframe
 			title="Results Preview"
-			class="w-full h-[calc(100vh-320px)]"
+			class="h-[calc(100vh-320px)] w-full"
 			srcdoc={previewContent}
 		></iframe>
 	{/await}
-	<svelte:fragment slot="footer">
-		<div>
-			<Checkbox bind:checked={exportHistos}>Export Histograms</Checkbox>
-			<Checkbox bind:checked={markPrelim}>Mark as Preliminary</Checkbox>
+	{#snippet footer()}
+		<div class="mr-auto flex flex-wrap gap-4">
+			<label class="flex cursor-pointer items-center gap-2">
+				<input
+					type="checkbox"
+					class="checkbox checkbox-primary checkbox-sm"
+					bind:checked={exportHistos}
+				/>
+				<span class="text-sm">Export Histograms</span>
+			</label>
+			<label class="flex cursor-pointer items-center gap-2">
+				<input
+					type="checkbox"
+					class="checkbox checkbox-primary checkbox-sm"
+					bind:checked={markPrelim}
+				/>
+				<span class="text-sm">Mark as Preliminary</span>
+			</label>
 		</div>
-		<Button
-			color="blue"
+		<button
+			type="button"
+			class="btn btn-info"
 			disabled={selected.length !== events.length || !data.tournament.approved}
-			on:click={() => {
-				publishResults();
-			}}>Publish</Button
+			onclick={publishResults}
 		>
-		<Button color="alternative">Cancel</Button>
-	</svelte:fragment>
+			Publish
+		</button>
+		<button
+			type="button"
+			class="btn btn-ghost"
+			onclick={() => {
+				showPublish = false;
+			}}
+		>
+			Cancel
+		</button>
+	{/snippet}
 </Modal>
 
-<Modal
-	title="Publish Status"
-	bind:open={showStatus}
-	autoclose
-	outsideclose
-	size="sm"
->
+<Modal title="Publish Status" bind:open={showStatus} size="sm">
 	<p>
 		Results are being published! You do not need to keep this window open, but
 		it's helpful to check publishing status.
 	</p>
-	<Timeline order="vertical" class="ml-4">
-		{#each publishStatus as [title, body, status]}
-			<TimelineItem
-				{title}
-				classDiv="ring-0 bg-transparent dark:bg-transparent"
-			>
-				<svelte:fragment slot="icon">
-					<span
-						class="flex absolute -start-3 translate-y-0.5 justify-center items-center w-6 h-6 rounded-full"
-					>
-						{#if status === 'ok'}
-							<svg
-								xmlns="http://www.w3.org/2000/svg"
-								viewBox="0 0 24 24"
-								fill="currentColor"
-								class="size-6 text-green-500"
-							>
-								<path
-									fill-rule="evenodd"
-									d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z"
-									clip-rule="evenodd"
-								/>
-							</svg>
-						{:else if status === 'pending'}
-							<svg
-								xmlns="http://www.w3.org/2000/svg"
-								viewBox="0 0 24 24"
-								fill="currentColor"
-								class="size-6 text-blue-500 animate-spin"
-							>
-								<path
-									fill-rule="evenodd"
-									d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm0 8.625a1.125 1.125 0 1 0 0 2.25 1.125 1.125 0 0 0 0-2.25ZM15.375 12a1.125 1.125 0 1 1 2.25 0 1.125 1.125 0 0 1-2.25 0ZM7.5 10.875a1.125 1.125 0 1 0 0 2.25 1.125 1.125 0 0 0 0-2.25Z"
-									clip-rule="evenodd"
-								/>
-							</svg>
-						{:else}
-							<svg
-								xmlns="http://www.w3.org/2000/svg"
-								viewBox="0 0 24 24"
-								fill="currentColor"
-								class="size-6 text-red-500"
-							>
-								<path
-									fill-rule="evenodd"
-									d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72Z"
-									clip-rule="evenodd"
-								/>
-							</svg>
-						{/if}
-					</span>
-				</svelte:fragment>
-				{#if body}
-					<p>{body}</p>
+	<ul class="timeline timeline-vertical timeline-compact ml-2">
+		{#each publishStatus as [title, body, status], idx (idx)}
+			<li>
+				{#if idx > 0}
+					<hr class="bg-base-300" />
 				{/if}
-			</TimelineItem>
+				<div class="timeline-middle">
+					{#if status === 'ok'}
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							viewBox="0 0 24 24"
+							fill="currentColor"
+							class="size-6 text-green-500"
+						>
+							<path
+								fill-rule="evenodd"
+								d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z"
+								clip-rule="evenodd"
+							/>
+						</svg>
+					{:else if status === 'pending'}
+						<span class="loading loading-spinner loading-sm text-info"></span>
+					{:else}
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							viewBox="0 0 24 24"
+							fill="currentColor"
+							class="size-6 text-red-500"
+						>
+							<path
+								fill-rule="evenodd"
+								d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72Z"
+								clip-rule="evenodd"
+							/>
+						</svg>
+					{/if}
+				</div>
+				<div class="timeline-end mb-4 ml-2">
+					<div class="font-semibold">{title}</div>
+					{#if body}
+						<p class="text-base-content/75 mb-0 text-sm">{body}</p>
+					{/if}
+				</div>
+				{#if idx < publishStatus.length - 1}
+					<hr class="bg-base-300" />
+				{/if}
+			</li>
 		{/each}
-	</Timeline>
+	</ul>
 </Modal>
 
 {#await generatePreview()}
@@ -899,16 +946,10 @@
 	<div class="sr-only" aria-hidden="true">
 		<iframe
 			title="Results Preview"
-			class="w-full h-[calc(100vh-200px)] invisible"
+			class="invisible h-[calc(100vh-200px)] w-full"
 			hidden={true}
 			bind:this={printPreview}
 			srcdoc={previewContent}
 		></iframe>
 	</div>
 {/await}
-
-<style>
-	button {
-		text-transform: inherit;
-	}
-</style>

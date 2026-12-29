@@ -1,4 +1,4 @@
-<script context="module" lang="ts">
+<script lang="ts" module>
 	export enum Status {
 		True = 'True',
 		False = 'False',
@@ -18,44 +18,35 @@
 <script lang="ts">
 	import { get, writable, type Writable } from 'svelte/store';
 
-	export let readonly = false;
-
-	export let enableFixed = false;
-	const status: Writable<Status> = writable<Status>(Status.Blank);
-
-	export let parent: CheckboxValue | undefined = undefined;
-	$: {
-		if (parent) {
-			parent.addChild(status);
-			enableFixed = parent.getFixed();
-		}
+	interface Props {
+		readonly?: boolean;
+		enableFixed?: boolean;
+		parent?: CheckboxValue;
+		childValues?: Status[];
+		value?: CheckboxValue;
 	}
 
+	const status: Writable<Status> = writable<Status>(Status.Blank);
 	const children: Writable<Status>[] = [];
-	const onChildUpdate = (_: any) => {
+
+	let showFixed = $state(false);
+	let childVersion = $state(0);
+
+	const onChildUpdate = () => {
 		const values = children.map(get);
 		if (values.every((v) => v === Status.True)) {
-			$status = Status.True;
+			status.set(Status.True);
 		} else if (values.some((v) => v === Status.False)) {
-			$status = Status.False;
+			status.set(Status.False);
 		} else if (values.some((v) => v === Status.Fixed)) {
-			$status = Status.Fixed;
+			status.set(Status.Fixed);
 		} else if (values.some((v) => v === Status.Blank)) {
-			$status = Status.Blank;
+			status.set(Status.Blank);
 		}
+		childVersion += 1;
 	};
-	status.subscribe((value: Status) => {
-		if (value === Status.True) {
-			children.forEach((child) => {
-				child.set(Status.True);
-			});
-		}
-	});
 
-	export let childValues: Status[] = [];
-	$: childValues = children.map(get);
-
-	export const value: CheckboxValue = {
+	const checkboxValue: CheckboxValue = {
 		subscribe: status.subscribe,
 		set: status.set,
 		update: status.update,
@@ -63,57 +54,90 @@
 			children.push(childStatus);
 			childStatus.subscribe(onChildUpdate);
 		},
-		getFixed: () => enableFixed
+		getFixed: () => effectiveFixed
 	};
+
+	let {
+		readonly = false,
+		enableFixed = false,
+		parent = undefined,
+		childValues = $bindable([]),
+		value = $bindable(checkboxValue)
+	}: Props = $props();
+
+	const effectiveFixed = $derived(enableFixed || showFixed);
+
+	let registeredParent: CheckboxValue | undefined;
+	$effect(() => {
+		if (parent && parent !== registeredParent) {
+			registeredParent = parent;
+			parent.addChild(status);
+			showFixed = parent.getFixed();
+		}
+	});
+
+	$effect(() => {
+		return status.subscribe((val: Status) => {
+			if (val === Status.True) {
+				children.forEach((child) => {
+					child.set(Status.True);
+				});
+			}
+		});
+	});
+
+	$effect(() => {
+		void childVersion;
+		childValues = children.map(get);
+	});
 </script>
 
-<span class="flex flex-row items-center justify-center space-x-2 px-1 mx-2">
+<span class="mx-2 flex flex-row items-center justify-center space-x-2 px-1">
 	<button
-		on:click={() => {
+		type="button"
+		onclick={() => {
 			if (readonly) return;
-			if ($status === Status.True) {
-				$status = Status.Blank;
-			} else {
-				$status = Status.True;
-			}
+			status.set($status === Status.True ? Status.Blank : Status.True);
 		}}
-		class:circled={$status === Status.True}
-		disabled={readonly}>T</button
+		class={{ circled: $status === Status.True }}
+		disabled={readonly}
 	>
-	{#if enableFixed}
+		T
+	</button>
+	{#if effectiveFixed}
 		<button
-			on:click={() => {
+			type="button"
+			onclick={() => {
 				if (readonly) return;
-				if ($status === Status.Fixed) {
-					$status = Status.Blank;
-				} else {
-					$status = Status.Fixed;
-				}
+				status.set($status === Status.Fixed ? Status.Blank : Status.Fixed);
 			}}
-			class:circled={$status === Status.Fixed}
-			disabled={readonly}>X</button
+			class={{ circled: $status === Status.Fixed }}
+			disabled={readonly}
 		>
+			X
+		</button>
 	{/if}
 	<button
-		on:click={() => {
+		type="button"
+		onclick={() => {
 			if (readonly) return;
-			if ($status === Status.False) {
-				$status = Status.Blank;
-			} else {
-				$status = Status.False;
-			}
+			status.set($status === Status.False ? Status.Blank : Status.False);
 		}}
-		class:circled={$status === Status.False}
-		disabled={readonly}>F</button
+		class={{ circled: $status === Status.False }}
+		disabled={readonly}
 	>
+		F
+	</button>
 </span>
 
 <style lang="postcss">
+	@reference '#app.css';
+
 	button:disabled {
 		cursor: default;
 	}
 	button {
-		@apply rounded-full w-8 h-8 p-1.5 grid place-content-center;
+		@apply grid h-8 w-8 place-content-center rounded-full p-1.5;
 	}
 	.circled {
 		@apply border-2 border-gray-500;

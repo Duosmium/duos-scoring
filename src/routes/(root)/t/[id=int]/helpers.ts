@@ -1,7 +1,6 @@
 import { invalidateAll } from '$app/navigation';
-import { page } from '$app/stores';
+import { page } from '$app/state';
 import { addToastMessage, clearToasts } from '$lib/components/Toasts.svelte';
-import { get } from 'svelte/store';
 
 export async function sendData(opts: {
 	path?: string;
@@ -18,13 +17,13 @@ export async function sendData(opts: {
 		addToastMessage(opts.msgs.info, 'info');
 	}
 
-	const currentPage = get(page);
-	let ok = false;
+	const url = opts.path ?? page.url.pathname;
+	let ok: boolean;
 	let msg = '';
 	if (opts.multiple) {
 		const resp = await Promise.all(
-			(opts.body as any[]).map(async (body: any) => {
-				return await fetch(opts.path ?? currentPage.url.pathname, {
+			(opts.body as unknown[]).map(async (body) => {
+				return await fetch(url, {
 					method: opts.method,
 					body: JSON.stringify(body),
 					headers: {
@@ -35,7 +34,7 @@ export async function sendData(opts: {
 		);
 		ok = resp.every((r) => r.ok);
 	} else {
-		const resp = await fetch(opts.path ?? currentPage.url.pathname, {
+		const resp = await fetch(url, {
 			method: opts.method,
 			body: JSON.stringify(opts.body),
 			headers: {

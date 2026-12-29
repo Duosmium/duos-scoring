@@ -1,15 +1,26 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import QRCode from 'qrcode';
-	export let url: string;
 
-	let qrCode: string;
+	interface Props {
+		url: string;
+		class?: string;
+	}
 
-	onMount(async () => {
-		qrCode = await QRCode.toDataURL(url, {
-			scale: 6
+	let { url, class: className = '' }: Props = $props();
+
+	let qrCode = $state<string>();
+
+	$effect(() => {
+		let cancelled = false;
+		QRCode.toDataURL(url, { scale: 6 }).then((dataUrl) => {
+			if (!cancelled) {
+				qrCode = dataUrl;
+			}
 		});
+		return () => {
+			cancelled = true;
+		};
 	});
 </script>
 
-<img class={$$props.class} alt={url} src={qrCode} />
+<img class={className} alt={url} src={qrCode} />

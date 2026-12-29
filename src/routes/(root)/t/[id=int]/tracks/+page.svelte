@@ -1,28 +1,17 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import Head from '$lib/components/Head.svelte';
-
-	import {
-		TableBodyCell,
-		TableHeadCell,
-		Label,
-		Button,
-		Heading,
-		Modal,
-		Input,
-		P
-	} from 'flowbite-svelte';
-	import type { Track } from '$drizzle/types';
+	import Modal from '$lib/components/Modal.svelte';
 	import SelectableTable from '$lib/components/SelectableTable.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import { sendData } from '../helpers';
 
-	export let data: PageData;
+	let { data }: { data: PageData } = $props();
 
-	$: tracks = data.tracks;
-	let selected: typeof tracks = [];
+	let tracks = $derived(data.tracks);
+	let selected = $state<PageData['tracks']>([]);
 
-	let showConfirmDelete = false;
+	let showConfirmDelete = $state(false);
 	function confirmDelete() {
 		const ids = selected.map((t) => t.id.toString());
 		sendData({
@@ -36,26 +25,36 @@
 		}).then(() => {
 			selected = [];
 		});
-		tracks = tracks.filter((t) => !ids.includes(t.id.toString()));
 	}
 
-	let showAddTrack = false;
-	let addTrackData: Partial<Track> = {};
+	let showAddTrack = $state(false);
+	let addTrackData = $state<{
+		name?: string;
+		medals?: number | string | null;
+		trophies?: number | string | null;
+	}>({});
+
 	function openAddTrack() {
+		addTrackData = {};
 		showAddTrack = true;
 	}
-	function addTrack() {
-		// TODO: validation, canonicalization
 
-		addTrackData.medals = addTrackData.medals
-			? parseInt(addTrackData.medals as any)
-			: null;
-		addTrackData.trophies = addTrackData.trophies
-			? parseInt(addTrackData.trophies as any)
-			: null;
+	function parseNullableInt(val: unknown): number | null {
+		if (val === '' || val == null) return null;
+		const parsed = parseInt(String(val));
+		return isNaN(parsed) ? null : parsed;
+	}
+
+	function addTrack() {
 		sendData({
 			method: 'PUT',
-			body: [addTrackData],
+			body: [
+				{
+					name: addTrackData.name ?? '',
+					medals: parseNullableInt(addTrackData.medals),
+					trophies: parseNullableInt(addTrackData.trophies)
+				}
+			],
 			msgs: {
 				info: 'Adding track...',
 				success: 'Track added!',
@@ -64,25 +63,34 @@
 		}).then(() => {
 			addTrackData = {};
 		});
+		showAddTrack = false;
 	}
 
-	let showEditTrack = false;
-	let editTrackData: Partial<Track> = {};
-	function openEditTrack(track: bigint) {
+	let showEditTrack = $state(false);
+	let editTrackData = $state<{
+		id?: bigint;
+		name?: string;
+		medals?: number | string | null;
+		trophies?: number | string | null;
+	}>({});
+
+	function openEditTrack(trackId: bigint) {
+		const found = tracks.find((t) => t.id === trackId);
+		if (!found) return;
+		editTrackData = {
+			id: found.id,
+			name: found.name,
+			medals: found.medals,
+			trophies: found.trophies
+		};
 		showEditTrack = true;
-		editTrackData = { ...tracks.find((t) => t.id === track) };
 	}
-	function editTrack() {
-		// TODO: validation, canonicalization
 
+	function editTrack() {
 		const sendTrackData = {
 			name: editTrackData.name,
-			medals: editTrackData.medals
-				? parseInt(editTrackData.medals as any)
-				: null,
-			trophies: editTrackData.trophies
-				? parseInt(editTrackData.trophies as any)
-				: null
+			medals: parseNullableInt(editTrackData.medals),
+			trophies: parseNullableInt(editTrackData.trophies)
 		};
 		sendData({
 			method: 'PATCH',
@@ -93,6 +101,7 @@
 				error: 'Failed to update track!'
 			}
 		});
+		showEditTrack = false;
 	}
 </script>
 
@@ -101,52 +110,53 @@
 		.tournament.division} | Duosmium Scoring"
 />
 
-<div class="w-full flex justify-between flex-wrap mb-2">
-	<Heading tag="h2" class="w-fit">Tracks</Heading>
-	<span class="space-x-4">
-		<Button color="green" on:click={openAddTrack}>Add Track</Button>
-	</span>
+<div class="mb-4 flex w-full flex-wrap items-center justify-between gap-2">
+	<h2 class="mb-0 w-fit">Tracks</h2>
+	<button type="button" class="btn btn-success" onclick={openAddTrack}>
+		Add Track
+	</button>
 </div>
 
-<SelectableTable items={tracks} bind:selected cols={6}>
-	<svelte:fragment slot="buttons">
-		<Button
-			size="sm"
-			color="red"
-			on:click={() => {
+<SelectableTable items={tracks} bind:selected>
+	{#snippet buttons()}
+		<button
+			type="button"
+			class="btn btn-error btn-sm"
+			onclick={() => {
 				showConfirmDelete = true;
-			}}>Delete</Button
+			}}
 		>
-	</svelte:fragment>
-	<svelte:fragment slot="headers">
-		<TableHeadCell class="px-2">Track Name</TableHeadCell>
-		<TableHeadCell class="px-2">Medals</TableHeadCell>
-		<TableHeadCell class="px-2">Trophies</TableHeadCell>
-		<TableHeadCell class="px-2"># Teams</TableHeadCell>
-		<TableHeadCell class="px-2">
-			<span class="sr-only"> Edit </span>
-		</TableHeadCell>
-	</svelte:fragment>
-	<svelte:fragment slot="item" let:item={track}>
-		<TableBodyCell class="py-0 px-2">{track.name}</TableBodyCell>
-		<TableBodyCell class="py-0 px-2">{track.medals ?? 'Default'}</TableBodyCell>
-		<TableBodyCell class="py-0 px-2"
-			>{track.trophies ?? 'Default'}</TableBodyCell
-		>
-		<TableBodyCell class="py-0 px-2">{track.teams.length}</TableBodyCell>
-		<TableBodyCell class="py-0 px-2">
-			<Button
-				color="alternative"
-				class="border-none p-1 font-medium text-primary-600 hover:underline dark:text-primary-500"
-				on:click={() => {
+			Delete
+		</button>
+	{/snippet}
+	{#snippet headers()}
+		<th class="px-2">Track Name</th>
+		<th class="px-2">Medals</th>
+		<th class="px-2">Trophies</th>
+		<th class="px-2"># Teams</th>
+		<th class="px-2">
+			<span class="sr-only">Edit</span>
+		</th>
+	{/snippet}
+	{#snippet row({ item: track })}
+		<td class="px-2 py-2">{track.name}</td>
+		<td class="px-2 py-2">{track.medals ?? 'Default'}</td>
+		<td class="px-2 py-2">{track.trophies ?? 'Default'}</td>
+		<td class="px-2 py-2">{track.teams.length}</td>
+		<td class="px-2 py-2">
+			<button
+				type="button"
+				class="btn btn-link btn-sm text-primary px-1"
+				onclick={() => {
 					openEditTrack(track.id);
 				}}
 			>
 				Edit
-			</Button>
-		</TableBodyCell>
-	</svelte:fragment>
+			</button>
+		</td>
+	{/snippet}
 </SelectableTable>
+
 <ConfirmModal
 	title="Delete Tracks"
 	actionMessage="delete these tracks"
@@ -158,52 +168,95 @@
 		: ''}? This action cannot be undone.
 </ConfirmModal>
 
-<Modal title="Add Track" bind:open={showAddTrack} autoclose outsideclose>
-	<P><span class="text-red-600">*</span> Indicates required field.</P>
+<Modal title="Add Track" bind:open={showAddTrack} size="sm">
+	<p><span class="text-red-600">*</span> Indicates required field.</p>
 
-	<Label>
-		<div>Track Name: <span class="text-red-600">*</span></div>
-		<Input class="mt-2" type="text" bind:value={addTrackData.name} />
-	</Label>
-	<Label>
-		<div>Number of Medals:</div>
-		<div class="text-sm">Optional, overrides tournament level setting</div>
-		<Input class="mt-2" type="number" bind:value={addTrackData.medals} />
-	</Label>
-	<Label>
-		<div>Number of Trophies</div>
-		<div class="text-sm">Optional, overrides tournament level setting</div>
-		<Input class="mt-2" type="number" bind:value={addTrackData.trophies} />
-	</Label>
+	<div class="space-y-4">
+		<label class="flex flex-col gap-1">
+			<span class="text-sm font-medium">
+				Track Name: <span class="text-red-600">*</span>
+			</span>
+			<input class="input w-full" type="text" bind:value={addTrackData.name} />
+		</label>
+		<label class="flex flex-col gap-1">
+			<span class="text-sm font-medium">Number of Medals:</span>
+			<span class="text-base-content/70 text-xs">
+				Optional, overrides tournament level setting
+			</span>
+			<input
+				class="input w-full"
+				type="number"
+				bind:value={addTrackData.medals}
+			/>
+		</label>
+		<label class="flex flex-col gap-1">
+			<span class="text-sm font-medium">Number of Trophies</span>
+			<span class="text-base-content/70 text-xs">
+				Optional, overrides tournament level setting
+			</span>
+			<input
+				class="input w-full"
+				type="number"
+				bind:value={addTrackData.trophies}
+			/>
+		</label>
+	</div>
 
-	<svelte:fragment slot="footer">
-		<!-- TODO: validation -->
-		<Button color="green" disabled={false} on:click={addTrack}>Add Track</Button
+	{#snippet footer()}
+		<button type="button" class="btn btn-success" onclick={addTrack}>
+			Add Track
+		</button>
+		<button
+			type="button"
+			class="btn btn-ghost"
+			onclick={() => {
+				showAddTrack = false;
+			}}
 		>
-		<Button color="alternative">Cancel</Button>
-	</svelte:fragment>
+			Cancel
+		</button>
+	{/snippet}
 </Modal>
 
-<Modal title="Edit Track" bind:open={showEditTrack} autoclose outsideclose>
-	<Label>
-		<div>Track Name</div>
-		<div class="text-sm">Required</div>
-		<Input class="mt-2" type="text" bind:value={editTrackData.name} />
-	</Label>
-	<Label>
-		<div>Number of Medals</div>
-		<div class="text-sm">Optional</div>
-		<Input class="mt-2" type="number" bind:value={editTrackData.medals} />
-	</Label>
-	<Label>
-		<div>Number of Trophies</div>
-		<div class="text-sm">Optional</div>
-		<Input class="mt-2" type="number" bind:value={editTrackData.trophies} />
-	</Label>
+<Modal title="Edit Track" bind:open={showEditTrack} size="sm">
+	<div class="space-y-4">
+		<label class="flex flex-col gap-1">
+			<span class="text-sm font-medium">Track Name</span>
+			<span class="text-base-content/70 text-xs">Required</span>
+			<input class="input w-full" type="text" bind:value={editTrackData.name} />
+		</label>
+		<label class="flex flex-col gap-1">
+			<span class="text-sm font-medium">Number of Medals</span>
+			<span class="text-base-content/70 text-xs">Optional</span>
+			<input
+				class="input w-full"
+				type="number"
+				bind:value={editTrackData.medals}
+			/>
+		</label>
+		<label class="flex flex-col gap-1">
+			<span class="text-sm font-medium">Number of Trophies</span>
+			<span class="text-base-content/70 text-xs">Optional</span>
+			<input
+				class="input w-full"
+				type="number"
+				bind:value={editTrackData.trophies}
+			/>
+		</label>
+	</div>
 
-	<svelte:fragment slot="footer">
-		<!-- TODO: validation -->
-		<Button color="green" disabled={false} on:click={editTrack}>Save</Button>
-		<Button color="alternative">Cancel</Button>
-	</svelte:fragment>
+	{#snippet footer()}
+		<button type="button" class="btn btn-success" onclick={editTrack}>
+			Save
+		</button>
+		<button
+			type="button"
+			class="btn btn-ghost"
+			onclick={() => {
+				showEditTrack = false;
+			}}
+		>
+			Cancel
+		</button>
+	{/snippet}
 </Modal>

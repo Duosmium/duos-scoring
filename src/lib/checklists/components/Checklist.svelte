@@ -1,4 +1,4 @@
-<script context="module" lang="ts">
+<script lang="ts" module>
 	export interface ChecklistState {
 		state: Map<string, Writable<string | number | null | undefined>>;
 		addState: (
@@ -9,77 +9,108 @@
 </script>
 
 <script lang="ts">
-	import { browser } from '$app/environment';
-
 	import type { ScoreStatus } from '$drizzle/types';
-
-	import { setContext } from 'svelte';
+	import { setContext, untrack, type Snippet } from 'svelte';
+	import { SvelteMap } from 'svelte/reactivity';
 	import { get, writable, type Writable } from 'svelte/store';
 	import Section from './Section.svelte';
 	import QrCode from './QrCode.svelte';
 
-	export let event: string;
-	export let year: number;
+	interface Props {
+		event: string;
+		year: number;
+		teamNumber: number;
+		teamName: string;
+		checklistData?: DbJson.ChecklistData;
+		checklistUrl?: string;
+		score: number;
+		tier: number;
+		status: ScoreStatus;
+		tiebreak: number[];
+		readonly?: boolean;
+		children?: Snippet;
+	}
 
-	export let teamNumber: number;
-	export let teamName: string;
-	export let checklistData: DbJson.ChecklistData | undefined;
-	export let checklistUrl: string | undefined = undefined;
+	let {
+		event,
+		year,
+		teamNumber,
+		teamName,
+		checklistData = $bindable(),
+		checklistUrl = undefined,
+		score,
+		tier,
+		status,
+		tiebreak,
+		readonly = false,
+		children
+	}: Props = $props();
 
-	export let score: number;
-	export let tier: number;
-	export let status: ScoreStatus;
-	export let tiebreak: number[];
+	setContext(
+		'readonly',
+		untrack(() => readonly)
+	);
 
-	export let readonly: boolean = false;
-	setContext('readonly', readonly);
+	let version = $state(0);
+	const onChange = () => {
+		version += 1;
+	};
 
-	let studentNamesValue = '';
-	let studentNamesState: Writable<string> | undefined;
-	$: if (studentNamesState) $studentNamesState = studentNamesValue;
+	const fieldStores: ChecklistState['state'] = new SvelteMap();
 
-	let state: ChecklistState['state'] = new Map();
-
-	const onChange = () => {};
-
-	// TODO: changeme
-	if (checklistData) {
-		Object.entries(checklistData.state).forEach(([key, value]) => {
-			let store = writable(value);
-			state.set(key, store);
+	// Seed stores from initial checklistData once on creation
+	const initialData = untrack(() => checklistData);
+	if (initialData) {
+		Object.entries(initialData.state).forEach(([key, value]) => {
+			const store = writable(value);
+			fieldStores.set(key, store);
 			store.subscribe(onChange);
 		});
 	}
 
-	setContext('checklistState', {
-		state,
+	setContext<ChecklistState>('checklistState', {
+		state: fieldStores,
 		addState: (key, item) => {
-			state.set(key, item);
+			fieldStores.set(key, item);
 			item.subscribe(onChange);
 		}
-	} as ChecklistState);
+	});
 
-	if (state.has('studentNames')) {
-		studentNamesState = state.get('studentNames') as Writable<string>;
+	let studentNamesState: Writable<string>;
+	if (fieldStores.has('studentNames')) {
+		studentNamesState = fieldStores.get('studentNames') as Writable<string>;
 	} else {
 		studentNamesState = writable('');
-		state.set('studentNames', studentNamesState);
+		fieldStores.set('studentNames', studentNamesState);
 		studentNamesState.subscribe(onChange);
 	}
-	studentNamesState.subscribe((value) => {
-		studentNamesValue = value;
-	});
-	state = state;
 
-	$: checklistData = {
-		state: Object.fromEntries(
-			[...state.entries()].map(([k, v]) => [k, get(v)])
-		),
-		score,
-		tier,
-		status,
-		tiebreak
-	};
+	let studentNamesValue = $state(get(studentNamesState));
+	$effect(() => {
+		return studentNamesState.subscribe((value) => {
+			if (value !== studentNamesValue) {
+				studentNamesValue = value;
+			}
+		});
+	});
+	$effect(() => {
+		if (get(studentNamesState) !== studentNamesValue) {
+			studentNamesState.set(studentNamesValue);
+		}
+	});
+
+	$effect(() => {
+		void version;
+		checklistData = {
+			state: Object.fromEntries(
+				[...fieldStores.entries()].map(([k, v]) => [k, get(v)])
+			),
+			score,
+			tier,
+			status,
+			tiebreak
+		};
+	});
 
 	let counter = 0;
 	setContext('questionCounter', () => {
@@ -93,12 +124,12 @@
 </script>
 
 <div
-	class="fixed bottom-12 left-1/2 -translate-x-1/2 bg-slate-300 dark:bg-slate-700 z-40 rounded-lg p-4 flex items-center space-x-4"
+	class="bg-base-300 text-base-content fixed bottom-12 left-1/2 z-40 flex -translate-x-1/2 items-center space-x-4 rounded-lg p-4 shadow-sm"
 >
 	Score: {Math.round(score * 1000) / 1000} | Tier: {tier} | Status: {status}
 </div>
 
-<div class="max-w-screen-lg mx-auto pb-20">
+<div class="mx-auto max-w-screen-lg pb-20">
 	<h1>{event}</h1>
 	<h2>Team Checklist - {year}</h2>
 
@@ -116,18 +147,20 @@
 			<input type="text" bind:value={studentNamesValue} disabled={readonly} />
 		</label>
 
-		<slot />
+		{@render children?.()}
 
 		{#if checklistUrl}
 			<Section title="Student Access" noIcon>
 				<p>Scan the QR code below to access this checklist.</p>
-				<QrCode class="block mx-auto mt-4 mb-12" url={checklistUrl} />
+				<QrCode class="mx-auto mt-4 mb-12 block" url={checklistUrl} />
 			</Section>
 		{/if}
 	</div>
 </div>
 
 <style lang="postcss">
+	@reference '#app.css';
+
 	input[type='text']:disabled {
 		cursor: default;
 	}
@@ -135,7 +168,7 @@
 		display: block;
 	}
 	:where(*) {
-		@apply text-gray-800 dark:text-gray-200;
+		@apply text-base-content;
 	}
 	* :global(input[type='text']),
 	* :global(input[type='number']) {
@@ -147,11 +180,7 @@
 		line-height: 1;
 		height: 2.25rem;
 		max-width: 100%;
-		@apply border-0 border-b-2 border-slate-900;
-	}
-	:global(.dark) * :global(input[type='text']),
-	:global(.dark) * :global(input[type='number']) {
-		@apply border-slate-200;
+		@apply border-base-content border-0 border-b-2;
 	}
 
 	* :global(input[inputmode='numeric']),

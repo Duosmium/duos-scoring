@@ -1,93 +1,101 @@
 <script lang="ts">
 	import type pdfJs from 'pdfjs-dist/types/src/pdf.d.ts';
 	import workerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 
 	let pdfjsLib: typeof pdfJs;
-
-	let container: HTMLDivElement;
-
+	let container: HTMLDivElement | undefined = $state();
 	let pdfObjs: pdfJs.PDFDocumentProxy[] = [];
 	let pages: number[] = [];
-
-	let currentPage = 1;
-
-	let fullscreen = false;
+	let currentPage = $state(1);
+	let fullscreen = $state(false);
+	let rendering = false;
+	const activeRenderTasks = new WeakMap<HTMLCanvasElement, pdfJs.RenderTask>();
 
 	onMount(async () => {
 		pdfjsLib = await import('pdfjs-dist');
 		pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc;
 	});
 
-	export const appendPdf = async (src: string) => {
-		const loadingPdf = pdfjsLib.getDocument({
-			url: src,
-		});
+	onDestroy(() => {
+		if (!container) return;
+		for (const canvas of container.querySelectorAll('canvas')) {
+			activeRenderTasks.get(canvas)?.cancel();
+		}
+	});
+
+	export async function appendPdf(src: string) {
+		const loadingPdf = pdfjsLib.getDocument({ url: src });
 		const pdf = await loadingPdf.promise;
 
 		pdfObjs.push(pdf);
-		pages.push((pages.slice(-1)[0] || 0) + pdf.numPages);
+		pages.push((pages.at(-1) || 0) + pdf.numPages);
 
-		if (pdfObjs.length === 1) {
+		if (pdfObjs.length === 1 && container) {
 			container.querySelector('p')?.remove();
 			await renderPage();
 		}
-	};
+	}
 
-	const getPdfIndex = (page: number) => {
-		const index = pages.findIndex((p) => p >= page);
-		const offset = page - (index === 0 ? 0 : pages[index - 1]);
-
+	function getPdfIndex(pageNum: number) {
+		const index = pages.findIndex((p) => p >= pageNum);
+		const offset = pageNum - (index === 0 ? 0 : pages[index - 1]);
 		return { index, offset };
-	};
+	}
 
-	let rendering = false;
-	const renderPage = async () => {
-		if (rendering || pdfObjs.length === 0) return;
+	async function renderPage() {
+		if (rendering || pdfObjs.length === 0 || !container) return;
 		rendering = true;
 
-		currentPage = Math.max(1, Math.min(currentPage, pages.slice(-1)[0]));
-		const { index, offset } = getPdfIndex(currentPage);
+		try {
+			const maxPage = pages.at(-1) ?? 1;
+			currentPage = Math.max(1, Math.min(currentPage, maxPage));
+			const { index, offset } = getPdfIndex(currentPage);
 
-		const page = await pdfObjs[index].getPage(offset);
+			const page = await pdfObjs[index].getPage(offset);
+			const docSize = page.getViewport({ scale: 1 });
+			const xScale = window.screen.width / docSize.width;
+			const yScale = window.screen.height / docSize.height;
+			const scale = Math.min(xScale, yScale);
+			const dpr = window.devicePixelRatio || 1;
 
-		const docSize = page.getViewport({ scale: 1 });
-		const xScale = window.screen.width / docSize.width;
-		const yScale = window.screen.height / docSize.height;
-		const scale = Math.min(xScale, yScale);
+			const viewport = page.getViewport({ scale: scale * dpr });
+			const canvas = document.createElement('canvas');
+			const context = canvas.getContext('2d') as CanvasRenderingContext2D;
+			canvas.height = viewport.height;
+			canvas.width = viewport.width;
+			canvas.style.width = `${viewport.width / dpr}px`;
+			canvas.style.height = `${viewport.height / dpr}px`;
 
-		const viewport = page.getViewport({ scale });
+			canvas.hidden = true;
+			container.append(canvas);
 
-		const canvas = document.createElement('canvas');
-		const context = canvas.getContext('2d') as CanvasRenderingContext2D;
-		canvas.height = viewport.height;
-		canvas.width = viewport.width;
+			const task = page.render({ canvas, canvasContext: context, viewport });
+			activeRenderTasks.set(canvas, task);
+			await task.promise;
 
-		const renderContext = {
-			canvas,
-			canvasContext: context,
-			viewport: viewport
-		};
-		canvas.hidden = true;
-		container.append(canvas);
-
-		await page.render(renderContext).promise;
-		for (const child of container.children) {
-			if (child != canvas) {
-				container.removeChild(child);
+			for (const child of Array.from(container.children)) {
+				if (child !== canvas) {
+					if (child instanceof HTMLCanvasElement) {
+						activeRenderTasks.get(child)?.cancel();
+					}
+					container.removeChild(child);
+				}
 			}
+			canvas.hidden = false;
+		} finally {
+			rendering = false;
 		}
-		canvas.hidden = false;
-		rendering = false;
-	};
+	}
 
-	export const enterFullScreen = () => {
-		if (!document.fullscreenElement) {
+	export function enterFullScreen() {
+		if (!document.fullscreenElement && container) {
 			container.requestFullscreen();
 		}
-	};
+	}
 
-	const handleKeydown = (e: KeyboardEvent) => {
+	function handleKeydown(e: KeyboardEvent) {
+		if (!fullscreen) return;
 		if (e.key === 'ArrowLeft') {
 			currentPage--;
 			renderPage();
@@ -95,12 +103,12 @@
 			currentPage++;
 			renderPage();
 		}
-	};
+	}
 </script>
 
 <svelte:window
-	on:keydown={handleKeydown}
-	on:click={() => {
+	onkeydown={handleKeydown}
+	onclick={() => {
 		if (!fullscreen) return;
 		currentPage++;
 		renderPage();
@@ -108,45 +116,32 @@
 />
 
 <div
-	class="container"
+	class={['pdf-container', !fullscreen && 'hidden']}
 	bind:this={container}
-	class:hidden={!fullscreen}
-	on:fullscreenchange={() => {
-		if (document.fullscreenElement === null) {
-			fullscreen = false;
-		} else {
-			fullscreen = true;
-		}
+	onfullscreenchange={() => {
+		fullscreen = document.fullscreenElement !== null;
 	}}
 >
 	<p>Loading... Please wait...</p>
 </div>
 
 <style>
-	div.container {
+	div.pdf-container {
 		position: relative;
 		display: grid;
 		place-items: center;
 	}
-	div.container.hidden {
+	div.pdf-container.hidden {
 		display: none;
 	}
-	div.container :global(canvas) {
+	div.pdf-container :global(canvas) {
 		max-width: 100vw;
 		max-height: 100vh;
 	}
-	div.container p {
+	div.pdf-container p {
 		font-size: 2rem;
 		text-align: center;
 		height: 50vh;
 		width: 100%;
-	}
-	p {
-		font-size: 1rem;
-		border-radius: 4px;
-		background-color: transparent;
-		width: 4em;
-		color: inherit;
-		text-align: center;
 	}
 </style>

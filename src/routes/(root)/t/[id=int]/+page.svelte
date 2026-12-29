@@ -1,22 +1,7 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import Head from '$lib/components/Head.svelte';
-	import {
-		A,
-		Button,
-		Card,
-		Checkbox,
-		DescriptionList,
-		Heading,
-		Input,
-		Label,
-		Li,
-		List,
-		Modal,
-		P,
-		Progressbar,
-		Select
-	} from 'flowbite-svelte';
+	import Modal from '$lib/components/Modal.svelte';
 	import {
 		divisions,
 		levels,
@@ -24,24 +9,39 @@
 		stateOrgs
 	} from '$lib/data/consts';
 	import type { Tournament } from '$drizzle/types';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
 	import { sendData } from './helpers';
 
-	export let data: PageData;
+	let { data }: { data: PageData } = $props();
 
-	let showEditTournament = false;
-	let editTournamentData: Partial<Tournament> = {};
+	let showEditTournament = $state(false);
+	let editTournamentData = $state<
+		Omit<Partial<Tournament>, 'startDate' | 'endDate' | 'awardsDate'> & {
+			startDate?: string;
+			endDate?: string;
+			awardsDate?: string;
+		}
+	>({});
+
 	function openEditTournament() {
 		showEditTournament = true;
 		editTournamentData = {
 			...data.tournament,
-			startDate: data.tournament.startDate?.toISOString().slice(0, 10) as any,
-			endDate: data.tournament.endDate?.toISOString().slice(0, 10) as any,
-			awardsDate: data.tournament.awardsDate?.toISOString().slice(0, 10) as any
+			startDate: data.tournament.startDate?.toISOString().slice(0, 10),
+			endDate: data.tournament.endDate?.toISOString().slice(0, 10),
+			awardsDate: data.tournament.awardsDate?.toISOString().slice(0, 10)
 		};
 	}
+
 	function editTournament() {
-		// TODO: validation, canonicalization
+		const parseOptionalInt = (val: unknown) => {
+			const parsed = parseInt(String(val ?? ''));
+			return isNaN(parsed) ? null : parsed;
+		};
+		const parsedYear = parseInt(String(editTournamentData.year ?? ''));
+		const parsedMedals = parseInt(String(editTournamentData.medals ?? ''));
+		const parsedTrophies = parseInt(String(editTournamentData.trophies ?? ''));
 
 		const sendTournamentData = {
 			name: editTournamentData.name || undefined,
@@ -50,27 +50,17 @@
 			state: editTournamentData.state || undefined,
 			level: editTournamentData.level || undefined,
 			division: editTournamentData.division || undefined,
-			year: parseInt(editTournamentData.year as any) || undefined,
-			startDate: editTournamentData.startDate
-				? new Date(editTournamentData.startDate)
-				: undefined,
-			endDate: editTournamentData.endDate
-				? new Date(editTournamentData.endDate)
-				: undefined,
-			awardsDate: editTournamentData.awardsDate
-				? new Date(editTournamentData.awardsDate)
-				: undefined,
+			year: isNaN(parsedYear) ? undefined : parsedYear,
+			startDate: editTournamentData.startDate || undefined,
+			endDate: editTournamentData.endDate || undefined,
+			awardsDate: editTournamentData.awardsDate || undefined,
 			enableTracks: editTournamentData.enableTracks ?? undefined,
-			medals: ((m) => (isNaN(m) ? undefined : m))(
-				parseInt(editTournamentData.medals as any)
-			),
-			trophies: ((t) => (isNaN(t) ? undefined : t))(
-				parseInt(editTournamentData.trophies as any)
-			),
-			bids: parseInt(editTournamentData.bids as any) || null,
-			bidsPerSchool: parseInt(editTournamentData.bidsPerSchool as any) || null,
-			drops: parseInt(editTournamentData.drops as any) || null,
-			nOffset: parseInt(editTournamentData.nOffset as any) || null,
+			medals: isNaN(parsedMedals) ? undefined : parsedMedals,
+			trophies: isNaN(parsedTrophies) ? undefined : parsedTrophies,
+			bids: parseOptionalInt(editTournamentData.bids),
+			bidsPerSchool: parseOptionalInt(editTournamentData.bidsPerSchool),
+			drops: parseOptionalInt(editTournamentData.drops),
+			nOffset: parseOptionalInt(editTournamentData.nOffset),
 			perEventN: editTournamentData.perEventN || undefined
 		};
 		sendData({
@@ -82,7 +72,9 @@
 				error: 'Failed to update tournament!'
 			}
 		});
+		showEditTournament = false;
 	}
+
 	function requestApproval() {
 		sendData({
 			method: 'PATCH',
@@ -94,6 +86,10 @@
 			}
 		});
 	}
+
+	function fmtDate(d: Date) {
+		return d.toUTCString().split(' ').slice(0, 4).join(' ');
+	}
 </script>
 
 <Head
@@ -101,352 +97,405 @@
 		.tournament.division} | Duosmium Scoring"
 />
 
-<Heading tag="h1" class="text-4xl"
-	>{data.tournament.year}
+<h1 class="mb-6 text-4xl font-bold">
+	{data.tournament.year}
 	{data.tournament.name}
-	{data.tournament.division}</Heading
->
+	{data.tournament.division}
+</h1>
 
-<!-- TODO: make this pretty -->
 {#if data.role.role !== 'ES'}
-	<div class="grid grid-cols-1 gap-4 xl:grid-cols-3 md:grid-cols-2 items-start">
-		<Card size="xl">
-			<P class="mb-2 text-2xl">{data.teams?.length} Teams</P>
-			<P class="mb-2 text-2xl"
-				>{data.events?.filter((e) => e.scores.length > 0)?.length} / {data
-					.events?.length} Events With Scores</P
-			>
-			<P class="mb-2 text-2xl"
-				>{data.events?.filter((e) => e.locked)?.length} / {data.events?.length} Events
-				Done Grading</P
-			>
-			<P class="mb-2 text-2xl"
-				>{data.events?.filter((e) => e.audited != null)?.length} / {data.events
-					?.length} Events Audited</P
-			>
-		</Card>
-		<Card size="xl">
-			<Heading tag="h2" class="mb-2 text-2xl">Scores In</Heading>
-			<List tag="ul">
-				{#each data.events ?? [] as event}
-					{@const color = event.audited
-						? 'text-green-700 dark:text-green-400'
-						: event.scores.length === data.teams?.length
-							? 'text-blue-700 dark:text-blue-400'
-							: event.scores.length > 0
-								? 'text-amber-600 dark:text-amber-400'
-								: 'text-red-700 dark:text-red-400'}
-					<Li class={color}>
-						{event.name}: {event.scores.length} / {data.teams?.length}
-					</Li>
-				{:else}
-					<Li>No events!</Li>
-				{/each}
-			</List>
-		</Card>
-		<Card size="xl">
-			<span class="flex justify-between flex-row">
-				<Heading tag="h2" class="mb-2 text-2xl w-fit">About Tournament</Heading>
-				<div>
-					{#if (data.role.role === 'TD' || data.role.role === 'SM') && !data.tournament.approved && !data.tournament.requestingApproval}
-						<Button size="sm" color="green" on:click={requestApproval}
-							>Request Approval</Button
-						>
-					{/if}
-					{#if data.role.role === 'TD'}
-						<Button size="sm" on:click={openEditTournament}>Edit</Button>
-					{/if}
+	<div class="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+		<div class="card border-base-300 bg-base-200 border">
+			<div class="card-body gap-2">
+				<p class="mb-0 text-2xl">{data.teams?.length} Teams</p>
+				<p class="mb-0 text-2xl">
+					{data.events?.filter((e) => e.scores.length > 0)?.length} / {data
+						.events?.length} Events With Scores
+				</p>
+				<p class="mb-0 text-2xl">
+					{data.events?.filter((e) => e.locked)?.length} / {data.events?.length} Events
+					Done Grading
+				</p>
+				<p class="mb-0 text-2xl">
+					{data.events?.filter((e) => e.audited != null)?.length} / {data.events
+						?.length} Events Audited
+				</p>
+			</div>
+		</div>
+
+		<div class="card border-base-300 bg-base-200 border">
+			<div class="card-body">
+				<h2 class="mb-2 text-2xl font-semibold">Scores In</h2>
+				<ul class="list-inside list-disc space-y-1">
+					{#each data.events ?? [] as event (event.id)}
+						{@const color = event.audited
+							? 'text-green-700 dark:text-green-400'
+							: event.scores.length === data.teams?.length
+								? 'text-blue-700 dark:text-blue-400'
+								: event.scores.length > 0
+									? 'text-amber-600 dark:text-amber-400'
+									: 'text-red-700 dark:text-red-400'}
+						<li class={color}>
+							{event.name}: {event.scores.length} / {data.teams?.length}
+						</li>
+					{:else}
+						<li>No events!</li>
+					{/each}
+				</ul>
+			</div>
+		</div>
+
+		<div class="card border-base-300 bg-base-200 border">
+			<div class="card-body">
+				<div class="flex flex-row items-start justify-between gap-2">
+					<h2 class="mb-2 w-fit text-2xl font-semibold">About Tournament</h2>
+					<div class="flex flex-wrap gap-2">
+						{#if (data.role.role === 'TD' || data.role.role === 'SM') && !data.tournament.approved && !data.tournament.requestingApproval}
+							<button
+								type="button"
+								class="btn btn-success btn-sm"
+								onclick={requestApproval}
+							>
+								Request Approval
+							</button>
+						{/if}
+						{#if data.role.role === 'TD'}
+							<button
+								type="button"
+								class="btn btn-primary btn-sm"
+								onclick={openEditTournament}
+							>
+								Edit
+							</button>
+						{/if}
+					</div>
 				</div>
-			</span>
-			<!-- TODO: Make this pretty -->
-			<List
-				tag="dl"
-				class="text-gray-700 dark:text-gray-300 divide-y divide-gray-200 dark:divide-gray-700"
-			>
-				<div class="flex flex-col pb-3">
-					<DescriptionList tag="dt">Approval Status</DescriptionList>
-					<DescriptionList tag="dd"
-						>{data.tournament.approved
-							? 'Approved'
-							: data.tournament.requestingApproval
-								? 'Pending'
-								: 'Not Requested'}</DescriptionList
-					>
-				</div>
-				<div class="flex flex-col pb-3">
-					<DescriptionList tag="dt">Name</DescriptionList>
-					<DescriptionList tag="dd">{data.tournament.name}</DescriptionList>
-				</div>
-				<div class="flex flex-col pb-3">
-					<DescriptionList tag="dt">Short Name</DescriptionList>
-					<DescriptionList tag="dd">{data.tournament.shortName}</DescriptionList
-					>
-				</div>
-				<div class="flex flex-col pb-3">
-					<DescriptionList tag="dt">Location</DescriptionList>
-					<DescriptionList tag="dd">{data.tournament.location}</DescriptionList>
-				</div>
-				<div class="flex flex-col pb-3">
-					<DescriptionList tag="dt">State</DescriptionList>
-					<DescriptionList tag="dd">{data.tournament.state}</DescriptionList>
-				</div>
-				<div class="flex flex-col pb-3">
-					<DescriptionList tag="dt">Level</DescriptionList>
-					<DescriptionList tag="dd"
-						>{data.tournament.level[0] +
-							data.tournament.level.slice(1).toLowerCase()}</DescriptionList
-					>
-				</div>
-				<div class="flex flex-col pb-3">
-					<DescriptionList tag="dt">Division</DescriptionList>
-					<DescriptionList tag="dd">{data.tournament.division}</DescriptionList>
-				</div>
-				<div class="flex flex-col pb-3">
-					<DescriptionList tag="dt">Year</DescriptionList>
-					<DescriptionList tag="dd">{data.tournament.year}</DescriptionList>
-				</div>
-				<div class="flex flex-col pb-3">
-					<DescriptionList tag="dt">Start Date</DescriptionList>
-					<DescriptionList tag="dd"
-						>{data.tournament.startDate
-							.toUTCString()
-							.split(' ')
-							.slice(0, 4)
-							.join(' ')}</DescriptionList
-					>
-				</div>
-				<div class="flex flex-col pb-3">
-					<DescriptionList tag="dt">End Date</DescriptionList>
-					<DescriptionList tag="dd"
-						>{data.tournament.endDate
-							.toUTCString()
-							.split(' ')
-							.slice(0, 4)
-							.join(' ')}</DescriptionList
-					>
-				</div>
-				<div class="flex flex-col pb-3">
-					<DescriptionList tag="dt">Awards Date</DescriptionList>
-					<DescriptionList tag="dd"
-						>{data.tournament.awardsDate
-							.toUTCString()
-							.split(' ')
-							.slice(0, 4)
-							.join(' ')}</DescriptionList
-					>
-				</div>
-				<div class="flex flex-col pb-3">
-					<DescriptionList tag="dt">Tracks Enabled?</DescriptionList>
-					<DescriptionList tag="dd"
-						>{data.tournament.enableTracks ? 'Yes' : 'No'}</DescriptionList
-					>
-				</div>
-				<div class="flex flex-col pb-3">
-					<DescriptionList tag="dt">Medals</DescriptionList>
-					<DescriptionList tag="dd">{data.tournament.medals}</DescriptionList>
-				</div>
-				<div class="flex flex-col pb-3">
-					<DescriptionList tag="dt">Trophies</DescriptionList>
-					<DescriptionList tag="dd">{data.tournament.trophies}</DescriptionList>
-				</div>
-				<div class="flex flex-col pb-3">
-					<DescriptionList tag="dt">Bids</DescriptionList>
-					<DescriptionList tag="dd"
-						>{data.tournament.bids ?? 'None'}</DescriptionList
-					>
-				</div>
-				<div class="flex flex-col pb-3">
-					<DescriptionList tag="dt">Bids Per School</DescriptionList>
-					<DescriptionList tag="dd"
-						>{data.tournament.bidsPerSchool ?? 'None'}</DescriptionList
-					>
-				</div>
-				<div class="flex flex-col pb-3">
-					<DescriptionList tag="dt">Drops</DescriptionList>
-					<DescriptionList tag="dd"
-						>{data.tournament.drops ?? 'None'}</DescriptionList
-					>
-				</div>
-				<div class="flex flex-col pb-3">
-					<DescriptionList tag="dt">N Offset</DescriptionList>
-					<DescriptionList tag="dd"
-						>{data.tournament.nOffset ?? 'None'}</DescriptionList
-					>
-				</div>
-				<div class="flex flex-col pb-3">
-					<DescriptionList tag="dt">Per-event N</DescriptionList>
-					<DescriptionList tag="dd"
-						>{data.tournament.perEventN[0] +
-							data.tournament.perEventN.slice(1).toLowerCase()}</DescriptionList
-					>
-				</div>
-			</List>
-		</Card>
+				<dl class="divide-base-300 divide-y text-sm">
+					<div class="flex flex-col py-2">
+						<dt class="text-base-content/65">Approval Status</dt>
+						<dd class="font-semibold">
+							{data.tournament.approved
+								? 'Approved'
+								: data.tournament.requestingApproval
+									? 'Pending'
+									: 'Not Requested'}
+						</dd>
+					</div>
+					<div class="flex flex-col py-2">
+						<dt class="text-base-content/65">Name</dt>
+						<dd class="font-semibold">{data.tournament.name}</dd>
+					</div>
+					<div class="flex flex-col py-2">
+						<dt class="text-base-content/65">Short Name</dt>
+						<dd class="font-semibold">{data.tournament.shortName}</dd>
+					</div>
+					<div class="flex flex-col py-2">
+						<dt class="text-base-content/65">Location</dt>
+						<dd class="font-semibold">{data.tournament.location}</dd>
+					</div>
+					<div class="flex flex-col py-2">
+						<dt class="text-base-content/65">State</dt>
+						<dd class="font-semibold">{data.tournament.state}</dd>
+					</div>
+					<div class="flex flex-col py-2">
+						<dt class="text-base-content/65">Level</dt>
+						<dd class="font-semibold">
+							{data.tournament.level[0] +
+								data.tournament.level.slice(1).toLowerCase()}
+						</dd>
+					</div>
+					<div class="flex flex-col py-2">
+						<dt class="text-base-content/65">Division</dt>
+						<dd class="font-semibold">{data.tournament.division}</dd>
+					</div>
+					<div class="flex flex-col py-2">
+						<dt class="text-base-content/65">Year</dt>
+						<dd class="font-semibold">{data.tournament.year}</dd>
+					</div>
+					<div class="flex flex-col py-2">
+						<dt class="text-base-content/65">Start Date</dt>
+						<dd class="font-semibold">{fmtDate(data.tournament.startDate)}</dd>
+					</div>
+					<div class="flex flex-col py-2">
+						<dt class="text-base-content/65">End Date</dt>
+						<dd class="font-semibold">{fmtDate(data.tournament.endDate)}</dd>
+					</div>
+					<div class="flex flex-col py-2">
+						<dt class="text-base-content/65">Awards Date</dt>
+						<dd class="font-semibold">{fmtDate(data.tournament.awardsDate)}</dd>
+					</div>
+					<div class="flex flex-col py-2">
+						<dt class="text-base-content/65">Tracks Enabled?</dt>
+						<dd class="font-semibold">
+							{data.tournament.enableTracks ? 'Yes' : 'No'}
+						</dd>
+					</div>
+					<div class="flex flex-col py-2">
+						<dt class="text-base-content/65">Medals</dt>
+						<dd class="font-semibold">{data.tournament.medals}</dd>
+					</div>
+					<div class="flex flex-col py-2">
+						<dt class="text-base-content/65">Trophies</dt>
+						<dd class="font-semibold">{data.tournament.trophies}</dd>
+					</div>
+					<div class="flex flex-col py-2">
+						<dt class="text-base-content/65">Bids</dt>
+						<dd class="font-semibold">{data.tournament.bids ?? 'None'}</dd>
+					</div>
+					<div class="flex flex-col py-2">
+						<dt class="text-base-content/65">Bids Per School</dt>
+						<dd class="font-semibold">
+							{data.tournament.bidsPerSchool ?? 'None'}
+						</dd>
+					</div>
+					<div class="flex flex-col py-2">
+						<dt class="text-base-content/65">Drops</dt>
+						<dd class="font-semibold">{data.tournament.drops ?? 'None'}</dd>
+					</div>
+					<div class="flex flex-col py-2">
+						<dt class="text-base-content/65">N Offset</dt>
+						<dd class="font-semibold">{data.tournament.nOffset ?? 'None'}</dd>
+					</div>
+					<div class="flex flex-col py-2">
+						<dt class="text-base-content/65">Per-event N</dt>
+						<dd class="font-semibold">
+							{data.tournament.perEventN[0] +
+								data.tournament.perEventN.slice(1).toLowerCase()}
+						</dd>
+					</div>
+				</dl>
+			</div>
+		</div>
 	</div>
 
-	<Modal
-		title="Edit Tournament Info"
-		bind:open={showEditTournament}
-		autoclose
-		outsideclose
-	>
-		<Label>
-			Name: <Input
-				type="text"
-				name="name"
-				bind:value={editTournamentData.name}
-				required
-			/>
-		</Label>
-		<Label>
-			Short Name: <Input
-				type="text"
-				name="shortName"
-				bind:value={editTournamentData.shortName}
-				required
-			/>
-		</Label>
-		<Label>
-			Location: <Input
-				type="text"
-				name="location"
-				bind:value={editTournamentData.location}
-				required
-			/>
-		</Label>
-		<Label>
-			State:
-			<Select
-				name="state"
-				items={stateOrgs}
-				bind:value={editTournamentData.state}
-				required
-			/>
-		</Label>
-		<Label>
-			Level:
-			<Select
-				name="level"
-				items={levels}
-				bind:value={editTournamentData.level}
-				required
-			/>
-		</Label>
-		<Label>
-			Division:
-			<Select
-				name="division"
-				items={divisions}
-				bind:value={editTournamentData.division}
-				required
-			/>
-		</Label>
-		<Label>
-			Year: <Input
-				type="number"
-				name="year"
-				bind:value={editTournamentData.year}
-				required
-			/>
-		</Label>
-		<Label>
-			Start Date: <Input
-				type="date"
-				name="startDate"
-				bind:value={editTournamentData.startDate}
-				required
-			/>
-		</Label>
-		<Label>
-			End Date: <Input
-				type="date"
-				name="endDate"
-				bind:value={editTournamentData.endDate}
-				required
-			/>
-		</Label>
-		<Label>
-			Awards Date: <Input
-				type="date"
-				name="awardsDate"
-				bind:value={editTournamentData.awardsDate}
-				required
-			/>
-		</Label>
-		<Checkbox name="enableTracks" bind:checked={editTournamentData.enableTracks}
-			>Enable Tracks</Checkbox
-		>
-		<Label>
-			Medals: <Input
-				type="number"
-				name="medals"
-				bind:value={editTournamentData.medals}
-			/>
-		</Label>
-		<Label>
-			Trophies: <Input
-				type="number"
-				name="trophies"
-				bind:value={editTournamentData.trophies}
-			/>
-		</Label>
-		<Label>
-			Bids: <Input
-				type="number"
-				name="bids"
-				bind:value={editTournamentData.bids}
-			/>
-		</Label>
-		<Label>
-			Bids Per School: <Input
-				type="number"
-				name="bidsPerSchool"
-				bind:value={editTournamentData.bidsPerSchool}
-			/>
-		</Label>
-		<Label>
-			Drops: <Input
-				type="number"
-				name="drops"
-				bind:value={editTournamentData.drops}
-			/>
-		</Label>
-		<Label>
-			N-Offset: <Input
-				type="number"
-				name="nOffset"
-				bind:value={editTournamentData.nOffset}
-			/>
-		</Label>
-		<Label>
-			Per-event N (Optional): <Select
-				name="perEventN"
-				items={perEventNOptions}
-				bind:value={editTournamentData.perEventN}
-			/>
-		</Label>
+	<Modal title="Edit Tournament Info" bind:open={showEditTournament} size="md">
+		<div class="space-y-3">
+			<label class="flex flex-col gap-1">
+				<span class="text-sm font-medium">Name</span>
+				<input
+					class="input w-full"
+					type="text"
+					name="name"
+					bind:value={editTournamentData.name}
+					required
+				/>
+			</label>
+			<label class="flex flex-col gap-1">
+				<span class="text-sm font-medium">Short Name</span>
+				<input
+					class="input w-full"
+					type="text"
+					name="shortName"
+					bind:value={editTournamentData.shortName}
+					required
+				/>
+			</label>
+			<label class="flex flex-col gap-1">
+				<span class="text-sm font-medium">Location</span>
+				<input
+					class="input w-full"
+					type="text"
+					name="location"
+					bind:value={editTournamentData.location}
+					required
+				/>
+			</label>
+			<label class="flex flex-col gap-1">
+				<span class="text-sm font-medium">State</span>
+				<select
+					class="select w-full"
+					name="state"
+					bind:value={editTournamentData.state}
+					required
+				>
+					{#each stateOrgs as org (org.value)}
+						<option value={org.value}>{org.name}</option>
+					{/each}
+				</select>
+			</label>
+			<label class="flex flex-col gap-1">
+				<span class="text-sm font-medium">Level</span>
+				<select
+					class="select w-full"
+					name="level"
+					bind:value={editTournamentData.level}
+					required
+				>
+					{#each levels as lvl (lvl.value)}
+						<option value={lvl.value}>{lvl.name}</option>
+					{/each}
+				</select>
+			</label>
+			<label class="flex flex-col gap-1">
+				<span class="text-sm font-medium">Division</span>
+				<select
+					class="select w-full"
+					name="division"
+					bind:value={editTournamentData.division}
+					required
+				>
+					{#each divisions as div (div.value)}
+						<option value={div.value}>{div.name}</option>
+					{/each}
+				</select>
+			</label>
+			<label class="flex flex-col gap-1">
+				<span class="text-sm font-medium">Year</span>
+				<input
+					class="input w-full"
+					type="number"
+					name="year"
+					bind:value={editTournamentData.year}
+					required
+				/>
+			</label>
+			<label class="flex flex-col gap-1">
+				<span class="text-sm font-medium">Start Date</span>
+				<input
+					class="input w-full"
+					type="date"
+					name="startDate"
+					bind:value={editTournamentData.startDate}
+					required
+				/>
+			</label>
+			<label class="flex flex-col gap-1">
+				<span class="text-sm font-medium">End Date</span>
+				<input
+					class="input w-full"
+					type="date"
+					name="endDate"
+					bind:value={editTournamentData.endDate}
+					required
+				/>
+			</label>
+			<label class="flex flex-col gap-1">
+				<span class="text-sm font-medium">Awards Date</span>
+				<input
+					class="input w-full"
+					type="date"
+					name="awardsDate"
+					bind:value={editTournamentData.awardsDate}
+					required
+				/>
+			</label>
+			<label class="flex cursor-pointer items-center gap-2 py-1">
+				<input
+					type="checkbox"
+					class="checkbox checkbox-primary checkbox-sm"
+					name="enableTracks"
+					bind:checked={editTournamentData.enableTracks}
+				/>
+				<span class="text-sm font-medium">Enable Tracks</span>
+			</label>
+			<label class="flex flex-col gap-1">
+				<span class="text-sm font-medium">Medals</span>
+				<input
+					class="input w-full"
+					type="number"
+					name="medals"
+					bind:value={editTournamentData.medals}
+				/>
+			</label>
+			<label class="flex flex-col gap-1">
+				<span class="text-sm font-medium">Trophies</span>
+				<input
+					class="input w-full"
+					type="number"
+					name="trophies"
+					bind:value={editTournamentData.trophies}
+				/>
+			</label>
+			<label class="flex flex-col gap-1">
+				<span class="text-sm font-medium">Bids</span>
+				<input
+					class="input w-full"
+					type="number"
+					name="bids"
+					bind:value={editTournamentData.bids}
+				/>
+			</label>
+			<label class="flex flex-col gap-1">
+				<span class="text-sm font-medium">Bids Per School</span>
+				<input
+					class="input w-full"
+					type="number"
+					name="bidsPerSchool"
+					bind:value={editTournamentData.bidsPerSchool}
+				/>
+			</label>
+			<label class="flex flex-col gap-1">
+				<span class="text-sm font-medium">Drops</span>
+				<input
+					class="input w-full"
+					type="number"
+					name="drops"
+					bind:value={editTournamentData.drops}
+				/>
+			</label>
+			<label class="flex flex-col gap-1">
+				<span class="text-sm font-medium">N-Offset</span>
+				<input
+					class="input w-full"
+					type="number"
+					name="nOffset"
+					bind:value={editTournamentData.nOffset}
+				/>
+			</label>
+			<label class="flex flex-col gap-1">
+				<span class="text-sm font-medium">Per-event N (Optional)</span>
+				<select
+					class="select w-full"
+					name="perEventN"
+					bind:value={editTournamentData.perEventN}
+				>
+					{#each perEventNOptions as opt (opt.value)}
+						<option value={opt.value}>{opt.name}</option>
+					{/each}
+				</select>
+			</label>
+		</div>
 
-		<svelte:fragment slot="footer">
-			<!-- TODO: validation -->
-			<Button color="green" on:click={editTournament}>Save</Button>
-			<Button color="alternative">Cancel</Button>
-		</svelte:fragment>
+		{#snippet footer()}
+			<button type="button" class="btn btn-success" onclick={editTournament}>
+				Save
+			</button>
+			<button
+				type="button"
+				class="btn btn-ghost"
+				onclick={() => {
+					showEditTournament = false;
+				}}
+			>
+				Cancel
+			</button>
+		{/snippet}
 	</Modal>
 {:else if data.role}
-	<Heading tag="h2" class="text-2xl">Your Events</Heading>
-	<List tag="ul">
-		{#each data.role.supEvents as event}
-			<Li><A href="/t/{$page.params.id}/events/{event.id}">{event.name}</A></Li>
+	<h2 class="mb-4 text-2xl font-semibold">Your Events</h2>
+	<ul class="list-inside list-disc space-y-1">
+		{#each data.role.supEvents as event (event.id)}
+			<li>
+				<a
+					class="link link-primary"
+					href={resolve('/(root)/t/[id=int]/events/[event=int]', {
+						id: page.params.id ?? '',
+						event: event.id.toString()
+					})}
+				>
+					{event.name}
+				</a>
+			</li>
 		{:else}
-			<P>
+			<p>
 				You have not yet been assigned to any events! Contact the tournament
 				director if you believe this is an error.
-			</P>
+			</p>
 		{/each}
-	</List>
+	</ul>
 {:else}
-	<P>
+	<p>
 		You have not yet been assigned to any events! Contact the tournament
 		director if you believe this is an error.
-	</P>
+	</p>
 {/if}

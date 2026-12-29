@@ -7,40 +7,47 @@
 	import TF from '../components/questions/TF.svelte';
 	import Section from '../components/Section.svelte';
 
-	export let teamNumber: number;
-	export let teamName: string;
-	export let checklistData: DbJson.ChecklistData;
+	interface Props {
+		teamNumber: number;
+		teamName: string;
+		checklistData?: DbJson.ChecklistData;
+		[prop: string]: unknown;
+	}
 
-	let score: number;
-	let tier: number;
-	let status: ScoreStatus;
-	let tiebreak: number[];
-	let dqed: boolean;
+	let {
+		teamNumber,
+		teamName,
+		checklistData = $bindable(),
+		...rest
+	}: Props = $props();
 
-	let estimatedLoad: number | null;
-	let testable: CheckboxValue;
-	let mass: number | null;
-	let meetsParams: CheckboxValue;
-	let bonus: CheckboxValue;
-	let load: number | null;
+	let dqed = $state(false);
 
-	$: score =
+	let estimatedLoad = $state<number | null>(null);
+	let testable = $state<CheckboxValue>();
+	let mass = $state<number | null>(null);
+	let meetsParams = $state<CheckboxValue>();
+	let bonus = $state<CheckboxValue>();
+	let load = $state<number | null>(null);
+
+	const score = $derived(
 		$testable === 'False'
 			? -(mass ?? Infinity)
 			: ((load ?? 0) + ($bonus === 'True' && load === 15000 ? 5000 : 0)) /
-				(mass ?? Infinity);
-	$: tier = $testable === 'False' ? 3 : $meetsParams === 'False' ? 2 : 1;
-	$: status = dqed
-		? 'DISQUALIFICATION'
-		: $testable === 'Blank'
-			? 'NOSHOW'
-			: 'COMPETED';
-	$: tiebreak = [
+					(mass ?? Infinity)
+	);
+	const tier = $derived(
+		$testable === 'False' ? 3 : $meetsParams === 'False' ? 2 : 1
+	);
+	const status = $derived<ScoreStatus>(
+		dqed ? 'DISQUALIFICATION' : $testable === 'Blank' ? 'NOSHOW' : 'COMPETED'
+	);
+	const tiebreak = $derived([
 		!estimatedLoad || !load || estimatedLoad > load
 			? Infinity
 			: estimatedLoad - load,
 		-(mass ?? Infinity)
-	];
+	]);
 </script>
 
 <Checklist
@@ -52,7 +59,7 @@
 	{teamNumber}
 	{teamName}
 	{tiebreak}
-	{...$$restProps}
+	{...rest}
 	bind:checklistData
 >
 	<Section title="Check In (6 MINUTES TO SET UP AND TEST STRUCTURE)">
@@ -62,32 +69,33 @@
 			numberItem
 			min={0}
 			max={15000}
-			>Team’s submitted Estimated Load Supported in grams (used as first
-			tiebreaker)</Number
 		>
-		<TF bind:checkbox={testable} rule="6.d.iii." numberItem
-			>Structure is able to be loaded (e.g. can accommodate and hold Loading
+			Team’s submitted Estimated Load Supported in grams (used as first
+			tiebreaker)
+		</Number>
+		<TF bind:checkbox={testable} rule="6.d.iii." numberItem>
+			Structure is able to be loaded (e.g. can accommodate and hold Loading
 			Assembly, participants wear eye protection). (If false, team does not test
-			and is placed in Tier 3.)</TF
-		>
-		<Number bind:value={mass} rule="4.Part I.b." numberItem min={0}
-			>Mass of Structure (in grams to the nearest 0.01 g with minimum resolution
-			of 0.1 g)</Number
-		>
+			and is placed in Tier 3.)
+		</TF>
+		<Number bind:value={mass} rule="4.Part I.b." numberItem min={0}>
+			Mass of Structure (in grams to the nearest 0.01 g with minimum resolution
+			of 0.1 g)
+		</Number>
 	</Section>
 
 	<Section title="Construction & Competition Parameters">
 		<TF linkChildren bind:checkbox={meetsParams} numberItem>
-			<strong
-				>ALL CONSTRUCTION AND COMPETITION PARAMETERS ARE MET (IF FALSE, TIER 2)</strong
-			>
+			<strong>
+				ALL CONSTRUCTION AND COMPETITION PARAMETERS ARE MET (IF FALSE, TIER 2)
+			</strong>
 
-			<svelte:fragment slot="children">
-				<TF rule="2.a."
-					>Team enters only one Structure, built prior to the competition.
+			{#snippet items()}
+				<TF rule="2.a.">
+					Team enters only one Structure, built prior to the competition.
 				</TF>
-				<TF rule="2.c."
-					>Participants do not bring any equipment such as levels or squares.
+				<TF rule="2.c.">
+					Participants do not bring any equipment such as levels or squares.
 				</TF>
 
 				<TF rule="3.a.">
@@ -134,13 +142,13 @@
 				</TF>
 				<TF rule="3.b.vi. (B) / 3.b.ii. (C)">
 					<div>
-						<strong>Division B Only:</strong> The portion of the Tower &gt; 25.0
-						cm above the Test Base passes through an 8.0 cm ring gauge.
+						<strong>Division B Only:</strong> The portion of the Tower &gt; 25.0 cm
+						above the Test Base passes through an 8.0 cm ring gauge.
 					</div>
 					<div>
-						<strong>Division C Only:</strong> Tower has 3 points of contact with
-						the Test Base and each tower leg must be in its own quadrant, not shared
-						with any other leg.
+						<strong>Division C Only:</strong> Tower has 3 points of contact with the
+						Test Base and each tower leg must be in its own quadrant, not shared with
+						any other leg.
 					</div>
 				</TF>
 				<TF rule="4.Part II.d.">
@@ -150,7 +158,7 @@
 					Participants do not directly contact the bucket and only stabilize the
 					bucket by using the tips of the provided Bucket Stabilizing Sticks.
 				</TF>
-			</svelte:fragment>
+			{/snippet}
 		</TF>
 	</Section>
 
@@ -161,8 +169,8 @@
 		</TF>
 		<Number bind:value={load} rule="4.i." numberItem min={0} max={15000}>
 			<strong>Load Supported:</strong> (mass of Loading Assembly, sand, bucket, in
-			grams; up to 15,000 g)</Number
-		>
+			grams; up to 15,000 g)
+		</Number>
 	</Section>
 
 	<Disqualified {status} bind:checked={dqed} />

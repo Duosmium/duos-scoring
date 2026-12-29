@@ -1,131 +1,172 @@
-<script lang="ts">
-	import {
-		Table,
-		TableBody,
-		TableBodyCell,
-		TableBodyRow,
-		TableHead,
-		TableHeadCell,
-		Checkbox,
-		Button
-	} from 'flowbite-svelte';
+<script
+	lang="ts"
+	generics="K extends unknown, T extends { id: K; disabled?: boolean; initiallyChecked?: boolean }"
+>
+	import type { Snippet } from 'svelte';
+	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 
-	type T = $$Generic<{
-		id: any;
-		disabled?: boolean;
-		initiallyChecked?: boolean;
-	}>;
+	let {
+		items,
+		selected = $bindable([]),
+		buttons,
+		headers,
+		row,
+		onselect,
+		fixed = false
+	}: {
+		items: T[];
+		selected: T[];
+		buttons?: Snippet;
+		headers?: Snippet;
+		row?: Snippet<[{ item: T }]>;
+		onselect?: (selected: T[]) => void;
+		fixed?: boolean;
+	} = $props();
 
-	export let cols: number;
-	export let items: T[];
-	export let selected: typeof items;
-	$: selected = items.filter((item) => checked.get(item.id));
+	let checked = new SvelteMap<K, boolean>();
+	let selectAll = $state(false);
+	let lastIndex = $state(-1);
+	let shiftDown = $state(false);
 
-	let checked = new Map(
-		items.map((item) => [item.id, !!item.initiallyChecked])
+	// Keep selection map synchronized when items change without wiping existing user picks
+	$effect(() => {
+		const validIds = new SvelteSet<K>();
+		for (const item of items) {
+			validIds.add(item.id);
+			if (!checked.has(item.id)) {
+				checked.set(item.id, !!item.initiallyChecked);
+			}
+		}
+		for (const key of checked.keys()) {
+			if (!validIds.has(key)) {
+				checked.delete(key);
+			}
+		}
+	});
+
+	let currentSelected = $derived(
+		items.filter((item) => checked.get(item.id) && !item.disabled)
 	);
 
-	$: checked = items.reduce((acc, cur) => {
-		if (acc.has(cur.id)) return acc;
-		acc.set(cur.id, false);
-		return acc;
-	}, checked);
+	$effect(() => {
+		selected = currentSelected;
+	});
 
-	let selectAll = false;
+	function notifySelect() {
+		onselect?.(items.filter((item) => checked.get(item.id) && !item.disabled));
+	}
 
-	let lastIndex = -1;
-	function toggleCheck(id: string) {
+	function toggleCheck(id: K) {
 		selectAll = false;
-		if (!shiftDown) {
-			lastIndex = items.findIndex((item) => item.id === id);
-			if (items[lastIndex].disabled === true) return;
+		const currentIndex = items.findIndex((item) => item.id === id);
+		if (currentIndex === -1) return;
+		if (items[currentIndex].disabled === true) return;
+
+		if (!shiftDown || lastIndex === -1) {
 			checked.set(id, !checked.get(id));
-			checked = checked;
+			lastIndex = currentIndex;
 		} else {
-			const currentIndex = items.findIndex((item) => item.id === id);
-			if (currentIndex === -1) return;
-			const currentStatus = checked.get(items[currentIndex].id);
+			const targetState = !checked.get(id);
 			const minIndex = Math.min(currentIndex, lastIndex);
 			const maxIndex = Math.max(currentIndex, lastIndex);
-			items
-				.filter((_, i) => i >= minIndex && i <= maxIndex)
-				.forEach((item) => {
-					if (item.disabled !== true) checked.set(item.id, !currentStatus);
-				});
-			checked = checked;
+			for (let i = minIndex; i <= maxIndex; i++) {
+				const item = items[i];
+				if (item.disabled !== true) {
+					checked.set(item.id, targetState);
+				}
+			}
 			lastIndex = currentIndex;
 		}
+		notifySelect();
 	}
 
 	function toggleAll() {
 		selectAll = !selectAll;
-		checked = new Map(
-			items.map((item) => [item.id, item.disabled === true ? false : selectAll])
-		);
+		for (const item of items) {
+			checked.set(item.id, item.disabled === true ? false : selectAll);
+		}
+		notifySelect();
 	}
 
-	let shiftDown = false;
-	function handleKeydown(event: KeyboardEvent) {
-		if (event.key === 'Shift') {
-			shiftDown = true;
+	function clearSelection() {
+		for (const item of items) {
+			checked.set(item.id, false);
 		}
+		selectAll = false;
+		lastIndex = -1;
+		notifySelect();
 	}
+
+	function handleKeydown(event: KeyboardEvent) {
+		if (event.key === 'Shift') shiftDown = true;
+	}
+
 	function handleKeyup(event: KeyboardEvent) {
-		if (event.key === 'Shift') {
-			shiftDown = false;
-		}
+		if (event.key === 'Shift') shiftDown = false;
 	}
 </script>
 
-<svelte:window on:keydown={handleKeydown} on:keyup={handleKeyup} />
+<svelte:window onkeydown={handleKeydown} onkeyup={handleKeyup} />
 
 {#if selected.length > 0}
 	<div
-		class="fixed bottom-12 left-1/2 -translate-x-1/2 bg-slate-300 dark:bg-slate-700 z-40 rounded-lg p-4 flex items-center space-x-4"
+		class="bg-base-300 border-base-content/10 fixed bottom-12 left-1/2 z-40 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-lg border p-4 shadow-lg"
 	>
-		<span>{selected.length} selected</span>
-		<Button
-			size="sm"
-			color="alternative"
-			class="bg-transparent border-none underline p-2"
-			on:click={() => {
-				checked = new Map(items.map((item) => [item.id, false]));
-				selectAll = false;
-			}}>Clear</Button
+		<span class="font-medium tabular-nums">{selected.length} selected</span>
+		<button
+			type="button"
+			class="btn btn-link btn-sm px-2"
+			onclick={clearSelection}
 		>
-		<slot name="buttons" />
+			Clear
+		</button>
+		{@render buttons?.()}
 	</div>
 {/if}
-<Table divClass="relative overflow-x-auto" hoverable={true}>
-	<!-- top-[92px] lg:top-[116px] -->
-	<TableHead>
-		<TableHeadCell class="py-4 pl-4 pr-2">
-			<Checkbox on:click={toggleAll} checked={selectAll} />
-		</TableHeadCell>
-		<slot name="headers" />
-	</TableHead>
-	<TableBody tableBodyClass="divide-y">
-		{#if items.length === 0}
-			<TableBodyRow>
-				<TableBodyCell colspan={cols} class="text-center">
-					<p>This table is empty!</p>
-				</TableBodyCell>
-			</TableBodyRow>
-		{:else}
-			{#each items as item}
-				<TableBodyRow>
-					<TableBodyCell class="py-4 pl-4 pr-2">
-						<Checkbox
-							disabled={item.disabled === true}
-							on:click={() => {
-								toggleCheck(item.id);
-							}}
-							checked={checked.get(item.id)}
-						/>
-					</TableBodyCell>
-					<slot name="item" {item} />
-				</TableBodyRow>
-			{/each}
-		{/if}
-	</TableBody>
-</Table>
+
+<div class="relative overflow-x-auto rounded-lg">
+	<table class={['table w-full', fixed && items.length > 0 && 'table-fixed']}>
+		<thead class="bg-base-200 text-base-content/80 text-xs uppercase">
+			<tr>
+				<th class="w-12 py-4 pr-2 pl-4">
+					<input
+						type="checkbox"
+						class="checkbox checkbox-primary checkbox-sm"
+						checked={selectAll}
+						onchange={toggleAll}
+						aria-label="Select all rows"
+					/>
+				</th>
+				{@render headers?.()}
+			</tr>
+		</thead>
+		<tbody class="divide-base-300 divide-y">
+			{#if items.length === 0}
+				<tr>
+					<td colspan="999" class="text-base-content/70 py-8 text-center">
+						This table is empty!
+					</td>
+				</tr>
+			{:else}
+				{#each items as item (item.id)}
+					<tr class="hover:bg-base-200/70">
+						<td class="py-3 pr-2 pl-4">
+							<input
+								type="checkbox"
+								class="checkbox checkbox-primary checkbox-sm"
+								disabled={item.disabled === true}
+								checked={checked.get(item.id) ?? false}
+								onmousedown={(e) => {
+									if (shiftDown) e.preventDefault();
+								}}
+								onchange={() => toggleCheck(item.id)}
+								aria-label="Select row"
+							/>
+						</td>
+						{@render row?.({ item })}
+					</tr>
+				{/each}
+			{/if}
+		</tbody>
+	</table>
+</div>

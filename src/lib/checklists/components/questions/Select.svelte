@@ -1,62 +1,74 @@
 <script lang="ts" generics="Options extends string">
-	import { getContext } from 'svelte';
+	import { getContext, type Snippet } from 'svelte';
 	import Base, { COLORS } from './Base.svelte';
 
-	export let rule: string | undefined = undefined;
-	export let numberItem: true | undefined = undefined;
+	interface Props {
+		rule?: string;
+		numberItem?: true;
+		options?: readonly Options[];
+		value?: Options | null;
+		blankOk?: boolean;
+		highlightFunction?: (
+			value: Options | null | undefined
+		) => keyof typeof COLORS;
+		children?: Snippet;
+	}
 
-	export let options: readonly Options[] = [];
-	export let value: Options | null | undefined = undefined;
-
-	export let blankOk = false;
+	let {
+		rule = undefined,
+		numberItem = undefined,
+		options = [],
+		value = $bindable(undefined),
+		blankOk = false,
+		highlightFunction = (
+			val: Options | null | undefined
+		): keyof typeof COLORS => {
+			if (val != null) {
+				return 'green';
+			}
+			if (val === null) {
+				return 'red';
+			}
+			return 'gray';
+		},
+		children
+	}: Props = $props();
 
 	const readonly: boolean = getContext('readonly');
-
-	$: blank = value == null;
-
-	export let highlightFunction = (
-		value: Options | null | undefined
-	): keyof typeof COLORS => {
-		if (value != null) {
-			return 'green';
-		}
-		if (value === null) {
-			return 'red';
-		}
-		return 'gray';
-	};
+	const blank = $derived(value == null);
 </script>
 
 <Base {rule} {numberItem} {blank} {blankOk} bind:value {highlightFunction}>
-	<svelte:fragment slot="input">
-		<span class="flex flex-row items-center justify-center space-x-2 mx-2 px-1">
-			{#each options as option}
+	{#snippet input()}
+		<span class="mx-2 flex flex-row items-center justify-center space-x-2 px-1">
+			{#each options as option (option)}
 				<button
-					on:click={() => {
+					type="button"
+					onclick={() => {
 						if (readonly) return;
-						if (value === option) {
-							value = null;
-						} else {
-							value = option;
-						}
+						value = value === option ? null : option;
 					}}
-					class:circled={value === option}
-					disabled={readonly}>{option}</button
+					class={{ circled: value === option }}
+					disabled={readonly}
 				>
+					{option}
+				</button>
 			{/each}
 		</span>
-	</svelte:fragment>
-	<svelte:fragment slot="text">
-		<slot />
-	</svelte:fragment>
+	{/snippet}
+	{#snippet text()}
+		{@render children?.()}
+	{/snippet}
 </Base>
 
 <style lang="postcss">
+	@reference '#app.css';
+
 	button:disabled {
 		cursor: default;
 	}
 	button {
-		@apply border-2 border-transparent rounded-full min-w-8 h-8 p-1.5 grid place-content-center;
+		@apply grid h-8 min-w-8 place-content-center rounded-full border-2 border-transparent p-1.5;
 	}
 	.circled {
 		@apply border-gray-500;

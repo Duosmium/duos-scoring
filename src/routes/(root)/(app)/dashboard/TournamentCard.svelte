@@ -1,66 +1,88 @@
 <script lang="ts">
 	import type { getUserInfo } from '$lib/server/db';
-	import { A, Button, Card, Heading, Li, List, P } from 'flowbite-svelte';
+	import { resolve } from '$app/paths';
 
-	export let role: Exclude<
-		Awaited<ReturnType<typeof getUserInfo>>,
-		false
-	>['roles'][number];
+	let {
+		role
+	}: {
+		role: Exclude<
+			Awaited<ReturnType<typeof getUserInfo>>,
+			false
+		>['roles'][number];
+	} = $props();
+
+	let dateLabel = $derived(
+		role.tournament.startDate.toUTCString() ===
+			role.tournament.endDate.toUTCString()
+			? role.tournament.startDate.toUTCString().split(' ').slice(0, 4).join(' ')
+			: role.tournament.startDate
+					.toUTCString()
+					.split(' ')
+					.slice(0, 4)
+					.join(' ') +
+					' – ' +
+					role.tournament.endDate.toUTCString().split(' ').slice(0, 4).join(' ')
+	);
 </script>
 
-<Card size="md">
-	<div class="flex-1 flex flex-col justify-center">
-		<Heading tag="h3" customSize="text-md" class="mb-2"
-			>{role.tournament.year}
-			{role.tournament.name}
-			{role.tournament.division}</Heading
-		>
-		<P class="mb-0"
-			>{role.tournament.startDate.toUTCString() ===
-			role.tournament.endDate.toUTCString()
-				? role.tournament.startDate
-						.toUTCString()
-						.split(' ')
-						.slice(0, 4)
-						.join(' ')
-				: role.tournament.startDate
-						.toUTCString()
-						.split(' ')
-						.slice(0, 4)
-						.join(' ') +
-					' – ' +
-					role.tournament.endDate
-						.toUTCString()
-						.split(' ')
-						.slice(0, 4)
-						.join(' ')}
-			<br />
-			@ {role.tournament.location}
-		</P>
+<div class="card border-base-300 bg-base-200 border">
+	<div class="card-body">
+		<div class="flex flex-1 flex-col justify-center">
+			<h3 class="card-title mb-2 text-base font-bold">
+				{role.tournament.year}
+				{role.tournament.name}
+				{role.tournament.division}
+			</h3>
+			<p class="text-base-content/80 mb-0">
+				{dateLabel}
+				<br />
+				@ {role.tournament.location}
+			</p>
+		</div>
+		{#if role.supEvents.length > 0}
+			<h4 class="mt-4 font-semibold">Events</h4>
+			<ul class="list-inside list-disc space-y-1">
+				{#each role.supEvents as event (event.id)}
+					<li>
+						<a
+							class="link link-primary"
+							href={resolve('/(root)/t/[id=int]/events/[event=int]', {
+								id: role.tournament.id.toString(),
+								event: event.id.toString()
+							})}
+						>
+							{event.name} Dashboard
+						</a>
+					</li>
+				{/each}
+			</ul>
+		{:else if role.role === 'ES'}
+			<ul class="mt-4 list-inside list-disc">
+				<li>The tournament director has not assigned you a role yet.</li>
+			</ul>
+		{/if}
+		{#if role.role === 'TD'}
+			<div class="card-actions mt-6">
+				<a
+					href={resolve('/(root)/t/[id=int]', {
+						id: role.tournament.id.toString()
+					})}
+					class="btn btn-primary"
+				>
+					Tournament Director Dashboard
+				</a>
+			</div>
+		{:else if role.role === 'SM'}
+			<div class="card-actions mt-6">
+				<a
+					href={resolve('/(root)/t/[id=int]', {
+						id: role.tournament.id.toString()
+					})}
+					class="btn btn-primary"
+				>
+					Scoremaster Dashboard
+				</a>
+			</div>
+		{/if}
 	</div>
-	{#if role.supEvents.length > 0}
-		<Heading tag="h4" class="mt-4">Events</Heading>
-		<List tag="ul">
-			{#each role.supEvents as event}
-				<Li>
-					<A href="/t/{role.tournament.id}/events/{event.id}/"
-						>{event.name} Dashboard</A
-					>
-				</Li>
-			{/each}
-		</List>
-	{:else if role.role === 'ES'}
-		<List tag="ul" class="mt-4">
-			<Li>The tournament director has not assigned you a role yet.</Li>
-		</List>
-	{/if}
-	{#if role.role === 'TD'}
-		<Button href="/t/{role.tournament.id}/" class="mt-6"
-			>Tournament Director Dashboard</Button
-		>
-	{:else if role.role === 'SM'}
-		<Button href="/t/{role.tournament.id}/" class="mt-6"
-			>Scoremaster Dashboard</Button
-		>
-	{/if}
-</Card>
+</div>
