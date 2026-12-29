@@ -542,10 +542,7 @@
 				State: <span class="text-red-600">*</span>
 			</span>
 			<select
-				class={[
-					'select select-ghost border-base-300 w-full rounded-lg border-0 border-b',
-					!addTeamData.state && 'ring-2 ring-red-600'
-				]}
+				class={['select w-full', !addTeamData.state && 'ring-2 ring-red-600']}
 				bind:value={addTeamData.state}
 			>
 				<option value={undefined} disabled>Choose option ...</option>
@@ -557,10 +554,7 @@
 		{#if data.tournament.enableTracks}
 			<label class="flex flex-col gap-1">
 				<span class="text-sm font-medium">Track:</span>
-				<select
-					class="select select-ghost border-base-300 w-full rounded-none border-0 border-b"
-					bind:value={addTeamData.trackId}
-				>
+				<select class="select w-full" bind:value={addTeamData.trackId}>
 					{#each tracks as t (t.value)}
 						<option value={t.value}>{t.name}</option>
 					{/each}
@@ -651,10 +645,7 @@
 		</label>
 		<label class="flex flex-col gap-1">
 			<span class="text-sm font-medium">State</span>
-			<select
-				class="select select-ghost border-base-300 w-full rounded-none border-0 border-b"
-				bind:value={editTeamData.state}
-			>
+			<select class="select w-full" bind:value={editTeamData.state}>
 				{#each states as s (s.value)}
 					<option value={s.value}>{s.name}</option>
 				{/each}
@@ -663,10 +654,7 @@
 		{#if data.tournament.enableTracks}
 			<label class="flex flex-col gap-1">
 				<span class="text-sm font-medium">Track</span>
-				<select
-					class="select select-ghost border-base-300 w-full rounded-none border-0 border-b"
-					bind:value={editTeamData.trackId}
-				>
+				<select class="select w-full" bind:value={editTeamData.trackId}>
 					{#each tracks as t (t.value)}
 						<option value={t.value}>{t.name}</option>
 					{/each}

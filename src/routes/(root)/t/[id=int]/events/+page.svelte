@@ -351,10 +351,7 @@
 		</label>
 		<label class="flex flex-col gap-1">
 			<span class="text-sm font-medium">Trial Status</span>
-			<select
-				class="select select-ghost border-base-300 w-full rounded-none border-0 border-b"
-				bind:value={addEventTrialStatus}
-			>
+			<select class="select w-full" bind:value={addEventTrialStatus}>
 				{#each trialStatusOptions as opt (opt.value)}
 					<option value={opt.value}>{opt.name}</option>
 				{/each}
@@ -362,10 +359,7 @@
 		</label>
 		<label class="flex flex-col gap-1">
 			<span class="text-sm font-medium">High Scoring</span>
-			<select
-				class="select select-ghost border-base-300 w-full rounded-none border-0 border-b"
-				bind:value={addHighScoring}
-			>
+			<select class="select w-full" bind:value={addHighScoring}>
 				{#each highScoringOptions as opt (opt.value)}
 					<option value={opt.value}>{opt.name}</option>
 				{/each}
@@ -460,10 +454,7 @@
 		</label>
 		<label class="flex flex-col gap-1">
 			<span class="text-sm font-medium">Trial Status</span>
-			<select
-				class="select select-ghost border-base-300 w-full rounded-none border-0 border-b"
-				bind:value={editEventTrialStatus}
-			>
+			<select class="select w-full" bind:value={editEventTrialStatus}>
 				{#each trialStatusOptions as opt (opt.value)}
 					<option value={opt.value}>{opt.name}</option>
 				{/each}
@@ -472,7 +463,7 @@
 		<label class="flex flex-col gap-1">
 			<span class="text-sm font-medium">High Scoring</span>
 			<select
-				class="select select-ghost border-base-300 w-full rounded-none border-0 border-b"
+				class="select w-full"
 				disabled={editEventLocked}
 				bind:value={editHighScoring}
 			>

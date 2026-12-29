@@ -1399,7 +1399,7 @@
 			<span class="text-sm font-medium">High Scoring</span>
 			<select
 				disabled={locked || !!data.event.audited}
-				class="select select-ghost border-base-300 w-full rounded-none border-0 border-b"
+				class="select w-full"
 				bind:value={editHighScoring}
 			>
 				{#each highScoringOptions as opt (opt.value)}

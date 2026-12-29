@@ -515,10 +515,7 @@
 		<h2 class="mt-8 mb-3 text-2xl font-semibold">Permissions</h2>
 		<label class="mt-4 flex flex-col gap-1">
 			<span class="text-sm font-medium">Role</span>
-			<select
-				class="select select-ghost border-base-300 w-full rounded-none border-0 border-b"
-				bind:value={editMemberData.role}
-			>
+			<select class="select w-full" bind:value={editMemberData.role}>
 				{#each roleOptions as opt (opt.value)}
 					<option value={opt.value}>{opt.name}</option>
 				{/each}
@@ -567,10 +564,7 @@
 	<h2 class="mt-8 mb-3 text-2xl font-semibold">Permissions</h2>
 	<label class="mt-4 flex flex-col gap-1">
 		<span class="text-sm font-medium">Role</span>
-		<select
-			class="select select-ghost border-base-300 w-full rounded-none border-0 border-b"
-			bind:value={editInviteData.role}
-		>
+		<select class="select w-full" bind:value={editInviteData.role}>
 			{#each roleOptions as opt (opt.value)}
 				<option value={opt.value}>{opt.name}</option>
 			{/each}
