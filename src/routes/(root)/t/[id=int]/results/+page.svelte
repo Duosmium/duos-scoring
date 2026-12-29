@@ -194,7 +194,6 @@
 		printPreview.contentWindow?.focus();
 		printPreview.contentWindow?.print();
 		printPreview.hidden = true;
-		printPreview.srcdoc = '';
 	}
 
 	function downloadRaws() {
