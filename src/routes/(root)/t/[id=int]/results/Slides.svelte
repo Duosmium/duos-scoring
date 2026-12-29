@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Modal from '$lib/components/Modal.svelte';
+	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import {
 		generatePdf,
@@ -89,16 +90,23 @@
 		qrCode
 	});
 
+	let previewInitId = 0;
+	let previewInitialized = $state(false);
 	async function initializeSlidesPreview() {
+		const initId = ++previewInitId;
+		previewInitialized = false;
 		const sciolyff = generateSciolyFF();
-		themeBgColor = (await getColor(sciolyff)) || '#1f1b35';
-		defaultImage = await getImage(sciolyff);
-		slidesURL = await generatePdf(sciolyff, undefined, currentSettings());
+		const bg = (await getColor(sciolyff)) || '#1f1b35';
+		const img = await getImage(sciolyff);
+		if (initId !== previewInitId || !showSlidesPreview) return;
+		themeBgColor = bg;
+		defaultImage = img;
+		previewInitialized = true;
 	}
 
 	$effect(() => {
+		if (!showSlidesPreview || !previewInitialized) return;
 		const settings = currentSettings();
-		if (!showSlidesPreview) return;
 		let cancelled = false;
 		generatePdf(generateSciolyFF(), undefined, settings).then((url) => {
 			if (!cancelled) slidesURL = url;
@@ -202,6 +210,8 @@
 				fetchLatestBatches();
 			})
 			.subscribe();
+
+		await invalidateAll();
 	}
 
 	export async function resumePresentation() {
@@ -240,7 +250,7 @@
 			broadcastChannel.unsubscribe();
 			broadcastChannel = undefined;
 		}
-		sendData({
+		await sendData({
 			method: 'DELETE',
 			path: `/t/${page.params.id}/results/slides`,
 			body: {},
@@ -249,9 +259,8 @@
 				success: 'Presentation stopped!',
 				error: 'Failed to stop presentation!'
 			}
-		}).then(() => {
-			batchIndex = 0;
 		});
+		batchIndex = 0;
 	}
 </script>
 

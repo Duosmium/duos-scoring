@@ -67,7 +67,10 @@
 
 	let showPreview = $state(false);
 	let previewPromise = $state<Promise<string> | null>(null);
-	let presentationActive = $derived(data.slides.channelId != null);
+	let presentationOverride = $state<boolean | null>(null);
+	let presentationActive = $derived(
+		presentationOverride ?? data.slides.channelId != null
+	);
 
 	function touchEventsExportedAt() {
 		if (selected.length === 0) return;
@@ -534,10 +537,14 @@
 					type="button"
 					class="btn btn-warning join-item"
 					disabled={selected.length === 0}
-					onclick={() => {
+					onclick={async () => {
 						touchEventsExportedAt();
-						slides?.startPresentation(selected.map((e) => e.id));
-						invalidateAll();
+						presentationOverride = true;
+						try {
+							await slides?.startPresentation(selected.map((e) => e.id));
+						} finally {
+							presentationOverride = null;
+						}
 					}}
 				>
 					Present
@@ -576,9 +583,13 @@
 				<button
 					type="button"
 					class="btn btn-warning join-item"
-					onclick={() => {
-						slides?.stopPresentation();
-						invalidateAll();
+					onclick={async () => {
+						presentationOverride = false;
+						try {
+							await slides?.stopPresentation();
+						} finally {
+							presentationOverride = null;
+						}
 					}}
 				>
 					Stop Presenting

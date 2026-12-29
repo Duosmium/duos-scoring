@@ -693,7 +693,7 @@
 
 	// Sync checklist edits into the active team row
 	$effect(() => {
-		if (checklistTeam && checklistData) {
+		if (showChecklist && checklistTeam && checklistData) {
 			checklistTeam.score.checklist = checklistData;
 			checklistTeam.score.rawScore.new = checklistData.score;
 			checklistTeam.score.tier.new = checklistData.tier;
@@ -1469,7 +1469,11 @@
 	size="xl"
 	bind:open={showChecklist}
 	onclose={() => {
-		if (checklistTeam) saveScores([checklistTeam.id]);
+		const teamId = checklistTeam?.id;
+		checklistTeamId = null;
+		checklistData = undefined;
+		checklistUuid = undefined;
+		if (teamId !== undefined) saveScores([teamId]);
 	}}
 >
 	{#if ChecklistComponent && checklistTeam}
