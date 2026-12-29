@@ -31,8 +31,8 @@
 	let cm60 = $state<CheckboxValue>();
 	let cm80 = $state<CheckboxValue>();
 	let cm100 = $state<CheckboxValue>();
-	let writtenScore = $state<number | null>(null);
-	let labScore = $state<number | null>(null);
+	let writtenScore = $state<number | null | undefined>();
+	let labScore = $state<number | null | undefined>();
 
 	let dqed = $state(false);
 

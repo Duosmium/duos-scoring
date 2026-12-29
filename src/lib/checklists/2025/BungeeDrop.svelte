@@ -24,10 +24,10 @@
 	let dqed = $state(false);
 
 	let impounded = $state<CheckboxValue>();
-	let elasticityLength = $state<number | null>(null);
+	let elasticityLength = $state<number | null | undefined>();
 	let elasticityPass = $state<CheckboxValue>();
-	let drop1 = $state<number | null>(null);
-	let drop2 = $state<number | null>(null);
+	let drop1 = $state<number | null | undefined>();
+	let drop2 = $state<number | null | undefined>();
 	let bonusDrop = $state<CheckboxValue>();
 
 	const score = $derived(

@@ -23,12 +23,12 @@
 
 	let dqed = $state(false);
 
-	let estimatedLoad = $state<number | null>(null);
+	let estimatedLoad = $state<number | null | undefined>();
 	let testable = $state<CheckboxValue>();
-	let mass = $state<number | null>(null);
+	let mass = $state<number | null | undefined>();
 	let meetsParams = $state<CheckboxValue>();
 	let bonus = $state<CheckboxValue>();
-	let load = $state<number | null>(null);
+	let load = $state<number | null | undefined>();
 
 	const score = $derived(
 		$testable === 'False'

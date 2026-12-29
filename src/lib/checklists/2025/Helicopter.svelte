@@ -76,15 +76,15 @@
 
 	let metParamsA = $state<CheckboxValue>();
 	let metParamsB = $state<CheckboxValue>();
-	let designLog = $state<(typeof designLogOptions)[number] | null>(null);
-	let plane1 = $state<(typeof heliOptions)[number] | null>(null);
-	let plane2 = $state<(typeof heliOptions)[number] | null>(null);
-	let time11 = $state<number | null>(null);
-	let time12 = $state<number | null>(null);
-	let time13 = $state<number | null>(null);
-	let time21 = $state<number | null>(null);
-	let time22 = $state<number | null>(null);
-	let time23 = $state<number | null>(null);
+	let designLog = $state<(typeof designLogOptions)[number] | null | undefined>();
+	let plane1 = $state<(typeof heliOptions)[number] | null | undefined>();
+	let plane2 = $state<(typeof heliOptions)[number] | null | undefined>();
+	let time11 = $state<number | null | undefined>();
+	let time12 = $state<number | null | undefined>();
+	let time13 = $state<number | null | undefined>();
+	let time21 = $state<number | null | undefined>();
+	let time22 = $state<number | null | undefined>();
+	let time23 = $state<number | null | undefined>();
 
 	const bonus = $derived(
 		designLog === 'Complete' ? 1.2 : designLog === 'Partial' ? 1.1 : 1

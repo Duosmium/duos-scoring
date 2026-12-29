@@ -71,15 +71,22 @@
 
 	$effect(() => {
 		if (!checkbox) return;
+		let initial = true;
 		return checkbox.subscribe((val) => {
-			if (val !== value) {
+			const current = untrack(() => value);
+			if (initial && val === Status.Blank && current !== undefined) {
+				initial = false;
+				return;
+			}
+			initial = false;
+			if (val !== current) {
 				value = val;
 			}
 		});
 	});
 
 	$effect(() => {
-		if (checkbox && value !== undefined && get(checkbox) !== value) {
+		if (checkbox && value !== undefined && untrack(() => get(checkbox)) !== value) {
 			checkbox.set(value);
 		}
 	});

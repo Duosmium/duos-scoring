@@ -39,10 +39,10 @@
 	let constParams2 = $state<Status[]>([]);
 	let compParams1 = $state<Status[]>([]);
 	let compParams2 = $state<Status[]>([]);
-	let runTime1 = $state<number | null>(null);
-	let runTime2 = $state<number | null>(null);
-	let distance1 = $state<number | null>(null);
-	let distance2 = $state<number | null>(null);
+	let runTime1 = $state<number | null | undefined>();
+	let runTime2 = $state<number | null | undefined>();
+	let distance1 = $state<number | null | undefined>();
+	let distance2 = $state<number | null | undefined>();
 	let failed1 = $state<CheckboxValue>();
 	let failed2 = $state<CheckboxValue>();
 

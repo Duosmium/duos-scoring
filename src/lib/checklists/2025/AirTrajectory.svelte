@@ -26,17 +26,17 @@
 	let impounded = $state<CheckboxValue>();
 
 	let meetsNear1Rules = $state<CheckboxValue>();
-	let near1Dist = $state<number | null>(null);
+	let near1Dist = $state<number | null | undefined>();
 	let meetsNear2Rules = $state<CheckboxValue>();
-	let near2Dist = $state<number | null>(null);
+	let near2Dist = $state<number | null | undefined>();
 	let nearBucket = $state<CheckboxValue>();
 	let nearBucketHit = $state<CheckboxValue>();
 	let nearBucketInside = $state<CheckboxValue>();
 
 	let meetsFar1Rules = $state<CheckboxValue>();
-	let far1Dist = $state<number | null>(null);
+	let far1Dist = $state<number | null | undefined>();
 	let meetsFar2Rules = $state<CheckboxValue>();
-	let far2Dist = $state<number | null>(null);
+	let far2Dist = $state<number | null | undefined>();
 	let farBucket = $state<CheckboxValue>();
 	let farBucketHit = $state<CheckboxValue>();
 	let farBucketInside = $state<CheckboxValue>();
