@@ -4,6 +4,20 @@
 		<meta charset="utf-8" />
 		<link rel="icon" href="%sveltekit.assets%/assets/logo_dark.png" />
 		<meta name="viewport" content="width=device-width" />
+		<script>
+			(function () {
+				try {
+					const stored = localStorage.getItem('color-theme');
+					const prefersDark = window.matchMedia(
+						'(prefers-color-scheme: dark)'
+					).matches;
+					document.documentElement.dataset.theme =
+						stored === 'dark' || (!stored && prefersDark) ? 'dark' : 'light';
+				} catch {
+					// ignore storage errors
+				}
+			})();
+		</script>
 		%sveltekit.head%
 	</head>
 	<body
