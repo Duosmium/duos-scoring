@@ -99,8 +99,8 @@
 
 	let invalid = $state(false);
 	$effect(() => {
-		void fields;
-		void dirty;
+		void $state.snapshot(fields);
+		void $state.snapshot(dirty);
 		tick().then(() => {
 			invalid = browser && document.querySelectorAll('.err').length > 0;
 		});

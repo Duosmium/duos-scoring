@@ -45,3 +45,11 @@
 		{@render children()}
 	</li>
 {/if}
+
+<style lang="postcss">
+	@reference '#app.css';
+
+	li:has(:global(.note)) > span:first-child {
+		@apply animate-bounce bg-red-600;
+	}
+</style>

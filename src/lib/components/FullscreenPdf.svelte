@@ -72,7 +72,18 @@
 
 			const task = page.render({ canvas, canvasContext: context, viewport });
 			activeRenderTasks.set(canvas, task);
-			await task.promise;
+			try {
+				await task.promise;
+			} catch (err) {
+				if (
+					err instanceof Error &&
+					err.name === 'RenderingCancelledException'
+				) {
+					canvas.remove();
+					return;
+				}
+				throw err;
+			}
 
 			for (const child of Array.from(container.children)) {
 				if (child !== canvas) {

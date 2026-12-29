@@ -19,6 +19,10 @@
 	export function clearToasts() {
 		messages = [];
 	}
+
+	function dismissToast(id: string) {
+		messages = messages.filter((m) => m.id !== id);
+	}
 </script>
 
 <script lang="ts">
@@ -94,6 +98,14 @@
 				<span class="sr-only">Loading</span>
 			{/if}
 			<span>{message.text}</span>
+			<button
+				type="button"
+				class="btn btn-ghost btn-xs btn-square -my-1 -mr-1 ml-auto"
+				aria-label="Close"
+				onclick={() => dismissToast(message.id)}
+			>
+				✕
+			</button>
 		</div>
 	{/each}
 </div>

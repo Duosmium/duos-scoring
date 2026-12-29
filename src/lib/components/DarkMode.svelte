@@ -27,7 +27,11 @@
 
 	function handleStorage(e: StorageEvent) {
 		if (e.key === 'color-theme') {
-			applyTheme(e.newValue === 'dark');
+			const isDark =
+				e.newValue === 'dark' ||
+				(!e.newValue &&
+					window.matchMedia('(prefers-color-scheme: dark)').matches);
+			applyTheme(isDark);
 		}
 	}
 </script>

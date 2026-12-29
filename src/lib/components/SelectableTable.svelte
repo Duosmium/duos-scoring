@@ -2,8 +2,8 @@
 	lang="ts"
 	generics="K extends unknown, T extends { id: K; disabled?: boolean; initiallyChecked?: boolean }"
 >
-	import type { Snippet } from 'svelte';
-	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+	import { untrack, type Snippet } from 'svelte';
+	import { SvelteMap } from 'svelte/reactivity';
 
 	let {
 		items,
@@ -30,17 +30,22 @@
 
 	// Keep selection map synchronized when items change without wiping existing user picks
 	$effect(() => {
-		const validIds = new SvelteSet<K>();
+		const validIds = new Set<K>();
+		let removedSelected = false;
 		for (const item of items) {
 			validIds.add(item.id);
 			if (!checked.has(item.id)) {
-				checked.set(item.id, !!item.initiallyChecked);
+				checked.set(item.id, !item.disabled && !!item.initiallyChecked);
 			}
 		}
-		for (const key of checked.keys()) {
+		for (const key of Array.from(checked.keys())) {
 			if (!validIds.has(key)) {
+				if (checked.get(key)) removedSelected = true;
 				checked.delete(key);
 			}
+		}
+		if (removedSelected) {
+			untrack(() => notifySelect());
 		}
 	});
 

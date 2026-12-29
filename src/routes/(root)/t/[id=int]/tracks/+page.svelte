@@ -14,6 +14,7 @@
 	let showConfirmDelete = $state(false);
 	function confirmDelete() {
 		const ids = selected.map((t) => t.id.toString());
+		tracks = tracks.filter((t) => !ids.includes(t.id.toString()));
 		sendData({
 			method: 'DELETE',
 			body: { tracks: ids },

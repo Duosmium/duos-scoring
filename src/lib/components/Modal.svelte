@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 
 	const sizes = {
 		sm: 'max-w-lg',
@@ -38,16 +38,18 @@
 
 	let dialog: HTMLDialogElement | undefined = $state();
 	let width = $derived(sizes[size]);
+	let wasOpen = false;
 
 	$effect(() => {
-		if (!dialog) return;
 		if (open) {
-			if (!dialog.open) {
+			if (dialog && !dialog.open) {
 				dialog.showModal();
-				onopen?.();
+				wasOpen = true;
+				untrack(() => onopen?.());
 			}
-		} else if (dialog.open) {
-			dialog.close();
+		} else if (wasOpen) {
+			wasOpen = false;
+			untrack(() => onclose?.());
 		}
 	});
 </script>
@@ -56,6 +58,8 @@
 	<dialog
 		bind:this={dialog}
 		onclose={() => {
+			if (!wasOpen) return;
+			wasOpen = false;
 			open = false;
 			onclose?.();
 		}}

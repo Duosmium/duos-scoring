@@ -100,7 +100,7 @@
 	let showAddTeam = $state(false);
 	let addTeamData = $state<
 		{ [k in keyof Team]?: string } & { exhibition?: boolean }
-	>({});
+	>({ trackId: '' });
 	let addTeamValid = $derived(
 		Boolean(
 			addTeamData.number &&
@@ -133,7 +133,7 @@
 				error: 'Failed to add team!'
 			}
 		}).then(() => {
-			addTeamData = {};
+			addTeamData = { trackId: '' };
 		});
 		showAddTeam = false;
 	}
@@ -153,7 +153,7 @@
 		if (!found) return;
 		editTeamData = {
 			...found,
-			trackId: found.trackId?.toString()
+			trackId: found.trackId?.toString() ?? ''
 		};
 		showEditTeam = true;
 	}

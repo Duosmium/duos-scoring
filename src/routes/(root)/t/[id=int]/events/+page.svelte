@@ -287,7 +287,7 @@
 		<td class="py-2">
 			{#if event.supervisors.length > 0}
 				<div
-					class="avatar-group -space-x-3 overflow-visible [&_.avatar]:border-0"
+					class="avatar-group -space-x-3 overflow-visible [&_.avatar]:overflow-visible [&_.avatar]:border-0"
 				>
 					{#each event.supervisors as { user } (user.id)}
 						<Avatar name={user.name} size="sm" tooltip />

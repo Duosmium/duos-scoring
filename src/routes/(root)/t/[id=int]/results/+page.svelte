@@ -6,6 +6,7 @@
 	import Modal from '$lib/components/Modal.svelte';
 	import SelectableTable from '$lib/components/SelectableTable.svelte';
 	import { addToastMessage } from '$lib/components/Toasts.svelte';
+	import { positionPopoverFallback } from '$lib/components/popoverFallback';
 	import { page } from '$app/state';
 	import * as zip from '@zip.js/zip.js';
 	import { invalidateAll } from '$app/navigation';
@@ -637,6 +638,7 @@
 				id="results-other-menu"
 				style="position-anchor:--results-other-btn"
 				bind:this={otherMenu}
+				ontoggle={positionPopoverFallback}
 			>
 				<li>
 					<button type="button" onclick={downloadRaws}>

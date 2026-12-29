@@ -4,6 +4,7 @@
 	import { onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Avatar from './Avatar.svelte';
+	import { positionPopoverFallback } from './popoverFallback';
 
 	let {
 		user,
@@ -19,6 +20,13 @@
 
 	let navMenu: HTMLUListElement | undefined = $state();
 	let userMenu: HTMLUListElement | undefined = $state();
+
+	function handleMenuClick(e: MouseEvent) {
+		if ((e.target as HTMLElement | null)?.closest('a')) {
+			navMenu?.hidePopover?.();
+			userMenu?.hidePopover?.();
+		}
+	}
 
 	onNavigate(() => {
 		navMenu?.hidePopover?.();
@@ -93,6 +101,8 @@
 				id="mobile-nav-menu"
 				style="position-anchor:--mobile-nav-button"
 				bind:this={navMenu}
+				onclick={handleMenuClick}
+				ontoggle={positionPopoverFallback}
 			>
 				{@render links?.()}
 				{#if user && session}
@@ -135,6 +145,8 @@
 					id="user-menu"
 					style="position-anchor:--avatar-button"
 					bind:this={userMenu}
+					onclick={handleMenuClick}
+					ontoggle={positionPopoverFallback}
 				>
 					<li class="menu-title px-3 py-2">
 						<span class="text-base-content block text-sm font-semibold">
