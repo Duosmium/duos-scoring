@@ -32,7 +32,7 @@
 		/>
 	</label>
 	{#if form?.success}
-		<div role="alert" class="alert alert-success alert-soft">
+		<div role="alert" class="alert alert-success">
 			<span>
 				Changes successfully saved!{form?.emailChanged
 					? ' Check your email to confirm your new email.'
@@ -41,7 +41,7 @@
 		</div>
 	{/if}
 	{#if form?.error}
-		<div role="alert" class="alert alert-error alert-soft">
+		<div role="alert" class="alert alert-error">
 			<span>{form.error}</span>
 		</div>
 	{/if}

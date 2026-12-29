@@ -1207,7 +1207,7 @@
 		<h3 class="text-base font-semibold">Preview</h3>
 
 		{#if importResult.parsedErrors.length > 0}
-			<div role="alert" class="alert alert-error alert-soft my-2 py-2">
+			<div role="alert" class="alert alert-error my-2 py-2">
 				<ul class="list-inside list-disc">
 					{#each importResult.parsedErrors as err, idx (idx)}
 						<li>{err}</li>

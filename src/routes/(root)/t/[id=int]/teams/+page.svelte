@@ -768,10 +768,7 @@
 	<h3 class="mt-4 text-base font-semibold">Preview</h3>
 
 	{#if parsedImport.parsedError}
-		<div
-			role="alert"
-			class="alert alert-error alert-soft mt-2 whitespace-pre-line"
-		>
+		<div role="alert" class="alert alert-error mt-2 whitespace-pre-line">
 			<span>{parsedImport.parsedError}</span>
 		</div>
 	{:else if parsedImport.parsedImportTeams.length !== 0}

@@ -22,7 +22,7 @@
 	let {
 		rule = undefined,
 		numberItem = undefined,
-		checkbox = $bindable(undefined),
+		checkbox = $bindable(),
 		enableFixed = false,
 		linkChildren = false,
 		childValues = $bindable([]),

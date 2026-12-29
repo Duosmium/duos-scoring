@@ -822,7 +822,7 @@
 	size="xl"
 	classFooter="justify-end"
 >
-	<div role="alert" class="alert alert-success alert-soft sticky top-0 mb-3">
+	<div role="alert" class="alert alert-success sticky top-0 mb-3">
 		<span>
 			Check the below preview, then hit "Publish" if everything looks correct.
 			Additional publishes overwrite previous publishes.

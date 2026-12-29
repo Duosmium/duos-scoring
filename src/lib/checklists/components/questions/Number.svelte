@@ -19,7 +19,7 @@
 	let {
 		rule = undefined,
 		numberItem = undefined,
-		value = $bindable(undefined),
+		value = $bindable(),
 		min = undefined,
 		max = undefined,
 		blankOk = false,

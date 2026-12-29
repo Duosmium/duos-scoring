@@ -447,10 +447,7 @@
 	<h3 class="mt-4 text-base font-semibold">Preview</h3>
 
 	{#if parsedResult.parsedError}
-		<div
-			role="alert"
-			class="alert alert-error alert-soft mt-2 whitespace-pre-line"
-		>
+		<div role="alert" class="alert alert-error mt-2 whitespace-pre-line">
 			<span>{parsedResult.parsedError}</span>
 		</div>
 	{:else if parsedResult.parsedInvites.length !== 0}

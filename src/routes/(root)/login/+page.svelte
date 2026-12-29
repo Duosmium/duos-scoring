@@ -211,13 +211,13 @@
 	{/if}
 
 	{#if passwordMismatch || errorMessage}
-		<div role="alert" class="alert alert-error alert-soft mt-8">
+		<div role="alert" class="alert alert-error mt-8">
 			<span>{passwordMismatch ? 'Passwords do not match!' : errorMessage}</span>
 		</div>
 	{/if}
 
 	{#if successMessage}
-		<div role="alert" class="alert alert-success alert-soft mt-8">
+		<div role="alert" class="alert alert-success mt-8">
 			<span>{successMessage}</span>
 		</div>
 	{/if}

@@ -72,7 +72,7 @@
 		<h1 class="main mb-8 text-center">Loading...</h1>
 	{:else}
 		<h1 class="mb-4">An error occurred.</h1>
-		<div role="alert" class="alert alert-error alert-soft mt-4 mb-6">
+		<div role="alert" class="alert alert-error mt-4 mb-6">
 			<span>{error.status}: {error.message}</span>
 		</div>
 

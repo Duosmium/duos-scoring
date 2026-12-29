@@ -62,8 +62,10 @@
 		enableFixed = false,
 		parent = undefined,
 		childValues = $bindable([]),
-		value = $bindable(checkboxValue)
+		value = $bindable()
 	}: Props = $props();
+
+	value = checkboxValue;
 
 	const effectiveFixed = $derived(enableFixed || showFixed);
 

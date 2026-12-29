@@ -124,7 +124,7 @@
 </script>
 
 <div
-	class="bg-base-300 text-base-content fixed bottom-12 left-1/2 z-40 flex -translate-x-1/2 items-center space-x-4 rounded-lg p-4 shadow-sm"
+	class="bg-base-300 text-base-content border-base-content/15 fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center space-x-4 rounded-lg border px-4 py-3 shadow-md"
 >
 	Score: {Math.round(score * 1000) / 1000} | Tier: {tier} | Status: {status}
 </div>

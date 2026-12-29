@@ -18,7 +18,7 @@
 		rule = undefined,
 		numberItem = undefined,
 		options = [],
-		value = $bindable(undefined),
+		value = $bindable(),
 		blankOk = false,
 		highlightFunction = (
 			val: Options | null | undefined

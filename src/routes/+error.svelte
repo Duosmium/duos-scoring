@@ -13,10 +13,7 @@
 
 	<main class="main">
 		<h1 class="mb-2">An error occurred.</h1>
-		<div
-			role="alert"
-			class="alert alert-error alert-soft mt-6 mb-6 font-medium"
-		>
+		<div role="alert" class="alert alert-error mt-6 mb-6 font-medium">
 			<span>{page.status}: {page.error?.message}</span>
 		</div>
 

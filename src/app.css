@@ -137,6 +137,9 @@
 }
 
 @layer utilities {
+	.checkbox {
+		border-radius: 0.375rem;
+	}
 	.btn.btn-disabled,
 	.btn[disabled] {
 		pointer-events: auto;
