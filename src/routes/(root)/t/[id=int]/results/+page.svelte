@@ -66,9 +66,11 @@
 	}
 
 	let showPreview = $state(false);
+	let previewPromise = $state<Promise<string> | null>(null);
 	let presentationActive = $derived(data.slides.channelId != null);
 
 	function touchEventsExportedAt() {
+		if (selected.length === 0) return;
 		fetch(`/t/${page.params.id}/results/touch`, {
 			method: 'PATCH',
 			body: JSON.stringify(selected.flatMap((e) => e.id.toString()))
@@ -79,8 +81,8 @@
 		});
 	}
 
-	function getSciolyFF(eventIds?: bigint[]) {
-		if (!eventIds && selected.length !== 0) touchEventsExportedAt();
+	function getSciolyFF(eventIds?: bigint[], touch = false) {
+		if (touch && !eventIds && selected.length !== 0) touchEventsExportedAt();
 		const selectedEvents =
 			eventIds == null
 				? selected.flatMap((e) => e.id)
@@ -106,14 +108,14 @@
 	}
 
 	async function generatePreview() {
-		const content = getSciolyFF();
-
-		const res = await fetch('https://www.duosmium.org/preview/render/', {
-			method: 'POST',
-			body: JSON.stringify({ rep: content, superscore: false })
-		});
-
 		try {
+			const content = getSciolyFF(undefined, false);
+
+			const res = await fetch('https://www.duosmium.org/preview/render/', {
+				method: 'POST',
+				body: JSON.stringify({ rep: content, superscore: false })
+			});
+
 			if (res.status !== 200) {
 				throw new Error(`${res.status} ${res.statusText}`);
 			}
@@ -136,9 +138,20 @@
 		}
 	}
 
+	function openPreview() {
+		previewPromise = generatePreview();
+		touchEventsExportedAt();
+		showPreview = true;
+	}
+
+	function openPublish() {
+		previewPromise = generatePreview();
+		showPublish = true;
+	}
+
 	function copySciolyFF() {
 		otherMenu?.hidePopover?.();
-		const content = getSciolyFF();
+		const content = getSciolyFF(undefined, true);
 		navigator.clipboard.writeText(content).then(
 			() => {
 				addToastMessage('Copied!', 'success');
@@ -151,7 +164,7 @@
 
 	function downloadSciolyFF() {
 		otherMenu?.hidePopover?.();
-		const content = getSciolyFF();
+		const content = getSciolyFF(undefined, true);
 		const url = URL.createObjectURL(new Blob([content], { type: 'text/yaml' }));
 		const a = document.createElement('a');
 		a.href = url;
@@ -167,6 +180,7 @@
 	async function printPdf() {
 		if (!printPreview) return;
 		const content = await generatePreview();
+		touchEventsExportedAt();
 		printPreview.contentDocument?.write(content);
 		printPreview.contentDocument?.close();
 		printPreview.hidden = false;
@@ -486,9 +500,7 @@
 				type="button"
 				class="btn btn-success join-item"
 				disabled={selected.length === 0}
-				onclick={() => {
-					showPreview = true;
-				}}
+				onclick={openPreview}
 			>
 				Scoresheet
 			</button>
@@ -651,13 +663,7 @@
 <SelectableTable items={events} bind:selected>
 	{#snippet buttons()}
 		{#if selected.length === events.length && data.tournament.approved && events.every((e) => e.audited)}
-			<button
-				type="button"
-				class="btn btn-info btn-sm"
-				onclick={() => {
-					showPublish = true;
-				}}
-			>
+			<button type="button" class="btn btn-info btn-sm" onclick={openPublish}>
 				Publish to duosmium.org
 			</button>
 		{/if}
@@ -800,20 +806,22 @@
 </Modal>
 
 <Modal title="Results Preview" bind:open={showPreview} size="xl">
-	{#await generatePreview()}
-		<div class="grid h-60 place-items-center">
-			<span class="flex items-center gap-2">
-				<span class="loading loading-spinner loading-md"></span>
-				<span>Loading...</span>
-			</span>
-		</div>
-	{:then previewContent}
-		<iframe
-			title="Results Preview"
-			class="h-[calc(100vh-200px)] w-full"
-			srcdoc={previewContent}
-		></iframe>
-	{/await}
+	{#if previewPromise}
+		{#await previewPromise}
+			<div class="grid h-60 place-items-center">
+				<span class="flex items-center gap-2">
+					<span class="loading loading-spinner loading-md"></span>
+					<span>Loading...</span>
+				</span>
+			</div>
+		{:then previewContent}
+			<iframe
+				title="Results Preview"
+				class="h-[calc(100vh-200px)] w-full"
+				srcdoc={previewContent}
+			></iframe>
+		{/await}
+	{/if}
 </Modal>
 
 <Modal
@@ -831,20 +839,22 @@
 			</strong>
 		</span>
 	</div>
-	{#await generatePreview()}
-		<div class="grid h-60 place-items-center">
-			<span class="flex items-center gap-2">
-				<span class="loading loading-spinner loading-md"></span>
-				<span>Loading...</span>
-			</span>
-		</div>
-	{:then previewContent}
-		<iframe
-			title="Results Preview"
-			class="h-[calc(100vh-320px)] w-full"
-			srcdoc={previewContent}
-		></iframe>
-	{/await}
+	{#if previewPromise}
+		{#await previewPromise}
+			<div class="grid h-60 place-items-center">
+				<span class="flex items-center gap-2">
+					<span class="loading loading-spinner loading-md"></span>
+					<span>Loading...</span>
+				</span>
+			</div>
+		{:then previewContent}
+			<iframe
+				title="Results Preview"
+				class="h-[calc(100vh-320px)] w-full"
+				srcdoc={previewContent}
+			></iframe>
+		{/await}
+	{/if}
 	{#snippet footer()}
 		<div class="mr-auto flex flex-wrap gap-4">
 			<label class="flex cursor-pointer items-center gap-2">
@@ -852,6 +862,9 @@
 					type="checkbox"
 					class="checkbox checkbox-primary checkbox-sm"
 					bind:checked={exportHistos}
+					onchange={() => {
+						previewPromise = generatePreview();
+					}}
 				/>
 				<span class="text-sm">Export Histograms</span>
 			</label>
@@ -940,16 +953,11 @@
 	</ul>
 </Modal>
 
-{#await generatePreview()}
-	<!-- nothing here -->
-{:then previewContent}
-	<div class="sr-only" aria-hidden="true">
-		<iframe
-			title="Results Preview"
-			class="invisible h-[calc(100vh-200px)] w-full"
-			hidden={true}
-			bind:this={printPreview}
-			srcdoc={previewContent}
-		></iframe>
-	</div>
-{/await}
+<div class="sr-only" aria-hidden="true">
+	<iframe
+		title="Results Print Preview"
+		class="invisible h-[calc(100vh-200px)] w-full"
+		hidden={true}
+		bind:this={printPreview}
+	></iframe>
+</div>
