@@ -52,7 +52,16 @@
 		update: status.update,
 		addChild: (childStatus: Writable<Status>) => {
 			children.push(childStatus);
-			childStatus.subscribe(onChildUpdate);
+			let initial = true;
+			childStatus.subscribe(() => {
+				if (initial && get(childStatus) === Status.Blank) {
+					initial = false;
+					childVersion += 1;
+					return;
+				}
+				initial = false;
+				onChildUpdate();
+			});
 		},
 		getFixed: () => effectiveFixed
 	};

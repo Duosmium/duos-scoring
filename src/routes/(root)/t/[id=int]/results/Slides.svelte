@@ -92,21 +92,31 @@
 
 	let previewInitId = 0;
 	let previewInitialized = $state(false);
+	let skipNextPreviewEffect = false;
 	async function initializeSlidesPreview() {
 		const initId = ++previewInitId;
 		previewInitialized = false;
+		slidesURL = '';
 		const sciolyff = generateSciolyFF();
 		const bg = (await getColor(sciolyff)) || '#1f1b35';
 		const img = await getImage(sciolyff);
 		if (initId !== previewInitId || !showSlidesPreview) return;
 		themeBgColor = bg;
 		defaultImage = img;
+		const url = await generatePdf(sciolyff, undefined, currentSettings());
+		if (initId !== previewInitId || !showSlidesPreview) return;
+		slidesURL = url;
+		skipNextPreviewEffect = true;
 		previewInitialized = true;
 	}
 
 	$effect(() => {
 		if (!showSlidesPreview || !previewInitialized) return;
 		const settings = currentSettings();
+		if (skipNextPreviewEffect) {
+			skipNextPreviewEffect = false;
+			return;
+		}
 		let cancelled = false;
 		generatePdf(generateSciolyFF(), undefined, settings).then((url) => {
 			if (!cancelled) slidesURL = url;
@@ -185,8 +195,11 @@
 		batchIndex = data.batches.length;
 	};
 
+	let presentationSeq = 0;
+
 	export async function startPresentation(events: bigint[]) {
 		if (!viewer) return;
+		const seq = ++presentationSeq;
 		const sciolyff = generateSciolyFF(events);
 		const slides = await generatePdf(
 			sciolyff,
@@ -194,13 +207,20 @@
 			currentSettings(false),
 			['intro', 'events']
 		);
+		if (seq !== presentationSeq) return;
 		await viewer.appendPdf(slides);
+		if (seq !== presentationSeq) return;
 		viewer.enterFullScreen();
 
 		const resp = await fetch(`/t/${page.params.id}/results/slides`, {
 			method: 'PUT',
 			body: JSON.stringify({ events: events.map((e) => e.toString()) })
 		});
+		if (!resp.ok) {
+			await invalidateAll();
+			return;
+		}
+		if (seq !== presentationSeq) return;
 		const channelId = await resp.text();
 		batchIndex = 1;
 
@@ -246,6 +266,7 @@
 	}
 
 	export async function stopPresentation() {
+		presentationSeq++;
 		if (broadcastChannel) {
 			broadcastChannel.unsubscribe();
 			broadcastChannel = undefined;

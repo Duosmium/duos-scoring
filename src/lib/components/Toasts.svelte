@@ -100,7 +100,7 @@
 			<span>{message.text}</span>
 			<button
 				type="button"
-				class="btn btn-ghost btn-xs btn-square -my-1 -mr-1 ml-auto"
+				class="btn btn-xs btn-square -my-1 -mr-1 ml-auto border-0 bg-transparent text-current shadow-none hover:bg-current/15"
 				aria-label="Close"
 				onclick={() => dismissToast(message.id)}
 			>
