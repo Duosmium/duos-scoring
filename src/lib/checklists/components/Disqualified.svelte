@@ -3,18 +3,30 @@
 	import TF from './questions/TF.svelte';
 	import { Status, type CheckboxValue } from './Checkbox.svelte';
 
-	export let status: ScoreStatus;
+	interface Props {
+		status: ScoreStatus;
+		checked?: boolean;
+	}
 
-	let checkbox: CheckboxValue;
-	export let checked: boolean = status === 'DISQUALIFICATION';
+	let { status, checked = $bindable(false) }: Props = $props();
 
-	$: checked = $checkbox === Status.True;
+	let checkbox = $state<CheckboxValue>();
 
-	const highlightFunction = (status: Status | undefined) => {
-		if (status === 'True') {
+	$effect(() => {
+		if (!checkbox) {
+			checked = status === 'DISQUALIFICATION';
+			return;
+		}
+		return checkbox.subscribe((val) => {
+			checked = val === Status.True;
+		});
+	});
+
+	const highlightFunction = (val: Status | undefined) => {
+		if (val === 'True') {
 			return 'red';
 		}
-		if (status === 'False') {
+		if (val === 'False') {
 			return 'green';
 		}
 		return 'gray';

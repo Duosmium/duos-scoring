@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { Modal } from 'flowbite-svelte';
-
-	import { page } from '$app/stores';
+	import Modal from '$lib/components/Modal.svelte';
+	import { invalidateAll } from '$app/navigation';
+	import { page } from '$app/state';
 	import {
 		generatePdf,
 		getColor,
@@ -12,43 +12,53 @@
 	import type { Slides, Tournament } from '$drizzle/types';
 	import FullscreenPdf from '$lib/components/FullscreenPdf.svelte';
 	import type { RealtimeChannel } from '@supabase/supabase-js';
+	import { addToastMessage } from '$lib/components/Toasts.svelte';
 	import { sendData } from '../helpers';
 
-	export let tournament: Tournament;
-	export let generateFilename: (tournament: Tournament) => string;
-	export let generateSciolyFF: (events?: bigint[]) => string;
+	let {
+		tournament,
+		generateFilename,
+		generateSciolyFF
+	}: {
+		tournament: Tournament;
+		generateFilename: (tournament: Tournament) => string;
+		generateSciolyFF: (events?: bigint[]) => string;
+	} = $props();
 
-	let tournamentLogo = '';
-	let tournamentLogoDimensions = [0, 0] as [number, number];
-	let logoTextHeight = 1;
-	let logoAwardsHeight = 1;
-	let sidebarLineHeight = 0.5;
-	let dividerOffset = 10;
-	let titleFontSize = 48;
-	let headerFontSize = 32;
-	let sidebarFontSize = 16;
-	let teamFontSize = 36;
-	let teamLineHeight = 1.25;
-	let themeBgColor = '#1f1b35';
-	let themeTextColor = '#f5f5f5';
-	let bgColor = '#fafafa';
-	let textColor = '#212121';
-	let headerTextColor = '#353535';
-	let randomOrder = false;
-	let combineTracks = false;
-	let separateTracks = false;
-	let overallSchools = true;
-	let overallPoints = true;
-	let exhibitionMedals = false;
-	let eventsOnly = false;
-	let defaultImage: [string, [number, number]] | undefined = undefined;
-	let tournamentUrl =
+	let tournamentLogo = $state('');
+	let tournamentLogoDimensions = $state<[number, number]>([0, 0]);
+	let logoTextHeight = $state(1);
+	let logoAwardsHeight = $state(1);
+	let sidebarLineHeight = $state(0.5);
+	let dividerOffset = $state(10);
+	let titleFontSize = $state(48);
+	let headerFontSize = $state(32);
+	let sidebarFontSize = $state(16);
+	let teamFontSize = $state(36);
+	let teamLineHeight = $state(1.25);
+	let themeBgColor = $state('#1f1b35');
+	let themeTextColor = $state('#f5f5f5');
+	let bgColor = $state('#fafafa');
+	let textColor = $state('#212121');
+	let headerTextColor = $state('#353535');
+	let randomOrder = $state(false);
+	let combineTracks = $state(false);
+	let separateTracks = $state(false);
+	let overallSchools = $state(true);
+	let overallPoints = $state(true);
+	let exhibitionMedals = $state(false);
+	let eventsOnly = $state(false);
+	let defaultImage = $state<[string, [number, number]] | undefined>(undefined);
+	// svelte-ignore state_referenced_locally
+	let tournamentUrl = $state(
 		'https://www.duosmium.org/results/' +
-		generateFilename(tournament).trim() +
-		'/';
-	let qrCode = true;
-	let showSlidesPreview = false;
-	let slidesURL = '';
+			generateFilename(tournament).trim() +
+			'/'
+	);
+	let qrCode = $state(true);
+	let showSlidesPreview = $state(false);
+	let slidesURL = $state('');
+
 	const currentSettings = (preview = true) => ({
 		tournamentLogo: tournamentLogo || defaultImage?.[0] || '',
 		tournamentLogoDimensions:
@@ -80,104 +90,93 @@
 		tournamentUrl,
 		qrCode
 	});
+
+	let previewInitId = 0;
+	let previewInitialized = $state(false);
+	let skipNextPreviewEffect = false;
+	let previewPromise = $state<Promise<void> | null>(null);
 	async function initializeSlidesPreview() {
+		const initId = ++previewInitId;
+		previewInitialized = false;
+		slidesURL = '';
 		const sciolyff = generateSciolyFF();
-
-		themeBgColor = (await getColor(sciolyff)) || '#1f1b35';
-		defaultImage = await getImage(sciolyff);
-
-		slidesURL = await generatePdf(sciolyff, undefined, currentSettings());
+		const bg = (await getColor(sciolyff)) || '#1f1b35';
+		const img = await getImage(sciolyff);
+		if (initId !== previewInitId || !showSlidesPreview) return;
+		themeBgColor = bg;
+		defaultImage = img;
+		const url = await generatePdf(sciolyff, undefined, currentSettings());
+		if (initId !== previewInitId || !showSlidesPreview) return;
+		slidesURL = url;
+		skipNextPreviewEffect = true;
+		previewInitialized = true;
 	}
-	$: {
-		let _ = {
-			tournamentLogo: tournamentLogo || defaultImage?.[0] || '',
-			tournamentLogoDimensions:
-				!tournamentLogo && defaultImage
-					? defaultImage[1]
-					: tournamentLogoDimensions,
-			logoTextHeight,
-			logoAwardsHeight,
-			sidebarLineHeight,
-			dividerOffset,
-			titleFontSize,
-			headerFontSize,
-			sidebarFontSize,
-			teamFontSize,
-			teamLineHeight,
-			themeBgColor,
-			themeTextColor,
-			bgColor,
-			textColor,
-			headerTextColor,
-			randomOrder,
-			combineTracks,
-			separateTracks,
-			overallSchools,
-			overallPoints,
-			exhibitionMedals,
-			eventsOnly,
-			tournamentUrl,
-			qrCode
-		};
-		if (showSlidesPreview) {
-			generatePdf(generateSciolyFF(), undefined, currentSettings()).then(
-				(url) => {
-					slidesURL = url;
-				}
-			);
+
+	function resetPreviewState() {
+		previewInitId++;
+		previewInitialized = false;
+		skipNextPreviewEffect = false;
+		previewPromise = null;
+	}
+
+	$effect(() => {
+		if (!showSlidesPreview || !previewInitialized) return;
+		const settings = currentSettings();
+		if (skipNextPreviewEffect) {
+			skipNextPreviewEffect = false;
+			return;
 		}
-	}
-
-	function saveSlidesSettings() {
-		sendData({
-			method: 'PATCH',
-			body: currentSettings(),
-			path: `/t/${$page.params.id}/results/slides`,
-			msgs: {
-				info: 'Saving settings...',
-				success: 'Settings saved!',
-				error: 'Failed to save settings!'
-			}
+		let cancelled = false;
+		generatePdf(generateSciolyFF(), undefined, settings).then((url) => {
+			if (!cancelled) slidesURL = url;
 		});
-	}
+		return () => {
+			cancelled = true;
+		};
+	});
 
-	let showPrintable = false;
-	let reversePrintable = true;
-	let printableHtml = '';
-	$: {
-		if (showPrintable) {
-			printableHtml = printable(generateSciolyFF(), '', {
-				combineTracks,
-				separateTracks,
-				overallSchools,
-				reverse: reversePrintable,
-				contentOnly: false
-			});
+	let showPrintable = $state(false);
+	let reversePrintable = $state(true);
+	let printableHtml = $derived(
+		showPrintable
+			? printable(generateSciolyFF(), '', {
+					combineTracks,
+					separateTracks,
+					overallSchools,
+					reverse: reversePrintable,
+					contentOnly: false
+				})
+			: ''
+	);
+
+	export function setPrintable(value: boolean) {
+		showPrintable = value;
+	}
+	export function setPreview(value: boolean) {
+		showSlidesPreview = value;
+		if (value) {
+			previewPromise = initializeSlidesPreview();
+		} else {
+			resetPreviewState();
 		}
 	}
-
-	export const setPrintable = (value: boolean) => {
-		showPrintable = value;
-	};
-	export const setPreview = (value: boolean) => {
-		showSlidesPreview = value;
-	};
 
 	let broadcastChannel: RealtimeChannel | undefined;
-	let viewer: FullscreenPdf;
+	let viewer = $state<FullscreenPdf | undefined>();
 	let batchIndex = 0;
+
 	const fetchLatestBatches = async () => {
-		const resp = await fetch(`/t/${$page.params.id}/results/slides`);
+		const resp = await fetch(`/t/${page.params.id}/results/slides`);
 		const data: Slides = await resp.json();
 
-		if (!data.batches || data.batches?.length <= batchIndex) return;
+		if (!data.batches || data.batches.length <= batchIndex) return;
 
 		const events = data.batches
 			.slice(batchIndex, data.done ? -1 : undefined)
 			.flat()
 			.map((e) => BigInt(e));
 
-		if (events.length > 0) {
+		if (events.length > 0 && viewer) {
 			const sciolyff = generateSciolyFF(events);
 			const slides = await generatePdf(
 				sciolyff,
@@ -187,7 +186,7 @@
 			);
 			await viewer.appendPdf(slides);
 		}
-		if (data.done) {
+		if (data.done && viewer) {
 			const sciolyff = generateSciolyFF([]);
 			const slides = await generatePdf(
 				sciolyff,
@@ -199,7 +198,7 @@
 		}
 
 		if (!broadcastChannel && data.channelId) {
-			broadcastChannel = $page.data.supabase!.channel(data.channelId);
+			broadcastChannel = page.data.supabase!.channel(data.channelId);
 			broadcastChannel
 				.on('broadcast', { event: 'update' }, () => {
 					fetchLatestBatches();
@@ -210,7 +209,11 @@
 		batchIndex = data.batches.length;
 	};
 
-	export const startPresentation = async (events: bigint[]) => {
+	let presentationSeq = 0;
+
+	export async function startPresentation(events: bigint[]) {
+		if (!viewer) return;
+		const seq = ++presentationSeq;
 		const sciolyff = generateSciolyFF(events);
 		const slides = await generatePdf(
 			sciolyff,
@@ -218,25 +221,46 @@
 			currentSettings(false),
 			['intro', 'events']
 		);
-		await viewer.appendPdf(slides);
-		viewer.enterFullScreen();
+		if (seq !== presentationSeq) return;
 
-		const resp = await fetch(`/t/${$page.params.id}/results/slides`, {
+		const resp = await fetch(`/t/${page.params.id}/results/slides`, {
 			method: 'PUT',
 			body: JSON.stringify({ events: events.map((e) => e.toString()) })
 		});
+		if (seq !== presentationSeq) {
+			if (resp.ok) {
+				await fetch(`/t/${page.params.id}/results/slides`, {
+					method: 'DELETE',
+					body: '{}'
+				});
+				await invalidateAll();
+			}
+			return;
+		}
+		if (!resp.ok) {
+			addToastMessage('Failed to start presentation!', 'error');
+			await invalidateAll();
+			return;
+		}
 		const channelId = await resp.text();
 		batchIndex = 1;
 
-		broadcastChannel = $page.data.supabase!.channel(channelId);
+		broadcastChannel = page.data.supabase!.channel(channelId);
 		broadcastChannel
 			.on('broadcast', { event: 'update' }, () => {
 				fetchLatestBatches();
 			})
 			.subscribe();
-	};
 
-	export const resumePresentation = async () => {
+		await viewer.appendPdf(slides);
+		if (seq !== presentationSeq) return;
+		viewer.enterFullScreen();
+
+		await invalidateAll();
+	}
+
+	export async function resumePresentation() {
+		if (!viewer) return;
 		if (!broadcastChannel) {
 			const intro = await generatePdf(
 				generateSciolyFF([]),
@@ -248,222 +272,302 @@
 			fetchLatestBatches();
 		}
 		viewer.enterFullScreen();
-	};
+	}
 
-	export const addBatch = async (events: bigint[], done?: boolean) => {
+	export async function addBatch(events: bigint[], done?: boolean) {
 		if (currentSettings().randomOrder) {
 			shuffleArray(events);
 		}
 		sendData({
 			method: 'PUT',
 			body: { events: events.map((e) => e.toString()), done },
-			path: `/t/${$page.params.id}/results/slides`,
+			path: `/t/${page.params.id}/results/slides`,
 			msgs: {
 				info: 'Pushing events...',
 				success: 'Events pushed!',
 				error: 'Failed to push events!'
 			}
 		});
-	};
+	}
 
-	export const stopPresentation = async () => {
+	export async function stopPresentation() {
+		presentationSeq++;
 		if (broadcastChannel) {
 			broadcastChannel.unsubscribe();
 			broadcastChannel = undefined;
 		}
-		sendData({
+		await sendData({
 			method: 'DELETE',
-			path: `/t/${$page.params.id}/results/slides`,
+			path: `/t/${page.params.id}/results/slides`,
 			body: {},
 			msgs: {
 				info: 'Stopping presentation...',
 				success: 'Presentation stopped!',
 				error: 'Failed to stop presentation!'
 			}
-		}).then(() => {
-			batchIndex = 0;
 		});
-	};
+		batchIndex = 0;
+	}
 </script>
 
 <Modal
 	title="Slides Preview"
 	bind:open={showSlidesPreview}
-	autoclose
-	outsideclose
 	size="xl"
+	onclose={resetPreviewState}
 >
-	{#await initializeSlidesPreview()}
-		<div class="grid place-items-center h-60">
-			<span class="flex items-center">
-				<svg
-					class="animate-spin mr-2 fill-black dark:fill-white"
-					width="24"
-					height="24"
-					viewBox="0 0 24 24"
-					xmlns="http://www.w3.org/2000/svg"
-					><path
-						d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,19a8,8,0,1,1,8-8A8,8,0,0,1,12,20Z"
-						opacity=".25"
-					/><path
-						d="M10.14,1.16a11,11,0,0,0-9,8.92A1.59,1.59,0,0,0,2.46,12,1.52,1.52,0,0,0,4.11,10.7a8,8,0,0,1,6.66-6.61A1.42,1.42,0,0,0,12,2.69h0A1.57,1.57,0,0,0,10.14,1.16Z"
-					/></svg
-				><span>Loading...</span>
-			</span>
-		</div>
-	{:then _}
-		<details>
-			<summary>Settings</summary>
-			<label>
-				Theme Background Color:
-				<input type="color" bind:value={themeBgColor} />
-			</label>
-			<label>
-				Theme Text Color:
-				<input type="color" bind:value={themeTextColor} />
-			</label>
-			<label>
-				Tournament Logo:
-				<input type="file" id="tournamentLogo" accept="image/png,image/jpeg" />
-			</label>
-			<label>
-				Clear Logo:
-				<button id="clearLogo">Clear</button>
-			</label>
-			<label>
-				Enable QR code for full results:
-				<input type="checkbox" id="qrCode" bind:checked={qrCode} />
-			</label>
+	{#if previewPromise}
+		{#await previewPromise}
+			<div class="grid h-60 place-items-center">
+				<span class="flex items-center gap-2">
+					<span class="loading loading-spinner loading-md"></span>
+					<span>Loading...</span>
+				</span>
+			</div>
+		{:then}
+		<details class="mb-4">
+			<summary class="cursor-pointer font-medium">Settings</summary>
+			<div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+				<label class="flex items-center gap-2">
+					Theme Background Color:
+					<input type="color" bind:value={themeBgColor} />
+				</label>
+				<label class="flex items-center gap-2">
+					Theme Text Color:
+					<input type="color" bind:value={themeTextColor} />
+				</label>
+				<label class="flex flex-col gap-1">
+					Tournament Logo:
+					<input
+						type="file"
+						class="file-input file-input-sm"
+						id="tournamentLogo"
+						accept="image/png,image/jpeg"
+					/>
+				</label>
+				<label class="flex items-center gap-2">
+					Clear Logo:
+					<button
+						type="button"
+						class="btn btn-sm btn-outline"
+						id="clearLogo"
+						onclick={() => {
+							tournamentLogo = '';
+						}}
+					>
+						Clear
+					</button>
+				</label>
+				<label class="flex cursor-pointer items-center gap-2">
+					<input
+						type="checkbox"
+						class="checkbox checkbox-primary checkbox-sm"
+						id="qrCode"
+						bind:checked={qrCode}
+					/>
+					Enable QR code for full results
+				</label>
+			</div>
 
-			<details>
-				<summary>Advanced</summary>
-				<label>
-					Include Event Slides Only:
-					<input type="checkbox" bind:checked={eventsOnly} />
-				</label>
-				<label>
-					Shuffle Event Order:
-					<input type="checkbox" bind:checked={randomOrder} />
-				</label>
-				<label>
-					Score Tracks Together:
-					<input type="checkbox" bind:checked={combineTracks} />
-				</label>
-				<label>
-					Group Events By Track:
-					<input type="checkbox" bind:checked={separateTracks} />
-				</label>
-				<label>
-					Rank Overall by Schools:
-					<input type="checkbox" bind:checked={overallSchools} />
-				</label>
-				<label>
-					Display Overall Point Totals:
-					<input type="checkbox" bind:checked={overallPoints} />
-				</label>
-				<label>
-					Award medals to exhibition teams:
-					<input type="checkbox" bind:checked={exhibitionMedals} />
-				</label>
+			<details class="mt-3">
+				<summary class="cursor-pointer font-medium">Advanced</summary>
+				<div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+					<label class="flex cursor-pointer items-center gap-2">
+						<input
+							type="checkbox"
+							class="checkbox checkbox-primary checkbox-sm"
+							bind:checked={eventsOnly}
+						/>
+						Include Event Slides Only
+					</label>
+					<label class="flex cursor-pointer items-center gap-2">
+						<input
+							type="checkbox"
+							class="checkbox checkbox-primary checkbox-sm"
+							bind:checked={randomOrder}
+						/>
+						Shuffle Event Order
+					</label>
+					<label class="flex cursor-pointer items-center gap-2">
+						<input
+							type="checkbox"
+							class="checkbox checkbox-primary checkbox-sm"
+							bind:checked={combineTracks}
+						/>
+						Score Tracks Together
+					</label>
+					<label class="flex cursor-pointer items-center gap-2">
+						<input
+							type="checkbox"
+							class="checkbox checkbox-primary checkbox-sm"
+							bind:checked={separateTracks}
+						/>
+						Group Events By Track
+					</label>
+					<label class="flex cursor-pointer items-center gap-2">
+						<input
+							type="checkbox"
+							class="checkbox checkbox-primary checkbox-sm"
+							bind:checked={overallSchools}
+						/>
+						Rank Overall by Schools
+					</label>
+					<label class="flex cursor-pointer items-center gap-2">
+						<input
+							type="checkbox"
+							class="checkbox checkbox-primary checkbox-sm"
+							bind:checked={overallPoints}
+						/>
+						Display Overall Point Totals
+					</label>
+					<label class="flex cursor-pointer items-center gap-2">
+						<input
+							type="checkbox"
+							class="checkbox checkbox-primary checkbox-sm"
+							bind:checked={exhibitionMedals}
+						/>
+						Award medals to exhibition teams
+					</label>
 
-				<label>
-					Header Text Color:
-					<input type="color" bind:value={headerTextColor} />
-				</label>
-				<label>
-					Text Color:
-					<input type="color" bind:value={textColor} />
-				</label>
-				<label>
-					Background Color:
-					<input type="color" bind:value={bgColor} />
-				</label>
-				<label>
-					Logo Height (Text Slides):
-					<input type="number" bind:value={logoTextHeight} />
-				</label>
-				<label>
-					Logo Height (Placement Slides):
-					<input type="number" bind:value={logoAwardsHeight} />
-				</label>
-				<label>
-					Title Font Size:
-					<input type="number" bind:value={titleFontSize} />
-				</label>
-				<label>
-					Header Font Size:
-					<input type="number" bind:value={headerFontSize} />
-				</label>
-				<label>
-					Sidebar Font Size:
-					<input type="number" bind:value={sidebarFontSize} />
-				</label>
-				<label>
-					Sidebar Line Height:
-					<input type="number" bind:value={sidebarLineHeight} />
-				</label>
-				<label>
-					Team Font Size:
-					<input type="number" bind:value={teamFontSize} />
-				</label>
-				<label>
-					Team Line Height:
-					<input type="number" bind:value={teamLineHeight} />
-				</label>
-				<label>
-					Divider Offset:
-					<input type="number" bind:value={dividerOffset} />
-				</label>
+					<label class="flex items-center gap-2">
+						Header Text Color:
+						<input type="color" bind:value={headerTextColor} />
+					</label>
+					<label class="flex items-center gap-2">
+						Text Color:
+						<input type="color" bind:value={textColor} />
+					</label>
+					<label class="flex items-center gap-2">
+						Background Color:
+						<input type="color" bind:value={bgColor} />
+					</label>
+					<label class="flex items-center justify-between gap-2">
+						Logo Height (Text Slides):
+						<input
+							class="input input-sm w-24"
+							type="number"
+							bind:value={logoTextHeight}
+						/>
+					</label>
+					<label class="flex items-center justify-between gap-2">
+						Logo Height (Placement Slides):
+						<input
+							class="input input-sm w-24"
+							type="number"
+							bind:value={logoAwardsHeight}
+						/>
+					</label>
+					<label class="flex items-center justify-between gap-2">
+						Title Font Size:
+						<input
+							class="input input-sm w-24"
+							type="number"
+							bind:value={titleFontSize}
+						/>
+					</label>
+					<label class="flex items-center justify-between gap-2">
+						Header Font Size:
+						<input
+							class="input input-sm w-24"
+							type="number"
+							bind:value={headerFontSize}
+						/>
+					</label>
+					<label class="flex items-center justify-between gap-2">
+						Sidebar Font Size:
+						<input
+							class="input input-sm w-24"
+							type="number"
+							bind:value={sidebarFontSize}
+						/>
+					</label>
+					<label class="flex items-center justify-between gap-2">
+						Sidebar Line Height:
+						<input
+							class="input input-sm w-24"
+							type="number"
+							bind:value={sidebarLineHeight}
+						/>
+					</label>
+					<label class="flex items-center justify-between gap-2">
+						Team Font Size:
+						<input
+							class="input input-sm w-24"
+							type="number"
+							bind:value={teamFontSize}
+						/>
+					</label>
+					<label class="flex items-center justify-between gap-2">
+						Team Line Height:
+						<input
+							class="input input-sm w-24"
+							type="number"
+							bind:value={teamLineHeight}
+						/>
+					</label>
+					<label class="flex items-center justify-between gap-2">
+						Divider Offset:
+						<input
+							class="input input-sm w-24"
+							type="number"
+							bind:value={dividerOffset}
+						/>
+					</label>
+				</div>
 			</details>
 		</details>
 		<iframe
 			title="Slides Preview"
-			class="w-full h-[calc(100vh-200px)]"
+			class="h-[calc(100vh-200px)] w-full"
 			src={slidesURL}
-		/>
-	{/await}
+		></iframe>
+		{/await}
+	{/if}
 </Modal>
 
-<Modal
-	title="Printable Medals List"
-	bind:open={showPrintable}
-	autoclose
-	outsideclose
-	size="xl"
->
-	<details>
-		<summary>Settings</summary>
-		<label
-			>Rank Overall By Schools:
-			<input type="checkbox" bind:checked={overallSchools} />
-		</label>
-		<label
-			>Score Tracks Together:
-			<input type="checkbox" bind:checked={combineTracks} />
-		</label>
-		<label
-			>Group Events By Track:
-			<input type="checkbox" bind:checked={separateTracks} />
-		</label>
-		<label
-			>Reverse Medal Order:
-			<input type="checkbox" bind:checked={reversePrintable} />
-		</label>
+<Modal title="Printable Medals List" bind:open={showPrintable} size="2xl">
+	<details class="mb-4">
+		<summary class="cursor-pointer font-medium">Settings</summary>
+		<div class="mt-2 flex flex-wrap gap-4">
+			<label class="flex cursor-pointer items-center gap-2">
+				<input
+					type="checkbox"
+					class="checkbox checkbox-primary checkbox-sm"
+					bind:checked={overallSchools}
+				/>
+				Rank Overall By Schools
+			</label>
+			<label class="flex cursor-pointer items-center gap-2">
+				<input
+					type="checkbox"
+					class="checkbox checkbox-primary checkbox-sm"
+					bind:checked={combineTracks}
+				/>
+				Score Tracks Together
+			</label>
+			<label class="flex cursor-pointer items-center gap-2">
+				<input
+					type="checkbox"
+					class="checkbox checkbox-primary checkbox-sm"
+					bind:checked={separateTracks}
+				/>
+				Group Events By Track
+			</label>
+			<label class="flex cursor-pointer items-center gap-2">
+				<input
+					type="checkbox"
+					class="checkbox checkbox-primary checkbox-sm"
+					bind:checked={reversePrintable}
+				/>
+				Reverse Medal Order
+			</label>
+		</div>
 	</details>
 	<iframe
 		title="Printable Medals List"
-		class="w-full h-[calc(100vh-200px)]"
+		class="h-[calc(100vh-200px)] w-full"
 		srcdoc={printableHtml}
-	/>
+	></iframe>
 </Modal>
 
-<FullscreenPdf bind:this={viewer}></FullscreenPdf>
-
-<style>
-	label {
-		display: block;
-	}
-	summary {
-		cursor: pointer;
-	}
-</style>
+<FullscreenPdf bind:this={viewer} />

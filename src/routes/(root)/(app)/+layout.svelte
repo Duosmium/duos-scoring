@@ -1,21 +1,22 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
+	import { resolve } from '$app/paths';
 	import type { LayoutData } from './$types';
-	import { NavLi, NavBrand } from 'flowbite-svelte';
 	import Toasts from '$lib/components/Toasts.svelte';
 	import Navigation from '$lib/components/Navigation.svelte';
 
-	export let data: LayoutData;
+	let { data, children }: { data: LayoutData; children?: Snippet } = $props();
 </script>
 
 <Navigation user={data.user} session={data.session}>
-	<svelte:fragment slot="links">
-		<NavLi href="/dashboard">My Tournaments</NavLi>
-		<NavLi href="/new">Create Tournament</NavLi>
-	</svelte:fragment>
+	{#snippet links()}
+		<li><a href={resolve('/dashboard')}>My Tournaments</a></li>
+		<li><a href={resolve('/new')}>Create Tournament</a></li>
+	{/snippet}
 </Navigation>
 
-<main class="px-6 py-12 w-full mx-auto xl:max-w-7xl">
-	<slot />
+<main class="mx-auto w-full px-6 py-12 xl:max-w-7xl">
+	{@render children?.()}
 </main>
 
 <Toasts />

@@ -1,4 +1,5 @@
 import { sveltekit } from '@sveltejs/kit/vite';
+import tailwindcss from '@tailwindcss/vite';
 import { sentrySvelteKit } from '@sentry/sveltekit';
 import { defineConfig } from 'vite';
 
@@ -12,17 +13,20 @@ export default defineConfig({
 				telemetry: false
 			}
 		}),
+		tailwindcss(),
 		sveltekit()
 	],
 	build: {
 		target: 'es2022'
 	},
-	esbuild: {
+	oxc: {
 		target: 'es2022'
 	},
-	optimizeDeps: {
-		esbuildOptions: {
-			target: 'es2022'
+	css: {
+		preprocessorOptions: {
+			scss: {
+				loadPaths: ['node_modules']
+			}
 		}
 	}
 });

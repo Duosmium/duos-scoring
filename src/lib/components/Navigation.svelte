@@ -1,128 +1,182 @@
 <script lang="ts">
 	import type { Session } from '@supabase/supabase-js';
-	import {
-		Avatar,
-		Dropdown,
-		DropdownHeader,
-		DropdownItem,
-		DropdownDivider,
-		Navbar,
-		NavBrand,
-		NavLi,
-		NavUl,
-		NavHamburger
-	} from 'flowbite-svelte';
-	import { sineIn } from 'svelte/easing';
+	import type { Snippet } from 'svelte';
+	import { onNavigate } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import Avatar from './Avatar.svelte';
+	import { popoverFallback } from './popoverFallback';
 
-	let navHidden = true;
+	let {
+		user,
+		session,
+		brand,
+		links
+	}: {
+		user: App.Locals['user'] | null;
+		session: Session | null;
+		brand?: Snippet;
+		links?: Snippet;
+	} = $props();
 
-	const handleClick = (e: MouseEvent) => {
-		if ((e.target as HTMLElement).nodeName === 'A') {
-			navHidden = true;
-		}
-	};
+	let navMenu: HTMLUListElement | undefined = $state();
+	let userMenu: HTMLUListElement | undefined = $state();
 
-	export let user: App.Locals['user'] | null;
-	export let session: Session | null;
+	function closeOnLinkClick(el: HTMLUListElement) {
+		const handler = (e: MouseEvent) => {
+			if ((e.target as HTMLElement | null)?.closest('a')) {
+				el.hidePopover?.();
+			}
+		};
+		el.addEventListener('click', handler);
+		return () => el.removeEventListener('click', handler);
+	}
+
+	onNavigate(() => {
+		navMenu?.hidePopover?.();
+		userMenu?.hidePopover?.();
+	});
 </script>
 
-<Navbar
-	let:hidden
-	let:toggle
-	class="py-4 mb-4 fixed top-3 z-30 px-0 sm:px-0 "
-	fluid={true}
+<div
+	class="bg-base-100/95 border-base-300/60 fixed top-3 right-0 left-0 z-30 border-b backdrop-blur"
 >
-	<div
-		class="mx-auto flex flex-wrap justify-between items-center xl:max-w-7xl w-full px-6"
-	>
-		<div class="flex justify-between items-center w-full lg:w-fit">
-			<NavBrand href={user && session ? '/dashboard' : '/'}>
-				<span
-					class="self-center text-xl font-semibold dark:text-white flex items-center"
+	<div class="navbar mx-auto w-full px-6 py-4 lg:py-7 xl:max-w-7xl">
+		<div class="navbar-start w-auto flex-1 gap-2">
+			<div class="brand flex items-center gap-2 overflow-hidden">
+				<a
+					class="logo shrink-0"
+					href={resolve(user && session ? '/dashboard' : '/')}
 				>
-					<span class="min-w-fit">
-						<img
-							class="h-12 mr-2 dark:hidden inline-block"
-							src="/assets/logo_dark.png"
-							alt="Duosmium Logo"
-						/>
-						<img
-							class="h-12 mr-2 dark:inline-block hidden"
-							src="/assets/logo_light.png"
-							alt="Duosmium Logo"
-						/>
-					</span>
-					<slot name="brand">
-						<span class="text-ellipsis overflow-hidden">Duosmium Scoring</span>
-					</slot>
-				</span>
-			</NavBrand>
-			<NavHamburger
-				onClick={() => {
-					toggle();
-					navHidden = hidden;
-				}}
-				class="md:block lg:hidden"
-			/>
-		</div>
-		<NavUl
-			slideParams={{ delay: 0, duration: 100, easing: sineIn }}
-			on:click={handleClick}
-			hidden={navHidden}
-			divClass="w-full lg:block lg:w-auto"
-			ulClass="flex flex-col p-4 mt-4 lg:flex-row lg:space-x-4 xl:space-x-8 lg:mt-0 lg:text-md lg:font-medium items-baseline"
-			nonActiveClass="md:py-2 md:px-3 lg:p-0 text-gray-700 hover:bg-gray-100 lg:hover:bg-transparent lg:border-0 lg:hover:text-primary-700 dark:text-gray-400 lg:dark:hover:text-white dark:hover:bg-gray-700 dark:hover:text-white lg:dark:hover:bg-transparent"
-		>
-			<slot name="links" />
-			{#if user && session}
-				<NavLi class="lg:block hidden"
-					><Avatar id="user-drop" class="cursor-pointer"
-						>{user.name
-							.split(' ')
-							.map((w) => w[0])
-							.join('')
-							.toUpperCase()}</Avatar
+					<img
+						class="inline-block h-12 dark:hidden"
+						src="/assets/logo_dark.png"
+						alt="Duosmium Logo"
+					/>
+					<img
+						class="hidden h-12 dark:inline-block"
+						src="/assets/logo_light.png"
+						alt="Duosmium Logo"
+					/>
+				</a>
+				{#if brand}
+					<div
+						class="overflow-hidden text-xl font-semibold text-ellipsis whitespace-nowrap"
 					>
-					<Dropdown triggeredBy="#user-drop">
-						<DropdownHeader>
-							<span class="block text-sm"> {user.name} </span>
-							<span class="block truncate text-sm font-medium">
-								{user.email}
-							</span>
-						</DropdownHeader>
-						<DropdownItem href="/dashboard">Dashboard</DropdownItem>
-						<DropdownItem href="/settings">Settings</DropdownItem>
-						<DropdownDivider />
-						<DropdownItem href="/logout">Sign Out</DropdownItem>
-					</Dropdown></NavLi
-				>
-				<div
-					class="w-full my-2 lg:hidden border border-gray-600 dark:border-gray-400"
-				/>
-				<div class="lg:hidden">
-					<NavLi href="/dashboard">Dashboard</NavLi>
-				</div>
-				<div class="lg:hidden">
-					<NavLi href="/settings">Settings</NavLi>
-				</div>
-				<div
-					class="w-full my-2 lg:hidden border border-gray-600 dark:border-gray-400"
-				/>
-				<div class="lg:hidden">
-					<NavLi href="/logout">Sign Out</NavLi>
-				</div>
-			{:else}
-				<div
-					class="w-full my-2 lg:hidden border border-gray-600 dark:border-gray-400"
-				/>
-				<NavLi
-					href="/login"
-					nonActiveClass="bg-indigo-700 text-slate-100 md:py-2 md:px-3 block"
-					>Sign In</NavLi
-				>
-			{/if}
-		</NavUl>
-	</div>
-</Navbar>
+						{@render brand()}
+					</div>
+				{:else}
+					<a
+						class="overflow-hidden text-xl font-semibold text-ellipsis whitespace-nowrap"
+						href={resolve(user && session ? '/dashboard' : '/')}
+					>
+						Duosmium Scoring
+					</a>
+				{/if}
+			</div>
+		</div>
 
-<div class="h-24 lg:h-[116px]"></div>
+		<div class="navbar-end w-auto lg:hidden">
+			<button
+				type="button"
+				class="btn btn-ghost btn-square"
+				popovertarget="mobile-nav-menu"
+				style="anchor-name:--mobile-nav-button"
+				aria-label="Open navigation menu"
+			>
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					class="h-6 w-6"
+					fill="none"
+					viewBox="0 0 24 24"
+					stroke="currentColor"
+					stroke-width="2"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+					/>
+				</svg>
+			</button>
+			<ul
+				class="menu dropdown dropdown-end rounded-box bg-base-200 border-base-300 z-40 mt-2 w-56 border p-2 shadow-lg"
+				popover
+				id="mobile-nav-menu"
+				style="position-anchor:--mobile-nav-button"
+				bind:this={navMenu}
+				{@attach closeOnLinkClick}
+				{@attach popoverFallback}
+			>
+				{@render links?.()}
+				{#if user && session}
+					<li class="border-base-300 my-1 border-t"></li>
+					<li><a href={resolve('/dashboard')}>Dashboard</a></li>
+					<li><a href={resolve('/settings')}>Settings</a></li>
+					<li class="border-base-300 my-1 border-t"></li>
+					<li><a href={resolve('/logout')}>Sign Out</a></li>
+				{:else}
+					<li class="border-base-300 my-1 border-t"></li>
+					<li>
+						<a class="bg-primary text-primary-content" href={resolve('/login')}>
+							Sign In
+						</a>
+					</li>
+				{/if}
+			</ul>
+		</div>
+
+		<div class="navbar-end hidden w-auto items-center gap-5 lg:flex xl:gap-8">
+			<ul
+				class="menu menu-horizontal items-center gap-3 p-0 text-base font-medium xl:gap-6 [&_a]:px-2 [&_a]:py-1"
+			>
+				{@render links?.()}
+			</ul>
+
+			{#if user && session}
+				<button
+					type="button"
+					class="btn btn-circle btn-ghost h-auto min-h-0 w-auto p-0"
+					popovertarget="user-menu"
+					style="anchor-name:--avatar-button"
+					aria-label="Open user menu"
+				>
+					<Avatar name={user.name} size="md" />
+				</button>
+				<ul
+					class="menu dropdown dropdown-end rounded-box bg-base-200 border-base-300 z-40 mt-2 w-56 border p-2 shadow-lg"
+					popover
+					id="user-menu"
+					style="position-anchor:--avatar-button"
+					bind:this={userMenu}
+					{@attach closeOnLinkClick}
+					{@attach popoverFallback}
+				>
+					<li class="menu-title px-3 py-2">
+						<span class="text-base-content block text-sm font-semibold">
+							{user.name}
+						</span>
+						<span
+							class="text-base-content/70 block truncate text-xs font-normal"
+						>
+							{user.email}
+						</span>
+					</li>
+					<li class="border-base-300 my-1 border-t"></li>
+					<li><a href={resolve('/dashboard')}>Dashboard</a></li>
+					<li><a href={resolve('/settings')}>Settings</a></li>
+					<li class="border-base-300 my-1 border-t"></li>
+					<li><a href={resolve('/logout')}>Sign Out</a></li>
+				</ul>
+			{:else}
+				<a
+					class="btn btn-primary btn-sm px-4 text-base"
+					href={resolve('/login')}
+				>
+					Sign In
+				</a>
+			{/if}
+		</div>
+	</div>
+</div>
+
+<div class="h-24 lg:h-[118px]"></div>

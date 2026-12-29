@@ -1,37 +1,55 @@
 <script lang="ts">
-	import { TimelineItem } from 'flowbite-svelte';
+	import type { Snippet } from 'svelte';
 	import { getContext } from 'svelte';
 	import { get, type Writable } from 'svelte/store';
 	import { fade } from 'svelte/transition';
 
-	export let step: number;
-	export let hide: boolean = false;
-	export let fieldCount = 1;
+	let {
+		step,
+		hide = false,
+		fieldCount = 1,
+		title = '',
+		children
+	}: {
+		step: number;
+		hide?: boolean;
+		fieldCount?: number;
+		title?: string;
+		children: Snippet;
+	} = $props();
+
+	let thisStep = $state(0);
 
 	getContext<(() => void)[]>('renumber').push(renumber);
-
-	const children = getContext<Writable<number>>('step');
-	let thisStep: number;
+	const counter = getContext<Writable<number>>('step');
 	renumber();
 
 	function renumber() {
-		thisStep = get(children);
+		thisStep = get(counter);
 		if (!hide) {
-			children.update((v) => v + fieldCount);
+			counter.update((v) => v + fieldCount);
 		}
 	}
 </script>
 
 {#if thisStep <= step && !hide}
-	<div transition:fade>
-		<TimelineItem {...$$props}>
-			<slot />
-		</TimelineItem>
-	</div>
+	<li class="relative pb-8 pl-8" transition:fade>
+		<span
+			class="bg-primary/15 text-primary ring-base-100 absolute top-0.5 -left-3 flex h-6 w-6 items-center justify-center rounded-full ring-4"
+		>
+			<span class="bg-primary h-2.5 w-2.5 rounded-full"></span>
+		</span>
+		{#if title}
+			<h3 class="text-base-content mb-2 text-lg font-semibold">{title}</h3>
+		{/if}
+		{@render children()}
+	</li>
 {/if}
 
 <style lang="postcss">
-	div :global(li:has(.note) > div:first-child) {
-		@apply bg-red-600 dark:bg-red-600 animate-bounce;
+	@reference '#app.css';
+
+	li:has(:global(.note)) > span:first-child {
+		@apply animate-bounce bg-red-600;
 	}
 </style>

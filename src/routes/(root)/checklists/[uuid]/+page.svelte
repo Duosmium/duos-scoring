@@ -2,24 +2,26 @@
 	import checklists from '$lib/checklists';
 	import Head from '$lib/components/Head.svelte';
 
-	export let data;
+	let { data } = $props();
 
-	const ChecklistComponent =
-		checklists[data.score.event.tournament.year]?.[data.score.event.name];
+	let ChecklistComponent = $derived(
+		checklists[data.score.event.tournament.year]?.[data.score.event.name]
+	);
 </script>
 
 <Head
 	title="{data.score.event.tournament.division}{data.score.team.number} - {data
 		.score.event.name} Team Checklist"
-></Head>
+/>
 
-<main class="px-6 py-24 w-full mx-auto xl:max-w-7xl">
-	<svelte:component
-		this={ChecklistComponent}
-		teamNumber={data.score.team.number}
-		teamName={data.score.team.school +
-			(data.score.team.suffix ? ' ' + data.score.team.suffix : '')}
-		checklistData={data.score.checklist}
-		readonly
-	/>
+<main class="mx-auto w-full px-6 py-24 xl:max-w-7xl">
+	{#if ChecklistComponent}
+		<ChecklistComponent
+			teamNumber={data.score.team.number}
+			teamName={data.score.team.school +
+				(data.score.team.suffix ? ' ' + data.score.team.suffix : '')}
+			checklistData={data.score.checklist ?? undefined}
+			readonly
+		/>
+	{/if}
 </main>

@@ -1,4 +1,4 @@
-<script context="module">
+<script lang="ts" module>
 	export const COLORS = {
 		green: 'bg-green-100 dark:bg-green-900 ring-green-500',
 		red: 'bg-red-100 dark:bg-red-900 ring-red-500',
@@ -8,53 +8,77 @@
 </script>
 
 <script lang="ts" generics="Value extends string | number | null | undefined">
-	import { getContext, onMount } from 'svelte';
-	import { writable, type Writable } from 'svelte/store';
+	import { getContext, onMount, untrack, type Snippet } from 'svelte';
+	import { get, writable, type Writable } from 'svelte/store';
 	import type { SectionStatus } from '../Section.svelte';
 	import type { ChecklistState } from '../Checklist.svelte';
 
-	export let rule: string | undefined;
-	export let numberItem: true | undefined;
-
-	export let blank: boolean;
-	export let blankOk: boolean;
-
-	export let value: Value;
-
-	let checklistNumber: number;
-	if (numberItem) {
-		checklistNumber = (getContext('checklistNumbering') as () => number)();
+	interface Props {
+		rule: string | undefined;
+		numberItem: true | undefined;
+		blank: boolean;
+		blankOk: boolean;
+		value: Value;
+		highlightFunction: (value: Value) => keyof typeof COLORS;
+		input?: Snippet;
+		text?: Snippet;
+		subcontent?: Snippet;
 	}
 
+	let {
+		rule,
+		numberItem,
+		blank,
+		blankOk,
+		value = $bindable(),
+		highlightFunction,
+		input,
+		text,
+		subcontent
+	}: Props = $props();
+
+	const checklistNumber: number | undefined = untrack(() => numberItem)
+		? (getContext('checklistNumbering') as () => number)()
+		: undefined;
+
 	const notBlank: Writable<boolean> = writable(false);
-	const sectionStatus: SectionStatus = getContext('sectionParent');
+	const sectionStatus: SectionStatus | undefined = getContext('sectionParent');
 	if (sectionStatus) {
 		sectionStatus.addChild(notBlank);
 	}
-	$: $notBlank = blankOk || !blank;
+	$effect(() => {
+		notBlank.set(blankOk || !blank);
+	});
 
-	export let highlightFunction: (value: Value) => keyof typeof COLORS;
-	$: highlight = COLORS[highlightFunction(value)];
+	const highlight = $derived(COLORS[highlightFunction(value)]);
 
 	const questionKey = (
 		getContext('questionCounter') as () => number
 	)().toString();
 	const checklistState: ChecklistState = getContext('checklistState');
-	let saveState: Writable<Value>;
+	let saveState = $state<Writable<Value>>();
+
 	onMount(() => {
 		if (checklistState.state.has(questionKey)) {
-			saveState = checklistState.state.get(questionKey) as Writable<Value>;
-			value = $saveState;
+			const existing = checklistState.state.get(questionKey) as Writable<Value>;
+			value = get(existing);
+			saveState = existing;
 		} else {
-			saveState = writable(value);
-			checklistState.addState(questionKey, saveState);
+			const created = writable(value);
+			checklistState.addState(questionKey, created);
+			saveState = created;
 		}
 	});
-	$: saveState && ($saveState = value);
+
+	$effect(() => {
+		if (saveState) {
+			saveState.set(value);
+		}
+	});
 </script>
 
 <div class={'p-2 ring-1 ' + highlight}>
-	<div class="flex flex-col sm:flex-row items-start sm:items-baseline">
+	<div class="flex flex-col items-start sm:flex-row sm:items-baseline">
 		<div class="flex flex-row items-center">
 			{#if numberItem}
 				<strong class="mr-1 mb-1">
@@ -62,24 +86,24 @@
 				</strong>
 			{/if}
 
-			{#if $$slots.input}
+			{#if input}
 				<span class="mb-1">
-					<slot name="input"></slot>
+					{@render input()}
 				</span>
 			{/if}
 		</div>
 		<div class="flex-1">
 			{#if rule}
 				<strong
-					class="mb-1 mr-1 font-medium text-black dark:text-white min-w-fit"
+					class="mr-1 mb-1 min-w-fit font-medium text-black dark:text-white"
 				>
 					{rule}
 				</strong>
 			{/if}
 
-			<slot name="text"></slot>
+			{@render text?.()}
 		</div>
 	</div>
 
-	<slot name="children"></slot>
+	{@render subcontent?.()}
 </div>

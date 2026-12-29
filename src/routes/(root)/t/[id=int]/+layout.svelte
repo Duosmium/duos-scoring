@@ -1,41 +1,85 @@
 <script lang="ts">
-	import type { PageData } from './$types';
-	import { NavLi } from 'flowbite-svelte';
+	import type { Snippet } from 'svelte';
+	import { resolve } from '$app/paths';
+	import type { LayoutData } from './$types';
 	import Toasts from '$lib/components/Toasts.svelte';
 	import Navigation from '$lib/components/Navigation.svelte';
 
-	export let data: PageData;
+	let { data, children }: { data: LayoutData; children?: Snippet } = $props();
 </script>
 
 <Navigation user={data.user} session={data.session}>
-	<svelte:fragment slot="brand">
-		<a href="/t/{data.tournament.id}" class="overflow-hidden text-ellipsis">
+	{#snippet brand()}
+		<a
+			href={resolve('/(root)/t/[id=int]', {
+				id: data.tournament.id.toString()
+			})}
+			class="overflow-hidden text-ellipsis"
+		>
 			{data.tournament.year}
 			{data.tournament.shortName}
 			{data.tournament.division}
 		</a>
-	</svelte:fragment>
-	<svelte:fragment slot="links">
+	{/snippet}
+	{#snippet links()}
 		{#if data.role.role !== 'ES'}
 			{#if data.role.role === 'TD'}
-				<NavLi href="/t/{data.tournament.id}/members">Members</NavLi>
+				<li>
+					<a
+						href={resolve('/(root)/t/[id=int]/members', {
+							id: data.tournament.id.toString()
+						})}
+					>
+						Members
+					</a>
+				</li>
 			{/if}
-			<NavLi href="/t/{data.tournament.id}/events"
-				>Events/Score Counseling</NavLi
-			>
+			<li>
+				<a
+					href={resolve('/(root)/t/[id=int]/events', {
+						id: data.tournament.id.toString()
+					})}
+				>
+					Events/Score Counseling
+				</a>
+			</li>
 			{#if data.tournament.enableTracks}
-				<NavLi href="/t/{data.tournament.id}/tracks">Tracks</NavLi>
+				<li>
+					<a
+						href={resolve('/(root)/t/[id=int]/tracks', {
+							id: data.tournament.id.toString()
+						})}
+					>
+						Tracks
+					</a>
+				</li>
 			{/if}
-			<NavLi href="/t/{data.tournament.id}/teams">Teams</NavLi>
-			<NavLi href="/t/{data.tournament.id}/results">Results</NavLi>
+			<li>
+				<a
+					href={resolve('/(root)/t/[id=int]/teams', {
+						id: data.tournament.id.toString()
+					})}
+				>
+					Teams
+				</a>
+			</li>
+			<li>
+				<a
+					href={resolve('/(root)/t/[id=int]/results', {
+						id: data.tournament.id.toString()
+					})}
+				>
+					Results
+				</a>
+			</li>
 		{:else}
-			<NavLi href="/dashboard">My Dashboard</NavLi>
+			<li><a href={resolve('/dashboard')}>My Dashboard</a></li>
 		{/if}
-	</svelte:fragment>
+	{/snippet}
 </Navigation>
 
-<main class="px-6 py-12 w-full mx-auto xl:max-w-7xl">
-	<slot />
+<main class="mx-auto w-full px-6 py-12 xl:max-w-7xl">
+	{@render children?.()}
 </main>
 
 <Toasts />

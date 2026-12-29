@@ -12,9 +12,13 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	const tracks = (await getTracks(params.id)) || [];
 
 	const canonicalNames = papaparse
-		.parse<
-			string[]
-		>(await (await fetch('https://www.duosmium.org/results/schools.csv', { cache: 'force-cache' })).text())
+		.parse<string[]>(
+			await (
+				await fetch('https://www.duosmium.org/results/schools.csv', {
+					cache: 'force-cache'
+				})
+			).text()
+		)
 		.data.map(([name, city, state]) => [normalize(name), name, city, state]);
 
 	return {

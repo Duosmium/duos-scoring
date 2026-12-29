@@ -1,39 +1,48 @@
 <script lang="ts">
 	import checklists from '$lib/checklists';
 	import Head from '$lib/components/Head.svelte';
-	import { Modal } from 'flowbite-svelte';
-	import type { ComponentType } from 'svelte';
+	import Modal from '$lib/components/Modal.svelte';
+	import type { Component } from 'svelte';
 
-	let ChecklistComponent: ComponentType;
-	let showChecklist = false;
+	let ChecklistComponent = $state<Component<{
+		teamNumber: number;
+		teamName: string;
+	}> | null>(null);
+	let showChecklist = $state(false);
 </script>
 
-<Head title="All Digital Checklists"></Head>
+<Head title="All Digital Checklists" />
 
-<main class="px-6 my-8 w-full mx-auto xl:max-w-7xl">
+<main class="mx-auto my-8 w-full px-6 xl:max-w-7xl">
 	<h1>Checklists</h1>
 
-	{#each Object.entries(checklists) as [year, yearChecklists]}
-		<h2>{year}</h2>
-		<ul class="ml-4 text-lg list-disc">
-			{#each Object.entries(yearChecklists) as [event, eventChecklist]}
-				<li>
-					<button
-						on:click={() => {
-							ChecklistComponent = eventChecklist;
-							showChecklist = true;
-						}}>{event}</button
-					>
-				</li>
-			{/each}
-		</ul>
+	{#each Object.entries(checklists) as [year, yearChecklists] (year)}
+		{#if yearChecklists}
+			<h2>{year}</h2>
+			<ul class="ml-4 list-disc text-lg">
+				{#each Object.entries(yearChecklists) as [event, eventChecklist] (event)}
+					{#if eventChecklist}
+						<li>
+							<button
+								type="button"
+								class="link link-hover"
+								onclick={() => {
+									ChecklistComponent = eventChecklist;
+									showChecklist = true;
+								}}
+							>
+								{event}
+							</button>
+						</li>
+					{/if}
+				{/each}
+			</ul>
+		{/if}
 	{/each}
 </main>
 
-<Modal title="Checklists" size="xl" bind:open={showChecklist} outsideclose>
-	<svelte:component
-		this={ChecklistComponent}
-		teamNumber={1}
-		teamName="Duosmium High School"
-	/>
+<Modal title="Checklists" size="xl" bind:open={showChecklist}>
+	{#if ChecklistComponent}
+		<ChecklistComponent teamNumber={1} teamName="Duosmium High School" />
+	{/if}
 </Modal>

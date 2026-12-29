@@ -1,23 +1,9 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import Head from '$lib/components/Head.svelte';
-
-	import {
-		TableBodyCell,
-		TableHeadCell,
-		Checkbox,
-		Label,
-		Button,
-		Heading,
-		Modal,
-		Textarea,
-		Alert,
-		P,
-		List,
-		Li,
-		Select
-	} from 'flowbite-svelte';
-	import { page } from '$app/stores';
+	import Modal from '$lib/components/Modal.svelte';
+	import { page } from '$app/state';
+	import { SvelteSet, SvelteURL } from 'svelte/reactivity';
 	import SelectableTable from '$lib/components/SelectableTable.svelte';
 	import { addToastMessage } from '$lib/components/Toasts.svelte';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
@@ -26,28 +12,30 @@
 	import { sendData } from '../helpers';
 	import { distance } from 'fastest-levenshtein';
 
-	export let data: PageData;
+	let { data }: { data: PageData } = $props();
 
-	const roleOptions = [
+	const roleOptions: { name: string; value: UserRole }[] = [
 		{ name: 'Tournament Director', value: 'TD' },
 		{ name: 'Scoremaster', value: 'SM' },
 		{ name: 'Event Supervisor', value: 'ES' }
 	];
 	const roleNames = new Map(roleOptions.map((r) => [r.value, r.name]));
-	const roleSort = {
+	const roleSort: Record<UserRole, number> = {
 		TD: 0,
 		SM: 1,
 		ES: 2
 	};
 
-	$: members = data.roles.sort((a, b) => roleSort[a.role] - roleSort[b.role]);
-	let selectedMembers: typeof members = [];
+	let members = $derived(
+		[...data.roles].sort((a, b) => roleSort[a.role] - roleSort[b.role])
+	);
+	let selectedMembers = $state<PageData['roles']>([]);
 
-	$: invites = data.invites.map((i) => ({ ...i, id: i.link }));
-	let selectedInvites: typeof invites = [];
+	let invites = $derived(data.invites.map((i) => ({ ...i, id: i.link })));
+	let selectedInvites = $state<typeof invites>([]);
 
-	let showConfirmDeleteMembers = false;
-	let showConfirmDeleteInvites = false;
+	let showConfirmDeleteMembers = $state(false);
+	let showConfirmDeleteInvites = $state(false);
 	function confirmDelete(thing: 'members' | 'invites') {
 		const ids =
 			thing === 'members'
@@ -92,15 +80,15 @@
 			)[0]
 		);
 	}
+
 	const emailRegex =
-		/(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))/;
-	let showInviteMembers = false;
-	let inviteMembersData = '';
-	let parsedInvites: { email: string; events: string[]; role: UserRole }[];
-	let parsedError = '';
-	$: events = new Map(data.events.map((e) => [e.name, e]));
-	$: {
-		parsedInvites = [
+		/(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))/;
+	let showInviteMembers = $state(false);
+	let inviteMembersData = $state('');
+	let eventsMap = $derived(new Map(data.events.map((e) => [e.name, e])));
+
+	let parsedResult = $derived.by(() => {
+		const raw = [
 			...(
 				papaparse.parse(inviteMembersData, {
 					header: false,
@@ -113,10 +101,11 @@
 			)
 				.reduce((acc, row) => {
 					row = row.filter((d) => d !== '');
-					const userEvents = acc.get(row[0])?.events || new Set<string>();
+					if (row.length === 0) return acc;
+					const userEvents = acc.get(row[0])?.events || new SvelteSet<string>();
 					let role: UserRole = 'ES';
 					row.slice(1).forEach((e) => {
-						if ([...roleNames.keys()].includes(e.toUpperCase())) {
+						if (roleNames.has(e.toUpperCase() as UserRole)) {
 							role = e.toUpperCase() as UserRole;
 							return;
 						}
@@ -131,38 +120,40 @@
 			events: [...events],
 			role
 		}));
-		parsedError = '';
-		parsedInvites = parsedInvites.filter((t, i) => {
+
+		let error = '';
+		const valid = raw.filter((t, i) => {
 			if (!emailRegex.test(t.email)) {
 				if (i !== 0) {
-					parsedError += `Invalid email '${t.email}'\n`;
+					error += `Invalid email '${t.email}'\n`;
 				}
 				return false;
 			}
 			if (t.events.length !== 0) {
 				return t.events
 					.map((e) => {
-						if (!events.has(e)) {
-							parsedError += `Invalid event '${e}'\n`;
+						if (!eventsMap.has(e)) {
+							error += `Invalid event '${e}'\n`;
 							return false;
 						}
 						return true;
 					})
-					.every((e) => e);
+					.every(Boolean);
 			}
 			return true;
 		});
-	}
+		return { parsedInvites: valid, parsedError: error };
+	});
+
 	function openInviteMembers() {
 		showInviteMembers = true;
 	}
 	function inviteMembers() {
-		// TODO: validation
 		sendData({
 			method: 'PUT',
-			body: parsedInvites.map((i) => ({
+			body: parsedResult.parsedInvites.map((i) => ({
 				email: i.email,
-				events: i.events.map((name) => events.get(name)?.id.toString()),
+				events: i.events.map((name) => eventsMap.get(name)?.id.toString()),
 				role: i.role
 			})),
 			msgs: {
@@ -173,17 +164,17 @@
 		}).then(() => {
 			inviteMembersData = '';
 		});
+		showInviteMembers = false;
 	}
 
-	let showEditMember = false;
-	let editMemberData: {
+	let showEditMember = $state(false);
+	let editMemberData = $state<{
 		userId: string;
 		role: UserRole;
 		events: bigint[];
-	} = { userId: '', role: 'ES', events: [] };
-	function openEditMember(member: bigint) {
-		showEditMember = true;
-		const foundMember = members.find((m) => m.id === member);
+	}>({ userId: '', role: 'ES', events: [] });
+	function openEditMember(memberId: bigint) {
+		const foundMember = members.find((m) => m.id === memberId);
 		if (!foundMember) {
 			addToastMessage('Failed to find member!', 'error');
 			return;
@@ -193,9 +184,9 @@
 			role: foundMember.role,
 			events: foundMember.supEvents.map((e) => e.id)
 		};
+		showEditMember = true;
 	}
 	function editMember() {
-		// TODO: validation
 		sendData({
 			method: 'PATCH',
 			body: {
@@ -211,17 +202,17 @@
 				error: 'Failed to update member!'
 			}
 		});
+		showEditMember = false;
 	}
 
-	let showEditInvite = false;
-	let editInviteData: { link: string; events: bigint[]; role: UserRole } = {
-		link: '',
-		events: [],
-		role: 'ES'
-	};
-	function openEditInvite(invite: string) {
-		showEditInvite = true;
-		const foundInvite = invites.find((i) => i.link === invite);
+	let showEditInvite = $state(false);
+	let editInviteData = $state<{
+		link: string;
+		events: bigint[];
+		role: UserRole;
+	}>({ link: '', events: [], role: 'ES' });
+	function openEditInvite(inviteLink: string) {
+		const foundInvite = invites.find((i) => i.link === inviteLink);
 		if (!foundInvite) {
 			addToastMessage('Failed to find invite!', 'error');
 			return;
@@ -231,9 +222,9 @@
 			events: foundInvite.events.map((e) => e.id),
 			role: foundInvite.role
 		};
+		showEditInvite = true;
 	}
 	function editInvite() {
-		// TODO: validation
 		sendData({
 			method: 'PATCH',
 			body: {
@@ -249,6 +240,7 @@
 				error: 'Failed to update invite!'
 			}
 		});
+		showEditInvite = false;
 	}
 
 	function resendEmail(id: string) {
@@ -264,12 +256,19 @@
 	}
 
 	function copyInvite(inviteId: string) {
-		return () => {
-			const url = new URL($page.url);
-			url.pathname = '/invite/' + inviteId;
-			navigator.clipboard.writeText(url.toString());
-			addToastMessage('Invite copied!', 'success');
-		};
+		const url = new SvelteURL(page.url);
+		url.pathname = '/invite/' + inviteId;
+		navigator.clipboard.writeText(url.toString());
+		addToastMessage('Invite copied!', 'success');
+	}
+
+	function toggleId(list: bigint[], id: bigint, checked: boolean) {
+		if (checked) {
+			if (!list.includes(id)) list.push(id);
+		} else {
+			const idx = list.indexOf(id);
+			if (idx !== -1) list.splice(idx, 1);
+		}
 	}
 </script>
 
@@ -278,114 +277,115 @@
 		.tournament.division} | Duosmium Scoring"
 />
 
-<div class="w-full flex justify-between flex-wrap mb-2">
-	<Heading tag="h2" class="w-fit">Members</Heading>
-	<span class="space-x-4">
-		<Button color="green" on:click={openInviteMembers}>Invite Members</Button>
-	</span>
+<div class="mb-4 flex w-full flex-wrap items-center justify-between gap-2">
+	<h2 class="mb-0 w-fit">Members</h2>
+	<button type="button" class="btn btn-success" onclick={openInviteMembers}>
+		Invite Members
+	</button>
 </div>
 
-<SelectableTable items={members} bind:selected={selectedMembers} cols={6}>
-	<svelte:fragment slot="buttons">
-		<Button
-			size="sm"
-			color="red"
-			on:click={() => {
+<SelectableTable items={members} bind:selected={selectedMembers}>
+	{#snippet buttons()}
+		<button
+			type="button"
+			class="btn btn-error btn-sm"
+			onclick={() => {
 				showConfirmDeleteMembers = true;
-			}}>Delete</Button
+			}}
 		>
-	</svelte:fragment>
-	<svelte:fragment slot="headers">
-		<TableHeadCell class="px-2">Name</TableHeadCell>
-		<TableHeadCell class="px-2">Email</TableHeadCell>
-		<TableHeadCell class="px-2">Role</TableHeadCell>
-		<TableHeadCell class="px-2">Events</TableHeadCell>
-		<TableHeadCell class="px-2">
-			<span class="sr-only"> Edit </span>
-		</TableHeadCell>
-	</svelte:fragment>
-	<svelte:fragment slot="item" let:item={member}>
-		<TableBodyCell class="py-0 px-2">{member.user.name}</TableBodyCell>
-		<TableBodyCell class="py-0 px-2"
-			>{data.emails.get(member.user.id)}</TableBodyCell
-		>
-		<TableBodyCell class="py-0 px-2">{roleNames.get(member.role)}</TableBodyCell
-		>
-		<TableBodyCell class="py-0 px-2"
-			>{member.supEvents
+			Delete
+		</button>
+	{/snippet}
+	{#snippet headers()}
+		<th>Name</th>
+		<th>Email</th>
+		<th>Role</th>
+		<th>Events</th>
+		<th><span class="sr-only">Edit</span></th>
+	{/snippet}
+	{#snippet row({ item: member })}
+		<td>{member.user.name}</td>
+		<td>{data.emails.get(member.user.id)}</td>
+		<td>{roleNames.get(member.role)}</td>
+		<td>
+			{member.supEvents
 				.map((event) => event.name)
-				?.sort((a, b) => a.localeCompare(b))
-				?.join(', ')}</TableBodyCell
-		>
-		<TableBodyCell class="py-0 px-2">
-			<Button
-				color="alternative"
-				class="border-none p-1 font-medium text-primary-600 hover:underline dark:text-primary-500"
-				on:click={() => {
+				.sort((a, b) => a.localeCompare(b))
+				.join(', ')}
+		</td>
+		<td>
+			<button
+				type="button"
+				class="link link-primary link-hover cursor-pointer px-1 text-sm font-medium"
+				onclick={() => {
 					openEditMember(member.id);
 				}}
 			>
 				Edit
-			</Button>
-		</TableBodyCell>
-	</svelte:fragment>
+			</button>
+		</td>
+	{/snippet}
 </SelectableTable>
 
-<Heading tag="h3" class="w-fit mt-20 mb-6">Pending Invites</Heading>
-<SelectableTable items={invites} bind:selected={selectedInvites} cols={5}>
-	<svelte:fragment slot="buttons">
-		<Button
-			size="sm"
-			color="red"
-			on:click={() => {
+<h3 class="mt-20 mb-6 w-fit">Pending Invites</h3>
+<SelectableTable items={invites} bind:selected={selectedInvites}>
+	{#snippet buttons()}
+		<button
+			type="button"
+			class="btn btn-error btn-sm"
+			onclick={() => {
 				showConfirmDeleteInvites = true;
-			}}>Delete</Button
+			}}
 		>
-	</svelte:fragment>
-	<svelte:fragment slot="headers">
-		<TableHeadCell class="px-2">Invite Link</TableHeadCell>
-		<TableHeadCell class="px-2">Sent To Email</TableHeadCell>
-		<TableHeadCell class="px-2">Invited As</TableHeadCell>
-		<TableHeadCell class="px-2">Events</TableHeadCell>
-		<TableHeadCell class="px-2">
-			<span class="sr-only">Options</span>
-		</TableHeadCell>
-	</svelte:fragment>
-	<svelte:fragment slot="item" let:item={invite}>
-		<TableBodyCell class="py-0 px-2"
-			><button on:click={copyInvite(invite.id)}>{invite.id}</button
-			></TableBodyCell
-		>
-		<TableBodyCell class="py-0 px-2">{invite.email}</TableBodyCell>
-		<TableBodyCell class="py-0 px-2">{roleNames.get(invite.role)}</TableBodyCell
-		>
-		<TableBodyCell class="py-0 px-2"
-			>{invite.events
+			Delete
+		</button>
+	{/snippet}
+	{#snippet headers()}
+		<th>Invite Link</th>
+		<th>Sent To Email</th>
+		<th>Invited As</th>
+		<th>Events</th>
+		<th><span class="sr-only">Options</span></th>
+	{/snippet}
+	{#snippet row({ item: invite })}
+		<td>
+			<button
+				type="button"
+				class="cursor-pointer font-mono hover:underline"
+				onclick={() => copyInvite(invite.id)}
+			>
+				{invite.id}
+			</button>
+		</td>
+		<td>{invite.email}</td>
+		<td>{roleNames.get(invite.role)}</td>
+		<td>
+			{invite.events
 				.map((e) => e.name)
 				.sort((a, b) => a.localeCompare(b))
-				.join(', ')}</TableBodyCell
-		>
-		<TableBodyCell class="py-0 px-2 text-right">
-			<Button
-				color="alternative"
-				class="border-none p-1 font-medium text-slate-600 hover:underline dark:text-slate-400"
-				on:click={() => {
+				.join(', ')}
+		</td>
+		<td class="text-right whitespace-nowrap">
+			<button
+				type="button"
+				class="link link-hover text-base-content/70 cursor-pointer px-1 text-sm font-medium"
+				onclick={() => {
 					resendEmail(invite.id);
 				}}
 			>
 				Resend Email
-			</Button>
-			<Button
-				color="alternative"
-				class="border-none p-1 mx-4 font-medium text-primary-600 hover:underline dark:text-primary-500"
-				on:click={() => {
+			</button>
+			<button
+				type="button"
+				class="link link-primary link-hover mx-2 cursor-pointer px-1 text-sm font-medium"
+				onclick={() => {
 					openEditInvite(invite.id);
 				}}
 			>
 				Edit
-			</Button>
-		</TableBodyCell>
-	</svelte:fragment>
+			</button>
+		</td>
+	{/snippet}
 </SelectableTable>
 
 <ConfirmModal
@@ -416,139 +416,173 @@
 		: ''}? This action cannot be undone.
 </ConfirmModal>
 
-<Modal title="Add Member" bind:open={showInviteMembers} autoclose outsideclose>
-	<P>
+<Modal title="Add Member" bind:open={showInviteMembers} size="md">
+	<p>
 		To invite members, paste in list of emails below. You can also add events
 		that the person will automatically be assigned to by separating the email
 		and events by commas or tabs (the default in Google Sheets when you copy).
-		<List tag="ul" class="space-y-1 my-2">
-			<Li
-				><code class="dark:text-red-300 text-red-700">Email</code>
-				<i>(Required, first column)</i>: An invite link will be sent to this
-				email
-			</Li>
-			<Li
-				><code class="dark:text-blue-300 text-blue-700">Tournament Role</code>
-				<i>(Optional)</i>: Supported roles include "TD", "SM", "ES" (default)</Li
-			>
-			<Li
-				><code class="dark:text-blue-300 text-blue-700">Events</code>
-				<i>(Optional)</i>: The invite will automatically add them to these
-				events</Li
-			>
-		</List>
-	</P>
-	<Label>
-		Emails
-		<Textarea class="mt-2" required bind:value={inviteMembersData} />
-	</Label>
+	</p>
+	<ul class="my-2 list-inside list-disc space-y-1">
+		<li>
+			<code class="text-red-700 dark:text-red-300">Email</code>
+			<i>(Required, first column)</i>: An invite link will be sent to this email
+		</li>
+		<li>
+			<code class="text-blue-700 dark:text-blue-300">Tournament Role</code>
+			<i>(Optional)</i>: Supported roles include "TD", "SM", "ES" (default)
+		</li>
+		<li>
+			<code class="text-blue-700 dark:text-blue-300">Events</code>
+			<i>(Optional)</i>: The invite will automatically add them to these events
+		</li>
+	</ul>
+	<label class="mt-4 flex flex-col gap-2">
+		<span class="text-sm font-medium">Emails</span>
+		<textarea
+			class="textarea min-h-28 w-full"
+			required
+			bind:value={inviteMembersData}></textarea>
+	</label>
 
-	<Heading tag="h3" class="text-md">Preview</Heading>
+	<h3 class="mt-4 text-base font-semibold">Preview</h3>
 
-	{#if parsedError}
-		<Alert class="mt-2 whitespace-pre-line" color="red">{parsedError}</Alert>
-	{:else if parsedInvites.length !== 0}
-		<ol>
-			{#each parsedInvites as invite}
+	{#if parsedResult.parsedError}
+		<div role="alert" class="alert alert-error mt-2 whitespace-pre-line">
+			<span>{parsedResult.parsedError}</span>
+		</div>
+	{:else if parsedResult.parsedInvites.length !== 0}
+		<ol class="list-inside list-decimal space-y-1">
+			{#each parsedResult.parsedInvites as invite (invite.email)}
 				<li>
-					<span class="dark:text-red-300 text-red-700"
-						>{invite.email} ({invite.role}){invite.events.length !== 0
+					<span class="text-red-700 dark:text-red-300">
+						{invite.email} ({invite.role}){invite.events.length !== 0
 							? ': '
-							: ''}</span
-					><span class="dark:text-blue-300 text-blue-700"
-						>{invite.events.length !== 0 ? invite.events.join(', ') : ''}</span
-					>
+							: ''}
+					</span>
+					<span class="text-blue-700 dark:text-blue-300">
+						{invite.events.length !== 0 ? invite.events.join(', ') : ''}
+					</span>
 				</li>
 			{/each}
 		</ol>
 	{:else}
-		<P>Waiting for input...</P>
+		<p>Waiting for input...</p>
 	{/if}
 
-	<svelte:fragment slot="footer">
-		<!-- TODO: validation -->
-		<Button
-			color="green"
-			disabled={parsedError.length !== 0}
-			on:click={inviteMembers}>Invite Members</Button
+	{#snippet footer()}
+		<button
+			type="button"
+			class="btn btn-success"
+			disabled={parsedResult.parsedError.length !== 0}
+			onclick={inviteMembers}
 		>
-		<Button color="alternative">Cancel</Button>
-	</svelte:fragment>
+			Invite Members
+		</button>
+		<button
+			type="button"
+			class="btn btn-ghost"
+			onclick={() => {
+				showInviteMembers = false;
+			}}
+		>
+			Cancel
+		</button>
+	{/snippet}
 </Modal>
 
-<Modal title="Edit Member" bind:open={showEditMember} autoclose outsideclose>
-	<Heading tag="h2" class="text-2xl">Events</Heading>
-	{#each data.events as event}
-		<Checkbox
-			class="mr-2 mt-2"
-			checked={editMemberData.events.includes(event.id)}
-			on:click={(e) => {
-				// @ts-ignore
-				if (e.target?.checked) {
-					editMemberData.events.push(event.id);
-				} else {
-					editMemberData.events.splice(
-						editMemberData.events.indexOf(event.id),
-						1
-					);
-				}
-			}}>{event.name}</Checkbox
-		>
-	{/each}
+<Modal title="Edit Member" bind:open={showEditMember} size="md">
+	<h2 class="mb-3 text-2xl font-semibold">Events</h2>
+	<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+		{#each data.events as event (event.id)}
+			<label class="flex cursor-pointer items-center gap-2">
+				<input
+					type="checkbox"
+					class="checkbox checkbox-primary checkbox-sm"
+					checked={editMemberData.events.includes(event.id)}
+					onchange={(e) => {
+						toggleId(
+							editMemberData.events,
+							event.id,
+							(e.currentTarget as HTMLInputElement).checked
+						);
+					}}
+				/>
+				<span>{event.name}</span>
+			</label>
+		{/each}
+	</div>
 	{#if editMemberData.userId !== data.user.id}
-		<Heading tag="h2" class="text-2xl mt-20">Permissions</Heading>
-		<Label class="!mt-4">
-			Role
-			<Select
-				underline
-				class="mt-2"
-				bind:value={editMemberData.role}
-				items={roleOptions}
-			/>
-		</Label>
+		<h2 class="mt-8 mb-3 text-2xl font-semibold">Permissions</h2>
+		<label class="mt-4 flex flex-col gap-1">
+			<span class="text-sm font-medium">Role</span>
+			<select class="select w-full" bind:value={editMemberData.role}>
+				{#each roleOptions as opt (opt.value)}
+					<option value={opt.value}>{opt.name}</option>
+				{/each}
+			</select>
+		</label>
 	{/if}
 
-	<svelte:fragment slot="footer">
-		<!-- TODO: validation -->
-		<Button color="green" disabled={false} on:click={editMember}>Save</Button>
-		<Button color="alternative">Cancel</Button>
-	</svelte:fragment>
+	{#snippet footer()}
+		<button type="button" class="btn btn-success" onclick={editMember}>
+			Save
+		</button>
+		<button
+			type="button"
+			class="btn btn-ghost"
+			onclick={() => {
+				showEditMember = false;
+			}}
+		>
+			Cancel
+		</button>
+	{/snippet}
 </Modal>
 
-<Modal title="Edit Invite" bind:open={showEditInvite} autoclose outsideclose>
-	<Heading tag="h2" class="text-2xl">Events</Heading>
-	{#each data.events as event}
-		<Checkbox
-			class="mt-2 mr-2"
-			checked={editInviteData.events.includes(event.id)}
-			on:click={(e) => {
-				// @ts-ignore
-				if (e.target?.checked) {
-					editInviteData.events.push(event.id);
-				} else {
-					editInviteData.events.splice(
-						editInviteData.events.indexOf(event.id),
-						1
-					);
-				}
-			}}>{event.name}</Checkbox
+<Modal title="Edit Invite" bind:open={showEditInvite} size="md">
+	<h2 class="mb-3 text-2xl font-semibold">Events</h2>
+	<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+		{#each data.events as event (event.id)}
+			<label class="flex cursor-pointer items-center gap-2">
+				<input
+					type="checkbox"
+					class="checkbox checkbox-primary checkbox-sm"
+					checked={editInviteData.events.includes(event.id)}
+					onchange={(e) => {
+						toggleId(
+							editInviteData.events,
+							event.id,
+							(e.currentTarget as HTMLInputElement).checked
+						);
+					}}
+				/>
+				<span>{event.name}</span>
+			</label>
+		{/each}
+	</div>
+
+	<h2 class="mt-8 mb-3 text-2xl font-semibold">Permissions</h2>
+	<label class="mt-4 flex flex-col gap-1">
+		<span class="text-sm font-medium">Role</span>
+		<select class="select w-full" bind:value={editInviteData.role}>
+			{#each roleOptions as opt (opt.value)}
+				<option value={opt.value}>{opt.name}</option>
+			{/each}
+		</select>
+	</label>
+
+	{#snippet footer()}
+		<button type="button" class="btn btn-success" onclick={editInvite}>
+			Save
+		</button>
+		<button
+			type="button"
+			class="btn btn-ghost"
+			onclick={() => {
+				showEditInvite = false;
+			}}
 		>
-	{/each}
-
-	<Heading tag="h2" class="text-2xl mt-20">Permissions</Heading>
-	<Label class="!mt-4">
-		Role
-		<Select
-			underline
-			class="mt-2"
-			bind:value={editInviteData.role}
-			items={roleOptions}
-		/>
-	</Label>
-
-	<svelte:fragment slot="footer">
-		<!-- TODO: validation -->
-		<Button color="green" disabled={false} on:click={editInvite}>Save</Button>
-		<Button color="alternative">Cancel</Button>
-	</svelte:fragment>
+			Cancel
+		</button>
+	{/snippet}
 </Modal>

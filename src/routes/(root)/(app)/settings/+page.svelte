@@ -2,32 +2,48 @@
 	import type { ActionData, PageData } from './$types';
 	import Head from '$lib/components/Head.svelte';
 	import { enhance } from '$app/forms';
-	import { Button, Input, Label } from 'flowbite-svelte';
 
-	export let data: PageData;
-	export let form: ActionData;
+	let { data, form }: { data: PageData; form: ActionData } = $props();
 </script>
 
-<Head title="Dashboard | Duosmium Scoring" />
+<Head title="Settings | Duosmium Scoring" />
 
-<h1>Account Settings</h1>
+<h1 class="mb-6">Account Settings</h1>
 
-<form use:enhance method="post" class="space-y-4">
-	<Label>
-		Name: <Input type="text" name="name" value={form?.name ?? data.user.name} required />
-	</Label>
-	<Label>
-		Email: <Input type="email" name="email" value={form?.email ?? data.user.email} required />
-	</Label>
+<form use:enhance method="post" class="max-w-lg space-y-4">
+	<label class="flex flex-col gap-2">
+		<span class="text-sm font-medium">Name</span>
+		<input
+			class="input w-full"
+			type="text"
+			name="name"
+			value={form?.name ?? data.user.name}
+			required
+		/>
+	</label>
+	<label class="flex flex-col gap-2">
+		<span class="text-sm font-medium">Email</span>
+		<input
+			class="input w-full"
+			type="email"
+			name="email"
+			value={form?.email ?? data.user.email}
+			required
+		/>
+	</label>
 	{#if form?.success}
-		<div class="success">
-			Changes successfully saved!{form?.emailChanged
-				? ' Check your email to confirm your new email.'
-				: ''}
+		<div role="alert" class="alert alert-success">
+			<span>
+				Changes successfully saved!{form?.emailChanged
+					? ' Check your email to confirm your new email.'
+					: ''}
+			</span>
 		</div>
 	{/if}
 	{#if form?.error}
-		<div class="error">{form.error}</div>
+		<div role="alert" class="alert alert-error">
+			<span>{form.error}</span>
+		</div>
 	{/if}
-	<Button type="submit">Save</Button>
+	<button class="btn btn-primary" type="submit">Save</button>
 </form>

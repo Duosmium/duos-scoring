@@ -22,7 +22,7 @@ export const POST = async ({ request, locals }) => {
 	const endDate = new Date(formData.get('endDate')?.toString() ?? '');
 	const awardsDate = new Date(formData.get('awardsDate')?.toString() ?? '');
 
-	const enableTracks = !!formData.get('enableTracks') || false;
+	const enableTracks = formData.get('enableTracks') == 'true';
 
 	const medals = ((m) => (isNaN(m) ? 6 : m))(
 		parseInt(formData.get('medals')?.toString() ?? '')

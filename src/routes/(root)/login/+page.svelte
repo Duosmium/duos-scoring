@@ -1,14 +1,16 @@
 <script lang="ts">
 	import Head from '$lib/components/Head.svelte';
-
-	import { goto, invalidateAll } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
 
-	let errorMessage = '';
-	let successMessage = '';
-	let view: 'sign_in' | 'sign_up' | 'forgot_pass' | 'pass_reset' = 'sign_in';
+	let errorMessage = $state('');
+	let successMessage = $state('');
+	let view = $state<'sign_in' | 'sign_up' | 'forgot_pass' | 'pass_reset'>(
+		'sign_in'
+	);
 
 	const buttonText = {
 		sign_in: 'Log In',
@@ -24,37 +26,42 @@
 		pass_reset: 'Reset Password'
 	};
 
-	export let data: PageData;
-	$: ({ supabase } = data);
+	let { data }: { data: PageData } = $props();
+	let supabase = $derived(data.supabase);
 
-	let invite: string | null = null;
+	let invite = $state<string | null>(null);
 
 	onMount(() => {
-		const reset = $page.url.searchParams.get('reset');
-		invite = $page.url.searchParams.get('invite');
+		const reset = page.url.searchParams.get('reset');
+		invite = page.url.searchParams.get('invite');
 
 		if (reset !== null) {
 			view = 'pass_reset';
 		}
 	});
 
-	let loading = false;
-	let name = '';
-	let email = '';
-	let password = '';
-	let confirmPassword = '';
+	let loading = $state(false);
+	let name = $state('');
+	let email = $state('');
+	let password = $state('');
+	let confirmPassword = $state('');
 
-	$: {
-		if (view === 'sign_up' || view === 'pass_reset') {
-			if (password !== confirmPassword) {
-				errorMessage = 'Passwords do not match!';
-			} else {
-				errorMessage = '';
-			}
+	let passwordMismatch = $derived(
+		(view === 'sign_up' || view === 'pass_reset') &&
+			confirmPassword.length > 0 &&
+			password !== confirmPassword
+	);
+
+	const handleLogin = async (e: SubmitEvent) => {
+		e.preventDefault();
+		if (
+			(view === 'sign_up' || view === 'pass_reset') &&
+			password !== confirmPassword
+		) {
+			errorMessage = 'Passwords do not match!';
+			return;
 		}
-	}
 
-	const handleLogin = async () => {
 		errorMessage = '';
 		successMessage = '';
 		try {
@@ -67,9 +74,14 @@
 						password
 					});
 					if (error) throw error;
-					await goto(invite ? `/invite/${invite}` : '/dashboard', {
-						invalidateAll: true
-					});
+					await goto(
+						invite
+							? resolve('/(root)/(app)/invite/[invite]', { invite })
+							: resolve('/dashboard'),
+						{
+							invalidateAll: true
+						}
+					);
 					break;
 				}
 				case 'sign_up': {
@@ -100,9 +112,14 @@
 				case 'pass_reset': {
 					const { error } = await supabase.auth.updateUser({ password });
 					if (error) throw error;
-					await goto(invite ? `/invite/${invite}` : '/dashboard', {
-						invalidateAll: true
-					});
+					await goto(
+						invite
+							? resolve('/(root)/(app)/invite/[invite]', { invite })
+							: resolve('/dashboard'),
+						{
+							invalidateAll: true
+						}
+					);
 					break;
 				}
 			}
@@ -118,130 +135,129 @@
 
 <Head title="Login | Duosmium Scoring" />
 
-<main class="main">
-	<div class="logo">
+<main class="main" style="max-width: 540px;">
+	<div class="flex justify-center">
 		<img
-			class="dark:hidden inline-block"
+			class="my-8 inline-block h-24 dark:hidden"
 			src="/assets/logo_dark.png"
 			alt="Duosmium Logo"
 		/>
 		<img
-			class="dark:inline-block hidden"
+			class="my-8 hidden h-24 dark:inline-block"
 			src="/assets/logo_light.png"
 			alt="Duosmium Logo"
 		/>
 	</div>
-	<h1>{headingText[view]}</h1>
+	<h1 class="mb-8">{headingText[view]}</h1>
 	{#if !successMessage}
-		<form on:submit|preventDefault={handleLogin}>
+		<form onsubmit={handleLogin} class="space-y-6">
 			{#if view === 'sign_up'}
-				<label>
-					Preferred Full Name
-					<input required type="text" bind:value={name} />
+				<label class="flex flex-col gap-1.5">
+					<span class="text-sm font-medium">Preferred Full Name</span>
+					<input class="input w-full" required type="text" bind:value={name} />
 				</label>
 			{/if}
 
 			{#if view === 'sign_in' || view === 'sign_up' || view === 'forgot_pass'}
-				<label>
-					Email
-					<input required type="email" bind:value={email} />
+				<label class="flex flex-col gap-1.5">
+					<span class="text-sm font-medium">Email</span>
+					<input
+						class="input w-full"
+						required
+						type="email"
+						bind:value={email}
+					/>
 				</label>
 			{/if}
 
 			{#if view === 'sign_in' || view === 'sign_up' || view === 'pass_reset'}
-				<label>
-					Password
-					<input required type="password" bind:value={password} />
+				<label class="flex flex-col gap-1.5">
+					<span class="text-sm font-medium">Password</span>
+					<input
+						class="input w-full"
+						required
+						type="password"
+						bind:value={password}
+					/>
 				</label>
 			{/if}
 
 			{#if view === 'sign_up' || view === 'pass_reset'}
-				<label>
-					Confirm Password
-					<input required type="password" bind:value={confirmPassword} />
+				<label class="flex flex-col gap-1.5">
+					<span class="text-sm font-medium">Confirm Password</span>
+					<input
+						class="input w-full"
+						required
+						type="password"
+						bind:value={confirmPassword}
+					/>
 				</label>
 			{/if}
 
 			<button
-				class="px-4 py-2 border border-slate-500 rounded-md"
+				class="btn btn-outline"
 				type="submit"
 				aria-live="polite"
 				disabled={loading}
 			>
-				<span>{loading ? 'Loading' : buttonText[view]}</span>
+				{#if loading}
+					<span class="loading loading-spinner loading-sm"></span>
+					Loading
+				{:else}
+					{buttonText[view]}
+				{/if}
 			</button>
 		</form>
 	{/if}
 
-	{#if errorMessage}
-		<div class="error">{errorMessage}</div>
+	{#if passwordMismatch || errorMessage}
+		<div role="alert" class="alert alert-error mt-8">
+			<span>{passwordMismatch ? 'Passwords do not match!' : errorMessage}</span>
+		</div>
 	{/if}
 
 	{#if successMessage}
-		<div class="success">{successMessage}</div>
+		<div role="alert" class="alert alert-success mt-8">
+			<span>{successMessage}</span>
+		</div>
 	{/if}
 
 	{#if view === 'sign_in'}
-		<div class="mt-8 space-y-2 text-slate-800 dark:text-slate-400">
+		<div class="text-base-content/75 mt-8 space-y-2">
 			<button
-				class="block underline"
-				on:click={() => {
+				type="button"
+				class="block cursor-pointer underline"
+				onclick={() => {
 					view = 'sign_up';
-				}}>Don't have an account?</button
+					errorMessage = '';
+				}}
 			>
+				Don't have an account?
+			</button>
 			<button
-				class="block underline"
-				on:click={() => {
+				type="button"
+				class="block cursor-pointer underline"
+				onclick={() => {
 					view = 'forgot_pass';
-				}}>Forgot password?</button
+					errorMessage = '';
+				}}
 			>
+				Forgot password?
+			</button>
 		</div>
 	{/if}
 	{#if view === 'sign_up'}
-		<div class="mt-8 text-slate-800 dark:text-slate-400">
+		<div class="text-base-content/75 mt-8">
 			<button
-				class="block underline"
-				on:click={() => {
+				type="button"
+				class="block cursor-pointer underline"
+				onclick={() => {
 					view = 'sign_in';
-				}}>Already have an account?</button
+					errorMessage = '';
+				}}
 			>
+				Already have an account?
+			</button>
 		</div>
 	{/if}
 </main>
-
-<style>
-	main.main {
-		max-width: 540px;
-	}
-	div.logo {
-		display: flex;
-		justify-content: center;
-	}
-	img {
-		height: 96px;
-		margin: 32px 0;
-	}
-	h1 {
-		margin-bottom: 32px;
-	}
-	input {
-		display: block;
-		font-size: 1rem;
-
-		color: inherit;
-		background-color: transparent;
-
-		border: 1px solid #64748b;
-		border-radius: 4px;
-		margin-top: 6px;
-		padding: 8px 16px;
-
-		width: 100%;
-	}
-	label {
-		display: block;
-	}
-	form * + * {
-		margin-top: 24px;
-	}
-</style>

@@ -1,33 +1,37 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import SelectableTable from '$lib/components/SelectableTable.svelte';
-	import {
-		Button,
-		List,
-		Modal,
-		TableBodyCell,
-		TableHeadCell
-	} from 'flowbite-svelte';
+	import Modal from '$lib/components/Modal.svelte';
 	import { sendData } from '../../t/[id=int]/helpers.js';
 	import Head from '$lib/components/Head.svelte';
 
-	export let data;
-	$: pending = data.pending.sort(
-		(a, b) => a.startDate.valueOf() - b.startDate.valueOf()
-	);
-	let selectedPending: typeof pending = [];
+	let { data } = $props();
 
-	$: upcoming = data.upcoming.sort(
-		(a, b) => a.startDate.valueOf() - b.startDate.valueOf()
+	let pending = $derived(
+		[...data.pending].sort(
+			(a, b) => a.startDate.valueOf() - b.startDate.valueOf()
+		)
 	);
+	let selectedPending = $state<typeof pending>([]);
 
-	$: approved = data.approved.sort(
-		(a, b) => b.startDate.valueOf() - a.startDate.valueOf()
+	let upcoming = $derived(
+		[...data.upcoming].sort(
+			(a, b) => a.startDate.valueOf() - b.startDate.valueOf()
+		)
 	);
-	let selectedApproved: typeof approved = [];
+	let selectedUpcoming = $state<typeof upcoming>([]);
 
-	let selected: typeof selectedPending = [];
-	let action: 'approve' | 'unapprove' | 'archive' = 'approve';
-	let showConfirm = false;
+	let approved = $derived(
+		[...data.approved].sort(
+			(a, b) => b.startDate.valueOf() - a.startDate.valueOf()
+		)
+	);
+	let selectedApproved = $state<typeof approved>([]);
+
+	let selected = $state<typeof pending>([]);
+	let action = $state<'approve' | 'unapprove' | 'archive'>('approve');
+	let showConfirm = $state(false);
+
 	function confirmAction() {
 		const ids = selected.map((t) => t.id.toString());
 		sendData({
@@ -41,6 +45,7 @@
 		});
 		selectedPending = [];
 		selectedApproved = [];
+		showConfirm = false;
 	}
 
 	function fmtDate(date: Date): string {
@@ -50,50 +55,59 @@
 
 <Head title="Admin Dashboard | Duosmium Scoring" />
 
-<h1>Admin Dashboard</h1>
+<h1 class="mb-6">Admin Dashboard</h1>
 
-<h2 class="w-fit">Pending Approval</h2>
-<SelectableTable items={pending} bind:selected={selectedPending} cols={6}>
-	<svelte:fragment slot="buttons">
-		<Button
-			size="sm"
-			color="green"
-			on:click={() => {
+<h2 class="mb-4 w-fit">Pending Approval</h2>
+<SelectableTable items={pending} bind:selected={selectedPending}>
+	{#snippet buttons()}
+		<button
+			type="button"
+			class="btn btn-success btn-sm"
+			onclick={() => {
 				action = 'approve';
 				selected = selectedPending;
 				showConfirm = true;
-			}}>Approve</Button
+			}}
 		>
-		<Button
-			size="sm"
-			color="yellow"
-			on:click={() => {
+			Approve
+		</button>
+		<button
+			type="button"
+			class="btn btn-warning btn-sm"
+			onclick={() => {
 				action = 'archive';
 				selected = selectedPending;
 				showConfirm = true;
-			}}>Archive</Button
+			}}
 		>
-	</svelte:fragment>
-	<svelte:fragment slot="headers">
-		<TableHeadCell class="px-2">Tournament Directors</TableHeadCell>
-		<TableHeadCell class="px-2">Name</TableHeadCell>
-		<TableHeadCell class="px-2">Attributes</TableHeadCell>
-	</svelte:fragment>
-	<svelte:fragment slot="item" let:item={t}>
-		<TableBodyCell class="py-0 px-2"
-			><List
-				>{#each t.roles
-					.filter((r) => r.role === 'TD')
-					.map( (r) => [r.user.name, data.emails.get(r.userId)] ) as [name, email]}
-					<li>{name} ({email})</li>
+			Archive
+		</button>
+	{/snippet}
+	{#snippet headers()}
+		<th>Tournament Directors</th>
+		<th>Name</th>
+		<th>Attributes</th>
+	{/snippet}
+	{#snippet row({ item: t })}
+		<td>
+			<ul class="list-inside list-disc space-y-1">
+				{#each t.roles.filter((r) => r.role === 'TD') as r (r.id)}
+					<li>{r.user.name} ({data.emails.get(r.userId)})</li>
 				{/each}
-			</List></TableBodyCell
-		>
-		<TableBodyCell class="py-0 px-2"
-			><a href="/t/{t.id}/">{t.year} {t.name} {t.division}</a></TableBodyCell
-		>
-		<TableBodyCell class="px-2">
-			<List>
+			</ul>
+		</td>
+		<td>
+			<a
+				class="link link-primary"
+				href={resolve('/(root)/t/[id=int]', { id: t.id.toString() })}
+			>
+				{t.year}
+				{t.name}
+				{t.division}
+			</a>
+		</td>
+		<td>
+			<ul class="attr-list list-inside list-disc space-y-0.5 text-sm">
 				<li><span>Short Name:</span> {t.shortName}</li>
 				<li><span>Level:</span> {t.level}</li>
 				<li><span>Division:</span> {t.division}</li>
@@ -114,98 +128,118 @@
 				<li><span>N Offset:</span> {t.nOffset}</li>
 				<li><span>Event Count:</span> {t.events}</li>
 				<li><span>Team Count:</span> {t.teams}</li>
-			</List>
-		</TableBodyCell>
-	</svelte:fragment>
+			</ul>
+		</td>
+	{/snippet}
 </SelectableTable>
 
-<h2 class="w-fit mt-12">Upcoming Tournaments</h2>
-<SelectableTable items={upcoming} selected={[]} cols={6}>
-	<svelte:fragment slot="buttons"></svelte:fragment>
-	<svelte:fragment slot="headers">
-		<TableHeadCell class="px-2">Tournament Directors</TableHeadCell>
-		<TableHeadCell class="px-2">Name</TableHeadCell>
-		<TableHeadCell class="px-2">Dates</TableHeadCell>
-	</svelte:fragment>
-	<svelte:fragment slot="item" let:item={t}>
-		<TableBodyCell class="py-2 px-2"
-			><List
-				>{#each t.roles
-					.filter((r) => r.role === 'TD')
-					.map( (r) => [r.user.name, data.emails.get(r.userId)] ) as [name, email]}
-					<li>{name} ({email})</li>
+<h2 class="mt-12 mb-4 w-fit">Upcoming Tournaments</h2>
+<SelectableTable items={upcoming} bind:selected={selectedUpcoming}>
+	{#snippet headers()}
+		<th>Tournament Directors</th>
+		<th>Name</th>
+		<th>Dates</th>
+	{/snippet}
+	{#snippet row({ item: t })}
+		<td>
+			<ul class="list-inside list-disc space-y-1">
+				{#each t.roles.filter((r) => r.role === 'TD') as r (r.id)}
+					<li>{r.user.name} ({data.emails.get(r.userId)})</li>
 				{/each}
-			</List></TableBodyCell
-		>
-		<TableBodyCell class="py-0 px-2"
-			><a href="/t/{t.id}/">{t.year} {t.name} {t.division}</a></TableBodyCell
-		>
-		<TableBodyCell class="py-0 px-2"
-			>{fmtDate(t.startDate)} to {fmtDate(t.endDate)}</TableBodyCell
-		>
-	</svelte:fragment>
+			</ul>
+		</td>
+		<td>
+			<a
+				class="link link-primary"
+				href={resolve('/(root)/t/[id=int]', { id: t.id.toString() })}
+			>
+				{t.year}
+				{t.name}
+				{t.division}
+			</a>
+		</td>
+		<td>{fmtDate(t.startDate)} to {fmtDate(t.endDate)}</td>
+	{/snippet}
 </SelectableTable>
 
-<h2 class="w-fit mt-12">Approved Tournaments</h2>
-<SelectableTable items={approved} bind:selected={selectedApproved} cols={6}>
-	<svelte:fragment slot="buttons">
-		<Button
-			size="sm"
-			color="green"
-			on:click={() => {
+<h2 class="mt-12 mb-4 w-fit">Approved Tournaments</h2>
+<SelectableTable items={approved} bind:selected={selectedApproved}>
+	{#snippet buttons()}
+		<button
+			type="button"
+			class="btn btn-success btn-sm"
+			onclick={() => {
 				action = 'unapprove';
 				selected = selectedApproved;
 				showConfirm = true;
-			}}>Unapprove</Button
+			}}
 		>
-		<Button
-			size="sm"
-			color="yellow"
-			on:click={() => {
+			Unapprove
+		</button>
+		<button
+			type="button"
+			class="btn btn-warning btn-sm"
+			onclick={() => {
 				action = 'archive';
 				selected = selectedApproved;
 				showConfirm = true;
-			}}>Archive</Button
+			}}
 		>
-	</svelte:fragment>
-	<svelte:fragment slot="headers">
-		<TableHeadCell class="px-2">Tournament Directors</TableHeadCell>
-		<TableHeadCell class="px-2">Name</TableHeadCell>
-		<TableHeadCell class="px-2">Dates</TableHeadCell>
-	</svelte:fragment>
-	<svelte:fragment slot="item" let:item={t}>
-		<TableBodyCell class="py-2 px-2"
-			><List
-				>{#each t.roles
-					.filter((r) => r.role === 'TD')
-					.map( (r) => [r.user.name, data.emails.get(r.userId)] ) as [name, email]}
-					<li>{name} ({email})</li>
+			Archive
+		</button>
+	{/snippet}
+	{#snippet headers()}
+		<th>Tournament Directors</th>
+		<th>Name</th>
+		<th>Dates</th>
+	{/snippet}
+	{#snippet row({ item: t })}
+		<td>
+			<ul class="list-inside list-disc space-y-1">
+				{#each t.roles.filter((r) => r.role === 'TD') as r (r.id)}
+					<li>{r.user.name} ({data.emails.get(r.userId)})</li>
 				{/each}
-			</List></TableBodyCell
-		>
-		<TableBodyCell class="py-0 px-2"
-			><a href="/t/{t.id}/">{t.year} {t.name} {t.division}</a></TableBodyCell
-		>
-		<TableBodyCell class="py-0 px-2"
-			>{fmtDate(t.startDate)} to {fmtDate(t.endDate)}</TableBodyCell
-		>
-	</svelte:fragment>
+			</ul>
+		</td>
+		<td>
+			<a
+				class="link link-primary"
+				href={resolve('/(root)/t/[id=int]', { id: t.id.toString() })}
+			>
+				{t.year}
+				{t.name}
+				{t.division}
+			</a>
+		</td>
+		<td>{fmtDate(t.startDate)} to {fmtDate(t.endDate)}</td>
+	{/snippet}
 </SelectableTable>
 
-<Modal title="Confirm Action" bind:open={showConfirm} autoclose outsideclose>
-	<p class="text-base leading-relaxed text-gray-500 dark:text-gray-400">
+<Modal title="Confirm Action" bind:open={showConfirm} size="sm">
+	<p class="text-base-content/75 text-base leading-relaxed">
 		Are you sure you want to {action}
 		{selected.length}
 		tournament{selected.length > 1 ? 's' : ''}?
 	</p>
-	<svelte:fragment slot="footer">
-		<Button color="green" on:click={confirmAction}>Yes!</Button>
-		<Button color="alternative">Cancel</Button>
-	</svelte:fragment>
+	{#snippet footer()}
+		<button type="button" class="btn btn-success" onclick={confirmAction}>
+			Yes!
+		</button>
+		<button
+			type="button"
+			class="btn btn-ghost"
+			onclick={() => {
+				showConfirm = false;
+			}}
+		>
+			Cancel
+		</button>
+	{/snippet}
 </Modal>
 
 <style lang="postcss">
-	li span {
+	@reference '#app.css';
+	.attr-list li span {
 		@apply text-green-600 dark:text-green-400;
 	}
 </style>

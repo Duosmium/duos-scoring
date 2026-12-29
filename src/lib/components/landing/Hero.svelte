@@ -1,29 +1,38 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import Image from './Image.svelte';
 	import metadata from './hero.png?as=metadata&image';
 	import jpeg from './hero.png?w=440;880;550;768;1075&format=jpeg&as=srcset&image';
 	import webp from './hero.png?w=440;880;550;768;1075&format=webp&as=srcset&image';
 
-	export let title: string;
+	let {
+		title,
+		description,
+		cta
+	}: {
+		title: string;
+		description?: Snippet;
+		cta?: Snippet;
+	} = $props();
 </script>
 
-<section class="w-full py-8 max-w-7xl mx-auto mb-8 px-8">
-	<div class="flex items-center flex-col md:flex-row">
-		<div class="flex-1 md:pl-6 lg:pl-14 md:mr-4 md:min-w-[400px]">
+<section class="mx-auto mb-8 w-full max-w-7xl px-8 py-8">
+	<div class="flex flex-col items-center md:flex-row">
+		<div class="flex-1 md:mr-4 md:min-w-[400px] md:pl-6 lg:pl-14">
 			<h1
-				class="font-bold mb-10 leading-tight max-w-lg text-center md:text-left"
+				class="mb-10 max-w-lg text-center leading-tight font-bold md:text-left"
 			>
 				{title}
 			</h1>
 			<div
-				class="max-w-md mb-6 text-slate-700 md:mx-0 mx-auto text-center md:text-left dark:text-slate-100"
+				class="text-base-content/80 mx-auto mb-6 max-w-md text-center md:mx-0 md:text-left"
 			>
-				<p class="leading-relaxed font-normal text-lg">
-					<slot name="description" />
+				<p class="text-lg leading-relaxed font-normal">
+					{@render description?.()}
 				</p>
 			</div>
 			<span class="flex flex-wrap items-start justify-center md:justify-start">
-				<slot name="cta" />
+				{@render cta?.()}
 			</span>
 		</div>
 		<Image
