@@ -21,6 +21,7 @@
 	const defaults = {
 		medals: 6,
 		trophies: 3,
+		enableTracks: false,
 		bidsPerSchool: 1,
 		perEventN: 'NONE' as const
 	};
