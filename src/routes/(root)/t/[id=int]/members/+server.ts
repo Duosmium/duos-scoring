@@ -9,12 +9,12 @@ import {
 	getRoles,
 	getInvite,
 	getUserEmailLookup
-} from '$lib/server/db';
+} from '#lib/server/db.ts';
 import type { RequestHandler } from './$types';
-import { checkIsDirector } from '$lib/server/utils';
+import { checkIsDirector } from '#lib/server/utils.ts';
 import { customAlphabet } from 'nanoid';
 import { UserRole } from '$drizzle/types';
-import { sendInvites } from '$lib/server/email';
+import { sendInvites } from '#lib/server/email.ts';
 
 const nanoid = customAlphabet(
 	'0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',

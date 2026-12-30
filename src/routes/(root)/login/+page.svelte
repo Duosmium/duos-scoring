@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Head from '$lib/components/Head.svelte';
+	import Head from '#lib/components/Head.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -77,10 +77,8 @@
 					await goto(
 						invite
 							? resolve('/(root)/(app)/invite/[invite]', { invite })
-							: resolve('/dashboard'),
-						{
-							invalidateAll: true
-						}
+							: resolve('dashboard'),
+						{ invalidateAll: true }
 					);
 					break;
 				}
@@ -115,10 +113,8 @@
 					await goto(
 						invite
 							? resolve('/(root)/(app)/invite/[invite]', { invite })
-							: resolve('/dashboard'),
-						{
-							invalidateAll: true
-						}
+							: resolve('dashboard'),
+						{ invalidateAll: true }
 					);
 					break;
 				}

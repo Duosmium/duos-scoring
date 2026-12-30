@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { PageData } from './$types';
-	import Head from '$lib/components/Head.svelte';
-	import Avatar from '$lib/components/Avatar.svelte';
-	import Modal from '$lib/components/Modal.svelte';
+	import Head from '#lib/components/Head.svelte';
+	import Avatar from '#lib/components/Avatar.svelte';
+	import Modal from '#lib/components/Modal.svelte';
 	import type { TrialStatus } from '$drizzle/types';
-	import { addToastMessage } from '$lib/components/Toasts.svelte';
-	import SelectableTable from '$lib/components/SelectableTable.svelte';
-	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
+	import { addToastMessage } from '#lib/components/Toasts.svelte';
+	import SelectableTable from '#lib/components/SelectableTable.svelte';
+	import ConfirmModal from '#lib/components/ConfirmModal.svelte';
 
-	import checklists from '$lib/checklists';
-	import currentEvents from '$lib/data/currentEvents';
+	import checklists from '#lib/checklists/index.ts';
+	import currentEvents from '#lib/data/currentEvents.ts';
 	import { sendData } from '../helpers';
 
 	let { data }: { data: PageData } = $props();

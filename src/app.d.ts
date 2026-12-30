@@ -1,7 +1,7 @@
 // See https://kit.svelte.dev/docs/types#app
 // for information about these interfaces
 import type { SupabaseClient, Session, User } from '@supabase/supabase-js';
-import type { getTournamentInfo, getUserInfo } from '$lib/server/db';
+import type { getTournamentInfo, getUserInfo } from '#lib/server/db.ts';
 import type { ScoreStatus } from '$drizzle/types';
 
 declare global {

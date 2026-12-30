@@ -6,8 +6,8 @@ import {
 import { error } from '@sveltejs/kit';
 import { App, Octokit } from 'octokit';
 import { fetchScores } from '../helpers.server';
-import { generateFilename, generateSciolyFF } from '$lib/sciolyffHelpers';
-import { checkScoremasterPerms } from '$lib/server/utils';
+import { generateFilename, generateSciolyFF } from '#lib/sciolyffHelpers.ts';
+import { checkScoremasterPerms } from '#lib/server/utils.ts';
 import { captureException } from '@sentry/sveltekit';
 import yaml from 'js-yaml';
 import { CreateOrUpdateFiles } from 'octokit-commit-multiple-files';

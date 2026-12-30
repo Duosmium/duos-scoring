@@ -2,8 +2,8 @@
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import type { LayoutData } from './$types';
-	import Toasts from '$lib/components/Toasts.svelte';
-	import Navigation from '$lib/components/Navigation.svelte';
+	import Toasts from '#lib/components/Toasts.svelte';
+	import Navigation from '#lib/components/Navigation.svelte';
 
 	let { data, children }: { data: LayoutData; children?: Snippet } = $props();
 </script>
@@ -73,7 +73,7 @@
 				</a>
 			</li>
 		{:else}
-			<li><a href={resolve('/dashboard')}>My Dashboard</a></li>
+			<li><a href={resolve('dashboard')}>My Dashboard</a></li>
 		{/if}
 	{/snippet}
 </Navigation>

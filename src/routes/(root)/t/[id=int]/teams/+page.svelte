@@ -1,16 +1,16 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import Head from '$lib/components/Head.svelte';
-	import Modal from '$lib/components/Modal.svelte';
+	import Head from '#lib/components/Head.svelte';
+	import Modal from '#lib/components/Modal.svelte';
 	import papaparse from 'papaparse';
 	import type { Team } from '$drizzle/types';
-	import SelectableTable from '$lib/components/SelectableTable.svelte';
-	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
+	import SelectableTable from '#lib/components/SelectableTable.svelte';
+	import ConfirmModal from '#lib/components/ConfirmModal.svelte';
 	import { sendData } from '../helpers';
-	import { states } from '$lib/data/consts';
+	import { states } from '#lib/data/consts.ts';
 	import { distance } from 'fastest-levenshtein';
 	import { normalize } from './shared';
-	import { formatSchool } from '$lib/sciolyffHelpers';
+	import { formatSchool } from '#lib/sciolyffHelpers.ts';
 	import { SvelteSet } from 'svelte/reactivity';
 
 	let { data }: { data: PageData } = $props();

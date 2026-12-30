@@ -7,7 +7,7 @@
 	import { quintOut } from 'svelte/easing';
 	import type { Snippet } from 'svelte';
 	import type { LayoutData } from './$types';
-	import DarkMode from '$lib/components/DarkMode.svelte';
+	import DarkMode from '#lib/components/DarkMode.svelte';
 
 	let { data, children }: { data: LayoutData; children?: Snippet } = $props();
 	let supabase = $derived(data.supabase);

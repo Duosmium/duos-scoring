@@ -1,4 +1,4 @@
-import { updateMember, createTournament } from '$lib/server/db';
+import { updateMember, createTournament } from '#lib/server/db.ts';
 import type {
 	Divisions,
 	PerEventNOptions,

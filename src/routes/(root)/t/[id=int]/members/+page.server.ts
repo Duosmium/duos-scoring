@@ -1,12 +1,12 @@
 import type { PageServerLoad } from './$types';
 
-import { checkIsDirector } from '$lib/server/utils';
+import { checkIsDirector } from '#lib/server/utils.ts';
 import {
 	getEvents,
 	getInvites,
 	getRoles,
 	getUserEmailLookup
-} from '$lib/server/db';
+} from '#lib/server/db.ts';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
 	await checkIsDirector(locals.user, params.id);

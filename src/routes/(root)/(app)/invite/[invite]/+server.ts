@@ -1,4 +1,4 @@
-import { deleteInvites, getInvite, updateMember } from '$lib/server/db';
+import { deleteInvites, getInvite, updateMember } from '#lib/server/db.ts';
 import { error, redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import type { UserRole } from '$drizzle/types';

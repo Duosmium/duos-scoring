@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Head from '$lib/components/Head.svelte';
-	import Step from '$lib/components/Step.svelte';
+	import Head from '#lib/components/Head.svelte';
+	import Step from '#lib/components/Step.svelte';
 
 	import type { Tournament } from '$drizzle/types';
 	import type { Snapshot } from './$types';
@@ -9,9 +9,9 @@
 		levels,
 		perEventNOptions,
 		stateOrgs
-	} from '$lib/data/consts';
-	import { seasonYear, shortName } from '$lib/sciolyffHelpers';
-	import { addToastMessage, clearToasts } from '$lib/components/Toasts.svelte';
+	} from '#lib/data/consts.ts';
+	import { seasonYear, shortName } from '#lib/sciolyffHelpers.ts';
+	import { addToastMessage, clearToasts } from '#lib/components/Toasts.svelte';
 	import { setContext, tick } from 'svelte';
 	import { writable } from 'svelte/store';
 	import { browser } from '$app/env';
@@ -83,13 +83,15 @@
 		for (const [key, value] of Object.entries(fields)) {
 			formData.append(key, value?.toString() ?? '');
 		}
-		const resp = await fetch(resolve('/new'), {
+
+		const resp = await fetch(resolve('new'), {
 			method: 'POST',
 			body: formData
 		});
+
 		creating = false;
 		if (resp.ok) {
-			goto(resolve('/dashboard'), { invalidateAll: true });
+			goto(resolve('dashboard'), { invalidateAll: true });
 			clearToasts();
 			addToastMessage('Tournament created!', 'success');
 		} else {

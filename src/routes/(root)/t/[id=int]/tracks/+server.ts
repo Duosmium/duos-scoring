@@ -1,7 +1,7 @@
-import { addTracks, deleteTrack, updateTrack } from '$lib/server/db';
+import { addTracks, deleteTrack, updateTrack } from '#lib/server/db.ts';
 import type { Track } from '$drizzle/types';
 import type { RequestHandler } from './$types';
-import { checkScoremasterPerms } from '$lib/server/utils';
+import { checkScoremasterPerms } from '#lib/server/utils.ts';
 
 export const DELETE: RequestHandler = async ({ request, locals, params }) => {
 	await checkScoremasterPerms(locals.user, params.id);

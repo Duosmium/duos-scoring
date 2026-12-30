@@ -1,4 +1,4 @@
-import { createOrUpdateUser } from '$lib/server/db';
+import { createOrUpdateUser } from '#lib/server/db.ts';
 import { fail } from '@sveltejs/kit';
 import type { Actions } from './$types';
 

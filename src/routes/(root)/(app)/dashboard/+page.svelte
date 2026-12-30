@@ -1,14 +1,14 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import Head from '$lib/components/Head.svelte';
+	import Head from '#lib/components/Head.svelte';
 	import { page } from '$app/state';
-	import { addToastMessage } from '$lib/components/Toasts.svelte';
+	import { addToastMessage } from '#lib/components/Toasts.svelte';
 	import { goto } from '$app/navigation';
 	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
 	import { SvelteURL } from 'svelte/reactivity';
 	import TournamentCard from './TournamentCard.svelte';
-	import { seasonYear } from '$lib/sciolyffHelpers';
+	import { seasonYear } from '#lib/sciolyffHelpers.ts';
 
 	let { data }: { data: PageData } = $props();
 

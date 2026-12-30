@@ -1,6 +1,6 @@
 import { invalidateAll } from '$app/navigation';
 import { page } from '$app/state';
-import { addToastMessage, clearToasts } from '$lib/components/Toasts.svelte';
+import { addToastMessage, clearToasts } from '#lib/components/Toasts.svelte';
 
 export async function sendData(opts: {
 	path?: string;

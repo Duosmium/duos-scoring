@@ -85,10 +85,13 @@
 		</p>
 
 		<p>
-			<a class="link underline" href={resolve('/dashboard')}>
+			<a class="link underline" href={resolve('dashboard')}>
 				Back to dashboard.
 			</a>
 		</p>
-		<p><a class="link underline" href={resolve('/logout')}>Log Out</a></p>
+
+		<p>
+			<a class="link underline" href={resolve('logout')}>Log Out</a>
+		</p>
 	{/if}
 </main>

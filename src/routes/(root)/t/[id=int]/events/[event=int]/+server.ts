@@ -5,10 +5,10 @@ import {
 	deleteScores,
 	getUserInfo,
 	getEvent
-} from '$lib/server/db';
+} from '#lib/server/db.ts';
 import type { ScoreStatus, Score } from '$drizzle/types';
 import type { RequestHandler } from './$types';
-import { checkEventPerms, checkScoremasterPerms } from '$lib/server/utils';
+import { checkEventPerms, checkScoremasterPerms } from '#lib/server/utils.ts';
 
 export const PATCH: RequestHandler = async ({ request, params, locals }) => {
 	await checkEventPerms(locals.user, params.id, BigInt(params.event));

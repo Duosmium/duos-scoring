@@ -1,7 +1,7 @@
 import type { PageServerLoad } from './$types';
 
-import { checkScoremasterPerms } from '$lib/server/utils';
-import { getTeams, getTracks } from '$lib/server/db';
+import { checkScoremasterPerms } from '#lib/server/utils.ts';
+import { getTeams, getTracks } from '#lib/server/db.ts';
 import papaparse from 'papaparse';
 import { normalize } from './shared';
 

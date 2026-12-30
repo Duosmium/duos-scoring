@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import SelectableTable from '$lib/components/SelectableTable.svelte';
-	import Modal from '$lib/components/Modal.svelte';
+	import SelectableTable from '#lib/components/SelectableTable.svelte';
+	import Modal from '#lib/components/Modal.svelte';
 	import { sendData } from '../../t/[id=int]/helpers.js';
-	import Head from '$lib/components/Head.svelte';
+	import Head from '#lib/components/Head.svelte';
 
 	let { data } = $props();
 

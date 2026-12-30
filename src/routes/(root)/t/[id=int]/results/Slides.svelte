@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Modal from '$lib/components/Modal.svelte';
+	import Modal from '#lib/components/Modal.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import {
@@ -7,12 +7,12 @@
 		getColor,
 		getImage,
 		shuffleArray
-	} from '$lib/slides/gen';
-	import printable from '$lib/slides/printable';
+	} from '#lib/slides/gen.ts';
+	import printable from '#lib/slides/printable.ts';
 	import type { Slides, Tournament } from '$drizzle/types';
-	import FullscreenPdf from '$lib/components/FullscreenPdf.svelte';
+	import FullscreenPdf from '#lib/components/FullscreenPdf.svelte';
 	import type { RealtimeChannel } from '@supabase/supabase-js';
-	import { addToastMessage } from '$lib/components/Toasts.svelte';
+	import { addToastMessage } from '#lib/components/Toasts.svelte';
 	import { sendData } from '../helpers';
 
 	let {

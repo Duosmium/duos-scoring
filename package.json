@@ -12,6 +12,8 @@
 		"format": "prettier --write ."
 	},
 	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*",
 		"#app.css": "./src/app.css"
 	},
 	"devDependencies": {

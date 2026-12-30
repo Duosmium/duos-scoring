@@ -1,17 +1,17 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import Head from '$lib/components/Head.svelte';
-	import Modal from '$lib/components/Modal.svelte';
+	import Head from '#lib/components/Head.svelte';
+	import Modal from '#lib/components/Modal.svelte';
 	import { beforeNavigate } from '$app/navigation';
 	import type { ScoreStatus, Score } from '$drizzle/types';
 	import papaparse from 'papaparse';
-	import { addToastMessage } from '$lib/components/Toasts.svelte';
-	import SelectableTable from '$lib/components/SelectableTable.svelte';
-	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
-	import checklists from '$lib/checklists';
+	import { addToastMessage } from '#lib/components/Toasts.svelte';
+	import SelectableTable from '#lib/components/SelectableTable.svelte';
+	import ConfirmModal from '#lib/components/ConfirmModal.svelte';
+	import checklists from '#lib/checklists/index.ts';
 	import { sendData } from '../../helpers';
-	import { formatSchool } from '$lib/sciolyffHelpers';
-	import { compareTeams } from '$lib/scoreHelpers';
+	import { formatSchool } from '#lib/sciolyffHelpers.ts';
+	import { compareTeams } from '#lib/scoreHelpers.ts';
 	import { untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 

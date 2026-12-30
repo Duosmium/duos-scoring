@@ -95,7 +95,7 @@
 						stroke-linecap="round"
 						stroke-linejoin="round"
 						d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
-					/>
+					></path>
 				</svg>
 			</button>
 			<ul
@@ -110,14 +110,14 @@
 				{@render links?.()}
 				{#if user && session}
 					<li class="border-base-300 my-1 border-t"></li>
-					<li><a href={resolve('/dashboard')}>Dashboard</a></li>
-					<li><a href={resolve('/settings')}>Settings</a></li>
+					<li><a href={resolve('dashboard')}>Dashboard</a></li>
+					<li><a href={resolve('settings')}>Settings</a></li>
 					<li class="border-base-300 my-1 border-t"></li>
-					<li><a href={resolve('/logout')}>Sign Out</a></li>
+					<li><a href={resolve('logout')}>Sign Out</a></li>
 				{:else}
 					<li class="border-base-300 my-1 border-t"></li>
 					<li>
-						<a class="bg-primary text-primary-content" href={resolve('/login')}>
+						<a class="bg-primary text-primary-content" href={resolve('login')}>
 							Sign In
 						</a>
 					</li>
@@ -155,6 +155,7 @@
 						<span class="text-base-content block text-sm font-semibold">
 							{user.name}
 						</span>
+
 						<span
 							class="text-base-content/70 block truncate text-xs font-normal"
 						>
@@ -162,15 +163,15 @@
 						</span>
 					</li>
 					<li class="border-base-300 my-1 border-t"></li>
-					<li><a href={resolve('/dashboard')}>Dashboard</a></li>
-					<li><a href={resolve('/settings')}>Settings</a></li>
+					<li><a href={resolve('dashboard')}>Dashboard</a></li>
+					<li><a href={resolve('settings')}>Settings</a></li>
 					<li class="border-base-300 my-1 border-t"></li>
-					<li><a href={resolve('/logout')}>Sign Out</a></li>
+					<li><a href={resolve('logout')}>Sign Out</a></li>
 				</ul>
 			{:else}
 				<a
 					class="btn btn-primary btn-sm px-4 text-base"
-					href={resolve('/login')}
+					href={resolve('login')}
 				>
 					Sign In
 				</a>

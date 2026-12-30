@@ -1,13 +1,13 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import Head from '$lib/components/Head.svelte';
-	import Modal from '$lib/components/Modal.svelte';
+	import Head from '#lib/components/Head.svelte';
+	import Modal from '#lib/components/Modal.svelte';
 	import {
 		divisions,
 		levels,
 		perEventNOptions,
 		stateOrgs
-	} from '$lib/data/consts';
+	} from '#lib/data/consts.ts';
 	import type { Tournament } from '$drizzle/types';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';

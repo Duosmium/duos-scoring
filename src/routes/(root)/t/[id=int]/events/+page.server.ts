@@ -1,7 +1,7 @@
 import type { PageServerLoad } from './$types';
 
-import { checkScoremasterPerms } from '$lib/server/utils';
-import { getEvents, getRoles, getTeams } from '$lib/server/db';
+import { checkScoremasterPerms } from '#lib/server/utils.ts';
+import { getEvents, getRoles, getTeams } from '#lib/server/db.ts';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
 	await checkScoremasterPerms(locals.user, params.id);
