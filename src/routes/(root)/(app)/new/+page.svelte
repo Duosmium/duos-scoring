@@ -14,7 +14,7 @@
 	import { addToastMessage, clearToasts } from '$lib/components/Toasts.svelte';
 	import { setContext, tick } from 'svelte';
 	import { writable } from 'svelte/store';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 
@@ -136,6 +136,7 @@
 			{/each}
 		</ul>
 	</Step>
+
 	<Step {step} title="In which state is this tournament being held?">
 		{#if fields.level === 'INVITATIONAL'}
 			<p>
@@ -264,8 +265,10 @@
 			<p class="err">Division is required!</p>
 		{/if}
 	</Step>
+
 	<Step {step} fieldCount={2} title="When does your tournament start and end?">
 		<p>If your tournament is one day, set them to the same day.</p>
+
 		<div class="flex flex-wrap items-center gap-4">
 			<input
 				class="input flex-1"
@@ -294,6 +297,7 @@
 			<p class="err">Dates are required!</p>
 		{/if}
 	</Step>
+
 	<Step {step} title="What day is your awards ceremony?">
 		<input
 			class="input w-full"
@@ -311,8 +315,10 @@
 			<p class="err">Dates are required!</p>
 		{/if}
 	</Step>
+
 	<Step {step} title="Season Year">
 		<p>This is the year of the Rules Manual your tournament is using.</p>
+
 		<input
 			class="input w-full"
 			type="number"
@@ -403,6 +409,7 @@
 			</label>
 		</div>
 	</Step>
+
 	<Step {step} fieldCount={0} title="Additional settings">
 		<p>
 			If you don't know what these are, they probably don't apply. You can also

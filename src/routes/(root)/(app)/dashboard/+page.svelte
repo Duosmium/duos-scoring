@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import { addToastMessage } from '$lib/components/Toasts.svelte';
 	import { goto } from '$app/navigation';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
 	import { SvelteURL } from 'svelte/reactivity';
 	import TournamentCard from './TournamentCard.svelte';

@@ -2,7 +2,7 @@
 	import type { EmailOtpType } from '@supabase/supabase-js';
 	import { captureException } from '@sentry/sveltekit';
 	import { page } from '$app/state';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';

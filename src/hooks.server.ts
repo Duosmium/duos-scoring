@@ -3,9 +3,9 @@ import {
 	PUBLIC_SUPABASE_ANON_KEY,
 	PUBLIC_SENTRY_DSN,
 	PUBLIC_SENTRY_ENV
-} from '$env/static/public';
-import { createServerClient } from '@supabase/ssr';
+} from '$app/env/public';
 
+import { createServerClient } from '@supabase/ssr';
 import type { Handle } from '@sveltejs/kit';
 
 import * as Sentry from '@sentry/sveltekit';
