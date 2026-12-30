@@ -1,24 +1,24 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import Head from '$lib/components/Head.svelte';
+	import Head from '#lib/components/Head.svelte';
 	import { page } from '$app/state';
-	import { addToastMessage } from '$lib/components/Toasts.svelte';
+	import { addToastMessage } from '#lib/components/Toasts.svelte';
 	import { goto } from '$app/navigation';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
 	import { SvelteURL } from 'svelte/reactivity';
 	import TournamentCard from './TournamentCard.svelte';
-	import { seasonYear } from '$lib/sciolyffHelpers';
+	import { seasonYear } from '#lib/sciolyffHelpers.ts';
 
 	let { data }: { data: PageData } = $props();
 
 	onMount(() => {
 		const errorParam = page.url.searchParams.get('error');
 		if (errorParam && browser) {
-			const cleanUrl = new SvelteURL(page.url);
+			const cleanUrl = new SvelteURL(page.url.href);
 			cleanUrl.searchParams.delete('error');
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			goto(cleanUrl, { replaceState: true, keepFocus: true });
+			goto(cleanUrl, { replaceState: true, reset: false });
 			addToastMessage(errorParam, 'error');
 		}
 	});

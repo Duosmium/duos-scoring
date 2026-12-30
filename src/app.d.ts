@@ -1,8 +1,8 @@
 // See https://kit.svelte.dev/docs/types#app
 // for information about these interfaces
 import type { SupabaseClient, Session, User } from '@supabase/supabase-js';
-import type { getTournamentInfo, getUserInfo } from '$lib/server/db';
-import type { ScoreStatus } from '$drizzle/types';
+import type { getTournamentInfo, getUserInfo } from '#lib/server/db.ts';
+import type { ScoreStatus } from '#drizzle/types.ts';
 
 declare global {
 	namespace App {
@@ -60,13 +60,14 @@ declare global {
 			qrCode: boolean;
 		}
 		type SlidesBatches = string[][];
-		interface ChecklistData {
+		// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+		type ChecklistData = {
 			state: Record<string, string | number | null | undefined>;
 			score: number;
 			tier: number;
 			status: ScoreStatus;
 			tiebreak: number[];
-		}
+		};
 	}
 
 	namespace Queue {

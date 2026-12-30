@@ -2,12 +2,12 @@ import {
 	PRIVATE_GH_APP_ID,
 	PRIVATE_GH_APP_KEY,
 	PRIVATE_GH_INSTALLATION_ID
-} from '$env/static/private';
+} from '$app/env/private';
 import { error } from '@sveltejs/kit';
 import { App, Octokit } from 'octokit';
 import { fetchScores } from '../helpers.server';
-import { generateFilename, generateSciolyFF } from '$lib/sciolyffHelpers';
-import { checkScoremasterPerms } from '$lib/server/utils';
+import { generateFilename, generateSciolyFF } from '#lib/sciolyffHelpers.ts';
+import { checkScoremasterPerms } from '#lib/server/utils.ts';
 import { captureException } from '@sentry/sveltekit';
 import yaml from 'js-yaml';
 import { CreateOrUpdateFiles } from 'octokit-commit-multiple-files';
@@ -85,6 +85,7 @@ export const PUT = async ({ request, locals, params }) => {
 	const official = await getFile('data/official.yaml');
 	const officialList =
 		(yaml.load(official?.decodedContent ?? '') as string[]) || [];
+
 	if (!officialList.includes(filename)) {
 		files['data/official.yaml'] = yaml.dump(officialList.concat(filename));
 	}
@@ -92,6 +93,7 @@ export const PUT = async ({ request, locals, params }) => {
 	const prelim = await getFile('data/preliminary.yaml');
 	const prelimList =
 		(yaml.load(prelim?.decodedContent ?? '') as string[]) || [];
+
 	if (markPrelim && !prelimList.includes(filename)) {
 		files['data/preliminary.yaml'] = yaml.dump(prelimList.concat(filename));
 	}

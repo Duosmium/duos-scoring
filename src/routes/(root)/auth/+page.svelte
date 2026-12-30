@@ -2,7 +2,7 @@
 	import type { EmailOtpType } from '@supabase/supabase-js';
 	import { captureException } from '@sentry/sveltekit';
 	import { page } from '$app/state';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
@@ -36,7 +36,7 @@
 			});
 			if (!authError) {
 				// eslint-disable-next-line svelte/no-navigation-without-resolve
-				await goto(redirectTo, { invalidateAll: true });
+				await goto(redirectTo, { refreshAll: true });
 				return;
 			}
 
@@ -85,10 +85,13 @@
 		</p>
 
 		<p>
-			<a class="link underline" href={resolve('/dashboard')}>
+			<a class="link underline" href={resolve('dashboard')}>
 				Back to dashboard.
 			</a>
 		</p>
-		<p><a class="link underline" href={resolve('/logout')}>Log Out</a></p>
+
+		<p>
+			<a class="link underline" href={resolve('logout')}>Log Out</a>
+		</p>
 	{/if}
 </main>

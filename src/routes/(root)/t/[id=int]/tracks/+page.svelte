@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import Head from '$lib/components/Head.svelte';
-	import Modal from '$lib/components/Modal.svelte';
-	import SelectableTable from '$lib/components/SelectableTable.svelte';
-	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
+	import Head from '#lib/components/Head.svelte';
+	import Modal from '#lib/components/Modal.svelte';
+	import SelectableTable from '#lib/components/SelectableTable.svelte';
+	import ConfirmModal from '#lib/components/ConfirmModal.svelte';
 	import { sendData } from '../helpers';
 
 	let { data }: { data: PageData } = $props();

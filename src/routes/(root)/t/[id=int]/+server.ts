@@ -1,7 +1,7 @@
-import { updateTournament } from '$lib/server/db';
-import type { Tournament } from '$drizzle/types';
+import { updateTournament } from '#lib/server/db.ts';
+import type { Tournament } from '#drizzle/types.ts';
 import type { RequestHandler } from './$types';
-import { checkIsDirector } from '$lib/server/utils';
+import { checkIsDirector } from '#lib/server/utils.ts';
 
 export const PATCH: RequestHandler = async ({ params, request, locals }) => {
 	await checkIsDirector(locals.user, params.id);

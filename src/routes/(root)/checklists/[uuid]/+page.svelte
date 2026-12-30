@@ -1,6 +1,6 @@
 <script lang="ts">
-	import checklists from '$lib/checklists';
-	import Head from '$lib/components/Head.svelte';
+	import checklists from '#lib/checklists/index.ts';
+	import Head from '#lib/components/Head.svelte';
 
 	let { data } = $props();
 

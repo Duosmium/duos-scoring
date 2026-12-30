@@ -1,4 +1,4 @@
-import { DATABASE_URL } from '$env/static/private';
+import { DATABASE_URL } from '$app/env/private';
 import { captureException } from '@sentry/sveltekit';
 import { Pgmq } from 'pgmq-js';
 

@@ -9,7 +9,7 @@
 </script>
 
 <script lang="ts">
-	import type { ScoreStatus } from '$drizzle/types';
+	import type { ScoreStatus } from '#drizzle/types.ts';
 	import { setContext, untrack, type Snippet } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import { get, writable, type Writable } from 'svelte/store';

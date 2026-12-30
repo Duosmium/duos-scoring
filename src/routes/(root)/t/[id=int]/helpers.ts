@@ -1,6 +1,6 @@
-import { invalidateAll } from '$app/navigation';
+import { refreshAll } from '$app/navigation';
 import { page } from '$app/state';
-import { addToastMessage, clearToasts } from '$lib/components/Toasts.svelte';
+import { addToastMessage, clearToasts } from '#lib/components/Toasts.svelte';
 
 export async function sendData(opts: {
 	path?: string;
@@ -45,7 +45,7 @@ export async function sendData(opts: {
 		msg = await resp.text();
 	}
 	if (ok) {
-		await invalidateAll();
+		await refreshAll();
 		if (opts.msgs?.info) {
 			clearToasts();
 		}
@@ -54,7 +54,7 @@ export async function sendData(opts: {
 		}
 		return msg;
 	} else {
-		await invalidateAll();
+		await refreshAll();
 		if (opts.msgs?.info) {
 			clearToasts();
 		}

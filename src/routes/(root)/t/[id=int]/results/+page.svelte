@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { PageData } from './$types';
-	import Head from '$lib/components/Head.svelte';
-	import Avatar from '$lib/components/Avatar.svelte';
-	import Modal from '$lib/components/Modal.svelte';
-	import SelectableTable from '$lib/components/SelectableTable.svelte';
-	import { addToastMessage } from '$lib/components/Toasts.svelte';
-	import { popoverFallback } from '$lib/components/popoverFallback';
+	import Head from '#lib/components/Head.svelte';
+	import Avatar from '#lib/components/Avatar.svelte';
+	import Modal from '#lib/components/Modal.svelte';
+	import SelectableTable from '#lib/components/SelectableTable.svelte';
+	import { addToastMessage } from '#lib/components/Toasts.svelte';
+	import { popoverFallback } from '#lib/components/popoverFallback.ts';
 	import { page } from '$app/state';
 	import * as zip from '@zip.js/zip.js';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import Slides from './Slides.svelte';
-	import { generateFilename, generateSciolyFF } from '$lib/sciolyffHelpers';
+	import { generateFilename, generateSciolyFF } from '#lib/sciolyffHelpers.ts';
 	import { sendData } from '../helpers';
 
 	let { data }: { data: PageData } = $props();
@@ -81,7 +81,7 @@
 			body: JSON.stringify(selected.flatMap((e) => e.id.toString()))
 		}).then((res) => {
 			if (res.status === 200) {
-				invalidateAll();
+				refreshAll();
 			}
 		});
 	}

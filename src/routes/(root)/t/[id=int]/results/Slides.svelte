@@ -1,18 +1,18 @@
 <script lang="ts">
-	import Modal from '$lib/components/Modal.svelte';
-	import { invalidateAll } from '$app/navigation';
+	import Modal from '#lib/components/Modal.svelte';
+	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import {
 		generatePdf,
 		getColor,
 		getImage,
 		shuffleArray
-	} from '$lib/slides/gen';
-	import printable from '$lib/slides/printable';
-	import type { Slides, Tournament } from '$drizzle/types';
-	import FullscreenPdf from '$lib/components/FullscreenPdf.svelte';
+	} from '#lib/slides/gen.ts';
+	import printable from '#lib/slides/printable.ts';
+	import type { Slides, Tournament } from '#drizzle/types.ts';
+	import FullscreenPdf from '#lib/components/FullscreenPdf.svelte';
 	import type { RealtimeChannel } from '@supabase/supabase-js';
-	import { addToastMessage } from '$lib/components/Toasts.svelte';
+	import { addToastMessage } from '#lib/components/Toasts.svelte';
 	import { sendData } from '../helpers';
 
 	let {
@@ -233,13 +233,13 @@
 					method: 'DELETE',
 					body: '{}'
 				});
-				await invalidateAll();
+				await refreshAll();
 			}
 			return;
 		}
 		if (!resp.ok) {
 			addToastMessage('Failed to start presentation!', 'error');
-			await invalidateAll();
+			await refreshAll();
 			return;
 		}
 		const channelId = await resp.text();
@@ -256,7 +256,7 @@
 		if (seq !== presentationSeq) return;
 		viewer.enterFullScreen();
 
-		await invalidateAll();
+		await refreshAll();
 	}
 
 	export async function resumePresentation() {

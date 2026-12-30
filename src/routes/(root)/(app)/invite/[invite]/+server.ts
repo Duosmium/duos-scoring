@@ -1,7 +1,7 @@
-import { deleteInvites, getInvite, updateMember } from '$lib/server/db';
+import { deleteInvites, getInvite, updateMember } from '#lib/server/db.ts';
 import { error, redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import type { UserRole } from '$drizzle/types';
+import type { UserRole } from '#drizzle/types.ts';
 
 export const GET: RequestHandler = async ({ locals, params }) => {
 	if (!locals.user) {
@@ -10,10 +10,7 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 
 	const invite = await getInvite(params.invite);
 	if (!invite) {
-		throw redirect(
-			303,
-			'/dashboard?error=Invite link is invalid or has expired.'
-		);
+		redirect(303, '/dashboard?error=Invite link is invalid or has expired.');
 	}
 
 	const rank: Record<UserRole, number> = {

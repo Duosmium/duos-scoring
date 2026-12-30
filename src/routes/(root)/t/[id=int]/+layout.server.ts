@@ -1,5 +1,5 @@
 import type { LayoutServerLoad } from './$types';
-import { checkTournamentAccess } from '$lib/server/utils';
+import { checkTournamentAccess } from '#lib/server/utils.ts';
 import { error } from '@sveltejs/kit';
 
 export const load: LayoutServerLoad = async ({ locals, params }) => {

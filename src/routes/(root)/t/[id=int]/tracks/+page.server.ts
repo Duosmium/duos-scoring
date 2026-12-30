@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
-import { checkScoremasterPerms } from '$lib/server/utils';
+import { checkScoremasterPerms } from '#lib/server/utils.ts';
 import type { PageServerLoad } from './$types';
-import { getTracks } from '$lib/server/db';
+import { getTracks } from '#lib/server/db.ts';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
 	await checkScoremasterPerms(locals.user, params.id);

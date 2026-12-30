@@ -1,20 +1,20 @@
 <script lang="ts">
-	import Head from '$lib/components/Head.svelte';
-	import Step from '$lib/components/Step.svelte';
+	import Head from '#lib/components/Head.svelte';
+	import Step from '#lib/components/Step.svelte';
 
-	import type { Tournament } from '$drizzle/types';
+	import type { Tournament } from '#drizzle/types.ts';
 	import type { Snapshot } from './$types';
 	import {
 		divisions,
 		levels,
 		perEventNOptions,
 		stateOrgs
-	} from '$lib/data/consts';
-	import { seasonYear, shortName } from '$lib/sciolyffHelpers';
-	import { addToastMessage, clearToasts } from '$lib/components/Toasts.svelte';
+	} from '#lib/data/consts.ts';
+	import { seasonYear, shortName } from '#lib/sciolyffHelpers.ts';
+	import { addToastMessage, clearToasts } from '#lib/components/Toasts.svelte';
 	import { setContext, tick } from 'svelte';
 	import { writable } from 'svelte/store';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 
@@ -83,13 +83,15 @@
 		for (const [key, value] of Object.entries(fields)) {
 			formData.append(key, value?.toString() ?? '');
 		}
-		const resp = await fetch(resolve('/new'), {
+
+		const resp = await fetch(resolve('new'), {
 			method: 'POST',
 			body: formData
 		});
+
 		creating = false;
 		if (resp.ok) {
-			goto(resolve('/dashboard'), { invalidateAll: true });
+			goto(resolve('dashboard'), { refreshAll: true });
 			clearToasts();
 			addToastMessage('Tournament created!', 'success');
 		} else {
@@ -136,6 +138,7 @@
 			{/each}
 		</ul>
 	</Step>
+
 	<Step {step} title="In which state is this tournament being held?">
 		{#if fields.level === 'INVITATIONAL'}
 			<p>
@@ -264,8 +267,10 @@
 			<p class="err">Division is required!</p>
 		{/if}
 	</Step>
+
 	<Step {step} fieldCount={2} title="When does your tournament start and end?">
 		<p>If your tournament is one day, set them to the same day.</p>
+
 		<div class="flex flex-wrap items-center gap-4">
 			<input
 				class="input flex-1"
@@ -294,6 +299,7 @@
 			<p class="err">Dates are required!</p>
 		{/if}
 	</Step>
+
 	<Step {step} title="What day is your awards ceremony?">
 		<input
 			class="input w-full"
@@ -311,8 +317,10 @@
 			<p class="err">Dates are required!</p>
 		{/if}
 	</Step>
+
 	<Step {step} title="Season Year">
 		<p>This is the year of the Rules Manual your tournament is using.</p>
+
 		<input
 			class="input w-full"
 			type="number"
@@ -403,6 +411,7 @@
 			</label>
 		</div>
 	</Step>
+
 	<Step {step} fieldCount={0} title="Additional settings">
 		<p>
 			If you don't know what these are, they probably don't apply. You can also

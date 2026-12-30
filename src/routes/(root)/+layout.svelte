@@ -7,7 +7,7 @@
 	import { quintOut } from 'svelte/easing';
 	import type { Snippet } from 'svelte';
 	import type { LayoutData } from './$types';
-	import DarkMode from '$lib/components/DarkMode.svelte';
+	import DarkMode from '#lib/components/DarkMode.svelte';
 
 	let { data, children }: { data: LayoutData; children?: Snippet } = $props();
 	let supabase = $derived(data.supabase);
@@ -27,7 +27,9 @@
 		return () => authData.subscription.unsubscribe();
 	});
 
-	beforeNavigate(({ willUnload, to }) => {
+	beforeNavigate(({ willUnload, to, shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		if (updated.current && !willUnload && to?.url) {
 			location.href = to.url.href;
 		}

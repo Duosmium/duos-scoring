@@ -1,7 +1,7 @@
-import { addTeams, deleteTeam, updateTeam } from '$lib/server/db';
-import type { Team } from '$drizzle/types';
+import { addTeams, deleteTeam, updateTeam } from '#lib/server/db.ts';
+import type { Team } from '#drizzle/types.ts';
 import type { RequestHandler } from './$types';
-import { checkScoremasterPerms } from '$lib/server/utils';
+import { checkScoremasterPerms } from '#lib/server/utils.ts';
 
 export const DELETE: RequestHandler = async ({ request, locals, params }) => {
 	await checkScoremasterPerms(locals.user, params.id);

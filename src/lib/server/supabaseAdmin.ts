@@ -1,5 +1,5 @@
-import { PRIVATE_SUPABASE_SERVICE_KEY } from '$env/static/private';
-import { PUBLIC_SUPABASE_URL } from '$env/static/public';
+import { PRIVATE_SUPABASE_SERVICE_KEY } from '$app/env/private';
+import { PUBLIC_SUPABASE_URL } from '$app/env/public';
 import { createClient } from '@supabase/supabase-js';
 
 export const supabase = createClient(

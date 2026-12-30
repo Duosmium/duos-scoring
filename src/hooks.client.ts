@@ -1,4 +1,4 @@
-import { PUBLIC_SENTRY_DSN, PUBLIC_SENTRY_ENV } from '$env/static/public';
+import { PUBLIC_SENTRY_DSN, PUBLIC_SENTRY_ENV } from '$app/env/public';
 import * as Sentry from '@sentry/sveltekit';
 
 Sentry.init({

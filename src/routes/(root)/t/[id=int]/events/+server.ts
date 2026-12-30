@@ -1,7 +1,7 @@
-import { addEvents, deleteEvent, updateEvent } from '$lib/server/db';
-import type { TrialStatus } from '$drizzle/types';
+import { addEvents, deleteEvent, updateEvent } from '#lib/server/db.ts';
+import type { TrialStatus } from '#drizzle/types.ts';
 import type { RequestHandler } from './$types';
-import { checkScoremasterPerms } from '$lib/server/utils';
+import { checkScoremasterPerms } from '#lib/server/utils.ts';
 
 export const DELETE: RequestHandler = async ({ request, params, locals }) => {
 	await checkScoremasterPerms(locals.user, params.id);

@@ -3,19 +3,17 @@ import {
 	PUBLIC_SUPABASE_ANON_KEY,
 	PUBLIC_SENTRY_DSN,
 	PUBLIC_SENTRY_ENV
-} from '$env/static/public';
+} from '$app/env/public';
+
 import { createServerClient } from '@supabase/ssr';
-
-import type { Handle } from '@sveltejs/kit';
-
 import * as Sentry from '@sentry/sveltekit';
 import {
 	createOrUpdateUser,
 	getTournamentInfo,
 	getUserInfo,
 	isAdmin
-} from '$lib/server/db';
-import { sequence } from '@sveltejs/kit/hooks';
+} from '#lib/server/db.ts';
+import { sequence, type Handle } from '@sveltejs/kit/hooks';
 
 Sentry.init({
 	dsn: PUBLIC_SENTRY_DSN,

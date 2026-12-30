@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import type { Event, Role, User } from '$drizzle/types';
+import type { Event, Role, User } from '#drizzle/types.ts';
 import { isAdmin } from './db';
 
 type UserWithRoles = User & { roles: (Role & { supEvents: Event[] })[] };

@@ -1,4 +1,4 @@
-import type { Event, Team, Score, ScoreStatus } from '$drizzle/types';
+import type { Event, Team, Score, ScoreStatus } from '#drizzle/types.ts';
 
 type EventWithScores = Event & { scores: Score[] };
 type ScoreWithEventAndTeam = Score & { event: Event; team: Team };

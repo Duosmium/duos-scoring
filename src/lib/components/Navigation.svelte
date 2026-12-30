@@ -31,7 +31,9 @@
 		return () => el.removeEventListener('click', handler);
 	}
 
-	onNavigate(() => {
+	onNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		navMenu?.hidePopover?.();
 		userMenu?.hidePopover?.();
 	});
@@ -45,7 +47,7 @@
 			<div class="brand flex items-center gap-2 overflow-hidden">
 				<a
 					class="logo shrink-0"
-					href={resolve(user && session ? '/dashboard' : '/')}
+					href={resolve(user && session ? 'dashboard' : '/(root)')}
 				>
 					<img
 						class="inline-block h-12 dark:hidden"
@@ -67,7 +69,7 @@
 				{:else}
 					<a
 						class="overflow-hidden text-xl font-semibold text-ellipsis whitespace-nowrap"
-						href={resolve(user && session ? '/dashboard' : '/')}
+						href={resolve(user && session ? 'dashboard' : '/(root)')}
 					>
 						Duosmium Scoring
 					</a>
@@ -95,7 +97,7 @@
 						stroke-linecap="round"
 						stroke-linejoin="round"
 						d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
-					/>
+					></path>
 				</svg>
 			</button>
 			<ul
@@ -110,14 +112,14 @@
 				{@render links?.()}
 				{#if user && session}
 					<li class="border-base-300 my-1 border-t"></li>
-					<li><a href={resolve('/dashboard')}>Dashboard</a></li>
-					<li><a href={resolve('/settings')}>Settings</a></li>
+					<li><a href={resolve('dashboard')}>Dashboard</a></li>
+					<li><a href={resolve('settings')}>Settings</a></li>
 					<li class="border-base-300 my-1 border-t"></li>
-					<li><a href={resolve('/logout')}>Sign Out</a></li>
+					<li><a href={resolve('logout')}>Sign Out</a></li>
 				{:else}
 					<li class="border-base-300 my-1 border-t"></li>
 					<li>
-						<a class="bg-primary text-primary-content" href={resolve('/login')}>
+						<a class="bg-primary text-primary-content" href={resolve('login')}>
 							Sign In
 						</a>
 					</li>
@@ -155,6 +157,7 @@
 						<span class="text-base-content block text-sm font-semibold">
 							{user.name}
 						</span>
+
 						<span
 							class="text-base-content/70 block truncate text-xs font-normal"
 						>
@@ -162,15 +165,15 @@
 						</span>
 					</li>
 					<li class="border-base-300 my-1 border-t"></li>
-					<li><a href={resolve('/dashboard')}>Dashboard</a></li>
-					<li><a href={resolve('/settings')}>Settings</a></li>
+					<li><a href={resolve('dashboard')}>Dashboard</a></li>
+					<li><a href={resolve('settings')}>Settings</a></li>
 					<li class="border-base-300 my-1 border-t"></li>
-					<li><a href={resolve('/logout')}>Sign Out</a></li>
+					<li><a href={resolve('logout')}>Sign Out</a></li>
 				</ul>
 			{:else}
 				<a
 					class="btn btn-primary btn-sm px-4 text-base"
-					href={resolve('/login')}
+					href={resolve('login')}
 				>
 					Sign In
 				</a>
@@ -179,4 +182,4 @@
 	</div>
 </div>
 
-<div class="h-24 lg:h-[118px]"></div>
+<div class="h-24 lg:h-29.5"></div>

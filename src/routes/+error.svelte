@@ -2,8 +2,8 @@
 	import '../app.css';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import Head from '$lib/components/Head.svelte';
-	import DarkMode from '$lib/components/DarkMode.svelte';
+	import Head from '#lib/components/Head.svelte';
+	import DarkMode from '#lib/components/DarkMode.svelte';
 </script>
 
 <Head title="An error occurred | Duosmium Scoring System" />
@@ -25,12 +25,12 @@
 		</p>
 
 		<p class="mb-4">
-			<a class="link underline" href={resolve('/dashboard')}>
+			<a class="link underline" href={resolve('dashboard')}>
 				Back to dashboard.
 			</a>
 		</p>
 		<p class="mb-4">
-			<a class="link underline" href={resolve('/logout')}>Log Out</a>
+			<a class="link underline" href={resolve('logout')}>Log Out</a>
 		</p>
 	</main>
 </div>

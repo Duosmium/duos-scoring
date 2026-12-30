@@ -1,10 +1,10 @@
-import { updateMember, createTournament } from '$lib/server/db';
+import { updateMember, createTournament } from '#lib/server/db.ts';
 import type {
 	Divisions,
 	PerEventNOptions,
 	States,
 	TournamentLevels
-} from '$drizzle/types';
+} from '#drizzle/types.ts';
 
 export const POST = async ({ request, locals }) => {
 	const formData = await request.formData();

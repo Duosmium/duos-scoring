@@ -1,5 +1,5 @@
 import type { RequestHandler } from './$types';
-import { checkScoremasterPerms } from '$lib/server/utils';
+import { checkScoremasterPerms } from '#lib/server/utils.ts';
 import chromium from '@sparticuz/chromium';
 import puppeteer from 'puppeteer-core';
 import cookie from 'cookie';

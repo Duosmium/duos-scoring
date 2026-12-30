@@ -1,6 +1,6 @@
-import { computeEventRankings, generateHisto } from '$lib/scoreHelpers';
-import { getEvents, getTeams, getTracks } from '$lib/server/db';
-import type { Histos } from '$lib/sciolyffHelpers';
+import { computeEventRankings, generateHisto } from '#lib/scoreHelpers.ts';
+import { getEvents, getTeams, getTracks } from '#lib/server/db.ts';
+import type { Histos } from '#lib/sciolyffHelpers.ts';
 
 export async function fetchScores(id: string) {
 	const events = (await getEvents(id)) || [];

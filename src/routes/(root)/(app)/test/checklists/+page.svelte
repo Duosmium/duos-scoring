@@ -1,7 +1,7 @@
 <script lang="ts">
-	import checklists from '$lib/checklists';
-	import Head from '$lib/components/Head.svelte';
-	import Modal from '$lib/components/Modal.svelte';
+	import checklists from '#lib/checklists/index.ts';
+	import Head from '#lib/components/Head.svelte';
+	import Modal from '#lib/components/Modal.svelte';
 	import type { Component } from 'svelte';
 
 	let ChecklistComponent = $state<Component<{

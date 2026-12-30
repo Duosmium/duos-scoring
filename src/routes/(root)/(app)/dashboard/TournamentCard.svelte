@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { getUserInfo } from '$lib/server/db';
+	import type { getUserInfo } from '#lib/server/db.ts';
 	import { resolve } from '$app/paths';
 
 	let {

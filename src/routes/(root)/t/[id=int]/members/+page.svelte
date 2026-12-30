@@ -1,14 +1,14 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import Head from '$lib/components/Head.svelte';
-	import Modal from '$lib/components/Modal.svelte';
+	import Head from '#lib/components/Head.svelte';
+	import Modal from '#lib/components/Modal.svelte';
 	import { page } from '$app/state';
 	import { SvelteSet, SvelteURL } from 'svelte/reactivity';
-	import SelectableTable from '$lib/components/SelectableTable.svelte';
-	import { addToastMessage } from '$lib/components/Toasts.svelte';
-	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
+	import SelectableTable from '#lib/components/SelectableTable.svelte';
+	import { addToastMessage } from '#lib/components/Toasts.svelte';
+	import ConfirmModal from '#lib/components/ConfirmModal.svelte';
 	import papaparse from 'papaparse';
-	import type { UserRole } from '$drizzle/types';
+	import type { UserRole } from '#drizzle/types.ts';
 	import { sendData } from '../helpers';
 	import { distance } from 'fastest-levenshtein';
 
@@ -256,7 +256,7 @@
 	}
 
 	function copyInvite(inviteId: string) {
-		const url = new SvelteURL(page.url);
+		const url = new SvelteURL(page.url.href);
 		url.pathname = '/invite/' + inviteId;
 		navigator.clipboard.writeText(url.toString());
 		addToastMessage('Invite copied!', 'success');

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { ActionData, PageData } from './$types';
-	import Head from '$lib/components/Head.svelte';
+	import Head from '#lib/components/Head.svelte';
 	import { enhance } from '$app/forms';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -10,7 +10,7 @@
 
 <h1 class="mb-6">Account Settings</h1>
 
-<form use:enhance method="post" class="max-w-lg space-y-4">
+<form {@attach enhance()} method="post" class="max-w-lg space-y-4">
 	<label class="flex flex-col gap-2">
 		<span class="text-sm font-medium">Name</span>
 		<input

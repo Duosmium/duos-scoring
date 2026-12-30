@@ -1,4 +1,4 @@
-import type { Event, Team, Tournament, Track } from '$drizzle/types';
+import type { Event, Team, Tournament, Track } from '#drizzle/types.ts';
 import type { computeEventRankings } from './scoreHelpers';
 
 import yaml from 'js-yaml';

@@ -2,7 +2,7 @@ import {
 	getFilteredTournaments,
 	getUserEmailLookup,
 	isAdmin
-} from '$lib/server/db.js';
+} from '#lib/server/db.js';
 import { redirect } from '@sveltejs/kit';
 
 export const load = async ({ locals }) => {
