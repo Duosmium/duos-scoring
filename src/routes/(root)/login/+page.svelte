@@ -78,7 +78,7 @@
 						invite
 							? resolve('/(root)/(app)/invite/[invite]', { invite })
 							: resolve('dashboard'),
-						{ invalidateAll: true }
+						{ refreshAll: true }
 					);
 					break;
 				}
@@ -114,7 +114,7 @@
 						invite
 							? resolve('/(root)/(app)/invite/[invite]', { invite })
 							: resolve('dashboard'),
-						{ invalidateAll: true }
+						{ refreshAll: true }
 					);
 					break;
 				}

@@ -91,7 +91,7 @@
 
 		creating = false;
 		if (resp.ok) {
-			goto(resolve('dashboard'), { invalidateAll: true });
+			goto(resolve('dashboard'), { refreshAll: true });
 			clearToasts();
 			addToastMessage('Tournament created!', 'success');
 		} else {

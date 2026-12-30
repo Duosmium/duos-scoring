@@ -9,7 +9,7 @@
 	import { popoverFallback } from '#lib/components/popoverFallback.ts';
 	import { page } from '$app/state';
 	import * as zip from '@zip.js/zip.js';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import Slides from './Slides.svelte';
 	import { generateFilename, generateSciolyFF } from '#lib/sciolyffHelpers.ts';
 	import { sendData } from '../helpers';
@@ -81,7 +81,7 @@
 			body: JSON.stringify(selected.flatMap((e) => e.id.toString()))
 		}).then((res) => {
 			if (res.status === 200) {
-				invalidateAll();
+				refreshAll();
 			}
 		});
 	}

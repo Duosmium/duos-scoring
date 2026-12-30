@@ -15,10 +15,10 @@
 	onMount(() => {
 		const errorParam = page.url.searchParams.get('error');
 		if (errorParam && browser) {
-			const cleanUrl = new SvelteURL(page.url);
+			const cleanUrl = new SvelteURL(page.url.href);
 			cleanUrl.searchParams.delete('error');
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			goto(cleanUrl, { replaceState: true, keepFocus: true });
+			goto(cleanUrl, { replaceState: true, reset: false });
 			addToastMessage(errorParam, 'error');
 		}
 	});

@@ -10,10 +10,7 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 
 	const invite = await getInvite(params.invite);
 	if (!invite) {
-		throw redirect(
-			303,
-			'/dashboard?error=Invite link is invalid or has expired.'
-		);
+		redirect(303, '/dashboard?error=Invite link is invalid or has expired.');
 	}
 
 	const rank: Record<UserRole, number> = {

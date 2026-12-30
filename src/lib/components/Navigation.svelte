@@ -47,7 +47,7 @@
 			<div class="brand flex items-center gap-2 overflow-hidden">
 				<a
 					class="logo shrink-0"
-					href={resolve(user && session ? '/dashboard' : '/')}
+					href={resolve(user && session ? 'dashboard' : '/(root)')}
 				>
 					<img
 						class="inline-block h-12 dark:hidden"
@@ -69,7 +69,7 @@
 				{:else}
 					<a
 						class="overflow-hidden text-xl font-semibold text-ellipsis whitespace-nowrap"
-						href={resolve(user && session ? '/dashboard' : '/')}
+						href={resolve(user && session ? 'dashboard' : '/(root)')}
 					>
 						Duosmium Scoring
 					</a>
@@ -182,4 +182,4 @@
 	</div>
 </div>
 
-<div class="h-24 lg:h-[118px]"></div>
+<div class="h-24 lg:h-29.5"></div>

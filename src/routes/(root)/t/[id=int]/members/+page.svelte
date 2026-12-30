@@ -256,7 +256,7 @@
 	}
 
 	function copyInvite(inviteId: string) {
-		const url = new SvelteURL(page.url);
+		const url = new SvelteURL(page.url.href);
 		url.pathname = '/invite/' + inviteId;
 		navigator.clipboard.writeText(url.toString());
 		addToastMessage('Invite copied!', 'success');

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Modal from '#lib/components/Modal.svelte';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import {
 		generatePdf,
@@ -233,13 +233,13 @@
 					method: 'DELETE',
 					body: '{}'
 				});
-				await invalidateAll();
+				await refreshAll();
 			}
 			return;
 		}
 		if (!resp.ok) {
 			addToastMessage('Failed to start presentation!', 'error');
-			await invalidateAll();
+			await refreshAll();
 			return;
 		}
 		const channelId = await resp.text();
@@ -256,7 +256,7 @@
 		if (seq !== presentationSeq) return;
 		viewer.enterFullScreen();
 
-		await invalidateAll();
+		await refreshAll();
 	}
 
 	export async function resumePresentation() {

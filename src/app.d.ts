@@ -60,13 +60,14 @@ declare global {
 			qrCode: boolean;
 		}
 		type SlidesBatches = string[][];
-		interface ChecklistData {
+		// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+		type ChecklistData = {
 			state: Record<string, string | number | null | undefined>;
 			score: number;
 			tier: number;
 			status: ScoreStatus;
 			tiebreak: number[];
-		}
+		};
 	}
 
 	namespace Queue {
