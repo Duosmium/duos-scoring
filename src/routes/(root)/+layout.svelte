@@ -27,7 +27,9 @@
 		return () => authData.subscription.unsubscribe();
 	});
 
-	beforeNavigate(({ willUnload, to }) => {
+	beforeNavigate(({ willUnload, to, shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		if (updated.current && !willUnload && to?.url) {
 			location.href = to.url.href;
 		}

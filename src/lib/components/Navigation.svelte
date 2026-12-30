@@ -31,7 +31,9 @@
 		return () => el.removeEventListener('click', handler);
 	}
 
-	onNavigate(() => {
+	onNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		navMenu?.hidePopover?.();
 		userMenu?.hidePopover?.();
 	});
