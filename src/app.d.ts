@@ -2,7 +2,7 @@
 // for information about these interfaces
 import type { SupabaseClient, Session, User } from '@supabase/supabase-js';
 import type { getTournamentInfo, getUserInfo } from '#lib/server/db.ts';
-import type { ScoreStatus } from '$drizzle/types';
+import type { ScoreStatus } from '#drizzle/types.ts';
 
 declare global {
 	namespace App {

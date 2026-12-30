@@ -4,7 +4,7 @@ import type {
 	PerEventNOptions,
 	States,
 	TournamentLevels
-} from '$drizzle/types';
+} from '#drizzle/types.ts';
 
 export const POST = async ({ request, locals }) => {
 	const formData = await request.formData();

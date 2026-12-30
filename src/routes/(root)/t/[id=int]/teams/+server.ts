@@ -1,5 +1,5 @@
 import { addTeams, deleteTeam, updateTeam } from '#lib/server/db.ts';
-import type { Team } from '$drizzle/types';
+import type { Team } from '#drizzle/types.ts';
 import type { RequestHandler } from './$types';
 import { checkScoremasterPerms } from '#lib/server/utils.ts';
 

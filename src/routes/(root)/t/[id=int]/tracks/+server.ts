@@ -1,5 +1,5 @@
 import { addTracks, deleteTrack, updateTrack } from '#lib/server/db.ts';
-import type { Track } from '$drizzle/types';
+import type { Track } from '#drizzle/types.ts';
 import type { RequestHandler } from './$types';
 import { checkScoremasterPerms } from '#lib/server/utils.ts';
 

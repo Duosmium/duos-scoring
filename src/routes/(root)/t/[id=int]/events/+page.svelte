@@ -4,7 +4,7 @@
 	import Head from '#lib/components/Head.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import Modal from '#lib/components/Modal.svelte';
-	import type { TrialStatus } from '$drizzle/types';
+	import type { TrialStatus } from '#drizzle/types.ts';
 	import { addToastMessage } from '#lib/components/Toasts.svelte';
 	import SelectableTable from '#lib/components/SelectableTable.svelte';
 	import ConfirmModal from '#lib/components/ConfirmModal.svelte';

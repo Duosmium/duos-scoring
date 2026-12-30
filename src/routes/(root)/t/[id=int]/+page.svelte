@@ -8,7 +8,7 @@
 		perEventNOptions,
 		stateOrgs
 	} from '#lib/data/consts.ts';
-	import type { Tournament } from '$drizzle/types';
+	import type { Tournament } from '#drizzle/types.ts';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { sendData } from './helpers';

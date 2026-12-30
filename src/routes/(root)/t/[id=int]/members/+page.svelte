@@ -8,7 +8,7 @@
 	import { addToastMessage } from '#lib/components/Toasts.svelte';
 	import ConfirmModal from '#lib/components/ConfirmModal.svelte';
 	import papaparse from 'papaparse';
-	import type { UserRole } from '$drizzle/types';
+	import type { UserRole } from '#drizzle/types.ts';
 	import { sendData } from '../helpers';
 	import { distance } from 'fastest-levenshtein';
 

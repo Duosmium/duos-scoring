@@ -1,5 +1,5 @@
 import { addEvents, deleteEvent, updateEvent } from '#lib/server/db.ts';
-import type { TrialStatus } from '$drizzle/types';
+import type { TrialStatus } from '#drizzle/types.ts';
 import type { RequestHandler } from './$types';
 import { checkScoremasterPerms } from '#lib/server/utils.ts';
 

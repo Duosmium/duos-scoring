@@ -13,7 +13,7 @@ import {
 import type { RequestHandler } from './$types';
 import { checkIsDirector } from '#lib/server/utils.ts';
 import { customAlphabet } from 'nanoid';
-import { UserRole } from '$drizzle/types';
+import { UserRole } from '#drizzle/types.ts';
 import { sendInvites } from '#lib/server/email.ts';
 
 const nanoid = customAlphabet(

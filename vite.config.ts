@@ -21,7 +21,6 @@ export default defineConfig({
 			adapter: adapter({}),
 			// split: true
 			// edge: true
-			alias: { $drizzle: './drizzle' },
 			version: { pollInterval: 15000 }
 		})
 	],

@@ -2,7 +2,7 @@
 	import Head from '#lib/components/Head.svelte';
 	import Step from '#lib/components/Step.svelte';
 
-	import type { Tournament } from '$drizzle/types';
+	import type { Tournament } from '#drizzle/types.ts';
 	import type { Snapshot } from './$types';
 	import {
 		divisions,

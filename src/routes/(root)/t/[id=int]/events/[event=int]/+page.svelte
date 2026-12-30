@@ -3,7 +3,7 @@
 	import Head from '#lib/components/Head.svelte';
 	import Modal from '#lib/components/Modal.svelte';
 	import { beforeNavigate } from '$app/navigation';
-	import type { ScoreStatus, Score } from '$drizzle/types';
+	import type { ScoreStatus, Score } from '#drizzle/types.ts';
 	import papaparse from 'papaparse';
 	import { addToastMessage } from '#lib/components/Toasts.svelte';
 	import SelectableTable from '#lib/components/SelectableTable.svelte';

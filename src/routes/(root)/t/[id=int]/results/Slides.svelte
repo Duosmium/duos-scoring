@@ -9,7 +9,7 @@
 		shuffleArray
 	} from '#lib/slides/gen.ts';
 	import printable from '#lib/slides/printable.ts';
-	import type { Slides, Tournament } from '$drizzle/types';
+	import type { Slides, Tournament } from '#drizzle/types.ts';
 	import FullscreenPdf from '#lib/components/FullscreenPdf.svelte';
 	import type { RealtimeChannel } from '@supabase/supabase-js';
 	import { addToastMessage } from '#lib/components/Toasts.svelte';

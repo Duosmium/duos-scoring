@@ -1,5 +1,5 @@
 import { updateTournament } from '#lib/server/db.ts';
-import type { Tournament } from '$drizzle/types';
+import type { Tournament } from '#drizzle/types.ts';
 import type { RequestHandler } from './$types';
 import { checkIsDirector } from '#lib/server/utils.ts';
 

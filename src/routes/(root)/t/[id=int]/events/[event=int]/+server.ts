@@ -6,7 +6,7 @@ import {
 	getUserInfo,
 	getEvent
 } from '#lib/server/db.ts';
-import type { ScoreStatus, Score } from '$drizzle/types';
+import type { ScoreStatus, Score } from '#drizzle/types.ts';
 import type { RequestHandler } from './$types';
 import { checkEventPerms, checkScoremasterPerms } from '#lib/server/utils.ts';
 

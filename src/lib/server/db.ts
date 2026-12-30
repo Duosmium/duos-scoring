@@ -5,9 +5,9 @@ import {
 	type Track,
 	type Score,
 	type UserRole
-} from '$drizzle/types';
-import * as schema from '$drizzle/schema';
-import { db, supaAuthDb } from '$drizzle/db';
+} from '#drizzle/types.ts';
+import * as schema from '#drizzle/schema.ts';
+import { db, supaAuthDb } from '#drizzle/db.ts';
 import { and, eq, inArray } from 'drizzle-orm';
 import { captureException } from '@sentry/sveltekit';
 

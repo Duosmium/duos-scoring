@@ -3,7 +3,7 @@
 	import Head from '#lib/components/Head.svelte';
 	import Modal from '#lib/components/Modal.svelte';
 	import papaparse from 'papaparse';
-	import type { Team } from '$drizzle/types';
+	import type { Team } from '#drizzle/types.ts';
 	import SelectableTable from '#lib/components/SelectableTable.svelte';
 	import ConfirmModal from '#lib/components/ConfirmModal.svelte';
 	import { sendData } from '../helpers';

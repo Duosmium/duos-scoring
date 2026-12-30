@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ScoreStatus } from '$drizzle/types';
+	import type { ScoreStatus } from '#drizzle/types.ts';
 	import { type CheckboxValue, Status } from '../components/Checkbox.svelte';
 	import Checklist from '../components/Checklist.svelte';
 	import Disqualified from '../components/Disqualified.svelte';

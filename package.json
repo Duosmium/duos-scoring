@@ -14,7 +14,8 @@
 	"imports": {
 		"#lib": "./src/lib/index.js",
 		"#lib/*": "./src/lib/*",
-		"#app.css": "./src/app.css"
+		"#app.css": "./src/app.css",
+		"#drizzle/*": "./drizzle/*"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
