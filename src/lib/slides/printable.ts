@@ -124,7 +124,7 @@ export default function printable(
 	};
 
 	const genOverall = (interpreter: Interpreter) => {
-		let overallData: (Track | null)[] = [];
+		let overallData: (Track | null)[];
 		if (
 			!interpreter.tournament.tracks ||
 			interpreter.tournament.tracks.length === 0 ||
@@ -207,13 +207,13 @@ export default function printable(
 		interpreter1.tournament.tracks
 			?.sort((a, b) => a.name.localeCompare(b.name))
 			.forEach((t) => {
-				addEventMarkup(sortEvents(events1.filter(([_, track]) => track === t)));
+				addEventMarkup(sortEvents(events1.filter(([, track]) => track === t)));
 				addOverallMarkup(interpreter1, t);
 			});
 		interpreter2?.tournament.tracks
 			?.sort((a, b) => a.name.localeCompare(b.name))
 			.forEach((t) => {
-				addEventMarkup(sortEvents(events2.filter(([_, track]) => track === t)));
+				addEventMarkup(sortEvents(events2.filter(([, track]) => track === t)));
 				addOverallMarkup(interpreter2, t);
 			});
 	} else {

@@ -60,13 +60,13 @@ declare global {
 			qrCode: boolean;
 		}
 		type SlidesBatches = string[][];
-		type ChecklistData = {
+		interface ChecklistData {
 			state: Record<string, string | number | null | undefined>;
 			score: number;
 			tier: number;
 			status: ScoreStatus;
 			tiebreak: number[];
-		};
+		}
 	}
 
 	namespace Queue {

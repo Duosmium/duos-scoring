@@ -15,7 +15,6 @@ import { checkIsDirector } from '$lib/server/utils';
 import { customAlphabet } from 'nanoid';
 import { UserRole } from '$drizzle/types';
 import { sendInvites } from '$lib/server/email';
-import { supabase } from '$lib/server/supabaseAdmin';
 
 const nanoid = customAlphabet(
 	'0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',

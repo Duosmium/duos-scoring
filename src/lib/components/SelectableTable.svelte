@@ -3,7 +3,7 @@
 	generics="K extends unknown, T extends { id: K; disabled?: boolean; initiallyChecked?: boolean }"
 >
 	import { untrack, type Snippet } from 'svelte';
-	import { SvelteMap } from 'svelte/reactivity';
+	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 
 	let {
 		items,
@@ -30,7 +30,7 @@
 
 	// Keep selection map synchronized when items change without wiping existing user picks
 	$effect(() => {
-		const validIds = new Set<K>();
+		const validIds = new SvelteSet<K>();
 		let removedSelected = false;
 		for (const item of items) {
 			validIds.add(item.id);

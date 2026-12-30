@@ -33,7 +33,8 @@ export default tseslint.config(
 			'.svelte-kit/',
 			'dist/',
 			'.netlify/',
-			'supabase/functions/'
+			'supabase/functions/',
+			'src/lib/slides/fonts/'
 		]
 	},
 	{

@@ -40,7 +40,9 @@ async function getFile(path: string) {
 			return undefined;
 		}
 		return { ...data, decodedContent: decoded };
-	} catch (e) {}
+	} catch (e) {
+		void e;
+	}
 	return undefined;
 }
 
@@ -74,7 +76,7 @@ export const PUT = async ({ request, locals, params }) => {
 		exportHistos ? histos : undefined
 	);
 
-	const files: { [k: string]: string } = {};
+	const files: Record<string, string> = {};
 	const existingFile = await getFile('data/results/' + filename + '.yaml');
 	if (!existingFile || existingFile.decodedContent !== sciolyff) {
 		files[`data/results/${filename}.yaml`] = sciolyff;
@@ -104,7 +106,7 @@ export const PUT = async ({ request, locals, params }) => {
 	}
 
 	try {
-		// @ts-ignore - octokit-commit-multiple-files doesn't have types
+		// @ts-expect-error - octokit-commit-multiple-files doesn't have types
 		await octokit.createOrUpdateFiles({
 			owner: 'Duosmium',
 			repo: 'duosmium',

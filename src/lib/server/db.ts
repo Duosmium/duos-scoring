@@ -1,5 +1,3 @@
-import { supabase } from './supabaseAdmin';
-
 import {
 	type Tournament,
 	type TrialStatus,

@@ -17,6 +17,7 @@
 		if (errorParam && browser) {
 			const cleanUrl = new SvelteURL(page.url);
 			cleanUrl.searchParams.delete('error');
+			// eslint-disable-next-line svelte/no-navigation-without-resolve
 			goto(cleanUrl, { replaceState: true, keepFocus: true });
 			addToastMessage(errorParam, 'error');
 		}

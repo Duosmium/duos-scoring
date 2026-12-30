@@ -1,7 +1,6 @@
 import type { PageServerLoad } from './$types';
 
 import { checkIsDirector } from '$lib/server/utils';
-import { supabase } from '$lib/server/supabaseAdmin';
 import {
 	getEvents,
 	getInvites,

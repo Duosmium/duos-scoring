@@ -10,7 +10,7 @@ import './fonts/Roboto-Bold-normal';
 import './fonts/Roboto-Regular-normal';
 import './fonts/Roboto-Light-normal';
 
-let colors: { [key: string]: string };
+let colors: Record<string, string>;
 let images: string[];
 
 async function getData() {
@@ -535,7 +535,7 @@ export async function generatePdf(
 		track: Track | null,
 		teamRankings: [Team, number][],
 		i: number,
-		includeTitleSlide: boolean = false
+		includeTitleSlide = false
 	) {
 		const overallTitle =
 			'Overall Rankings' +
@@ -679,7 +679,7 @@ export async function generatePdf(
 					if (sections ? sections.includes('events') : true) {
 						addEventSlides(
 							sortEvents(
-								events.filter(([_, track]) => track === t),
+								events.filter(([, track]) => track === t),
 								interpreter
 							),
 							outline
